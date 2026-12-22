@@ -37,6 +37,10 @@ var pondok_scene: PackedScene = preload("res://Scene/Pondok.tscn")
 var tree_scene: PackedScene = preload("res://Scene/Tree.tscn")
 var river_scene: PackedScene = preload("res://Scene/RiverBridge.tscn")
 
+# Penata kebun: barisan sawit, jalan, parit, rumput, papan, pagar (lihat Kebun.gd).
+var kebun: Kebun = null
+const LEBAR_SUNGAI: float = 16.0
+
 # Konfigurasi level aktif (diambil dari GameState).
 var quota_kg: int = 0
 var is_tutorial: bool = false
@@ -77,9 +81,11 @@ func initialize_systems():
 	_spawn_madman_house()
 	_spawn_horror_overlay()
 	initialize_water_pool_system()
-	_scatter_hiding_bushes()
+	_siapkan_kebun()
 	_fill_plantation()
+	_scatter_hiding_bushes()
 	_spawn_river()
+	kebun.bangun()
 	start_round()
 
 func _load_level_config():
@@ -152,6 +158,10 @@ func apply_config_to_systems():
 				})
 			else:
 				npc_manager.set_boar_config({"is_tiger": false})
+
+	# Muatan di bak truk bertambah tiap seperempat kuota, jadi kemajuan terlihat dari luar.
+	for zona in get_tree().get_nodes_in_group("delivery_zone"):
+		zona.set("weight_threshold_per_model", maxi(quota_kg / 4, 60))
 
 	print("GameModeManager: Level ", level_number, " | Kuota ", quota_kg,
 		" kg | Musuh ", enemy_count, " | Babi ", boar_count, " | Durasi ", round_duration)
@@ -438,28 +448,12 @@ func cleanup_existing_water_pools():
 	current_water_pools.clear()
 
 # ===================== ATMOSFER HORROR (per waktu hari) =====================
+## Satu level = satu cetakan. Warna tinta, langit, kabut, dan bulannya ada di Cukil.gd.
 func _apply_atmosphere():
-	var preset: Dictionary = GameState.get_time_preset(level_number)
 	var root := get_tree().current_scene
-
 	var env_node := _find_node_of_type(root, "WorldEnvironment") as WorldEnvironment
-	if env_node and env_node.environment:
-		var env := env_node.environment
-		env.fog_enabled = true
-		env.fog_light_color = preset["fog_color"]
-		env.fog_density = preset["fog_density"]
-		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		env.ambient_light_color = preset["ambient_color"]
-		env.ambient_light_energy = preset["ambient_energy"]
-		# Redupkan langit panorama agar terasa malam.
-		var sky := env.sky
-		if sky and sky.sky_material and sky.sky_material is ShaderMaterial:
-			(sky.sky_material as ShaderMaterial).set_shader_parameter("exposure", preset["sky_exposure"])
-
 	var sun := _find_node_of_type(root, "DirectionalLight3D") as DirectionalLight3D
-	if sun:
-		sun.light_energy = preset["sun_energy"]
-		sun.light_color = preset["sun_color"]
+	Cukil.pasang(Cukil.untuk_level(level_number), env_node.environment if env_node else null, sun)
 
 func _find_node_of_type(node: Node, type_name: String) -> Node:
 	if node == null:
@@ -472,97 +466,89 @@ func _find_node_of_type(node: Node, type_name: String) -> Node:
 			return found
 	return null
 
-# ===================== SEBAR SEMAK PERSEMBUNYIAN =====================
+# ===================== KEBUN =====================
+func _siapkan_kebun() -> void:
+	var pohon: Array[Vector3] = []
+	for t in get_tree().get_nodes_in_group("tree"):
+		if t is Node3D:
+			pohon.append((t as Node3D).global_position)
+			(t as Node3D).rotation.y = randf() * TAU
+
+	# Tempat yang harus tetap terbuka: titik awal, mobil pickup, titik muncul musuh.
+	var kosong: Array[Vector3] = []
+	for d in [[_posisi_grup("player"), 7.0], [_posisi_grup("delivery_zone"), 8.0]]:
+		var p: Vector3 = d[0]
+		if p != Vector3.INF:
+			kosong.append(Vector3(p.x, p.z, d[1]))
+	if npc_manager:
+		for m in npc_manager.manual_spawn_points:
+			if is_instance_valid(m):
+				kosong.append(Vector3(m.global_position.x, m.global_position.z, 3.0))
+
+	var pondok := _posisi_grup("madman_home")
+	var cetakan := Cukil.untuk_level(level_number)
+	kebun = Kebun.new()
+	kebun.name = "Kebun"
+	get_tree().current_scene.add_child(kebun)
+	kebun.siapkan({
+		"tanah_y": pondok.y if pondok != Vector3.INF else 0.0,      # pondok sudah ditempelkan ke tanah
+		"jarak_kabut": cetakan["haze_to"],
+		"hujan": cetakan.get("hujan", 0.0),
+		"sungai": _rentang_sungai(),
+		"pohon": pohon,
+		"pondok": pondok if pondok != Vector3.INF else Vector3(-3.0, 0.0, -48.0),
+		"kosong": kosong,
+		"benih": 1998 + level_number,
+	})
+
+func _posisi_grup(grup: String) -> Vector3:
+	var n := get_tree().get_first_node_in_group(grup)
+	return (n as Node3D).global_position if n is Node3D else Vector3.INF
+
+## Semak persembunyian berada di gawangan (sela antarbaris) yang dibiarkan liar.
 func _scatter_hiding_bushes():
 	if not hiding_bush_scene:
 		return
-	var placed := 0
-	var attempts := 0
-	while placed < hiding_bush_count and attempts < hiding_bush_count * 8:
-		attempts += 1
-		var pos := _random_ground_position(hiding_bush_area)
-		if pos == Vector3.ZERO:
-			continue
-		var bush := hiding_bush_scene.instantiate()
+	for pos in kebun.ambil_sela(hiding_bush_count, Vector2(hiding_bush_area.x, hiding_bush_area.z) * 0.5):
+		var bush := hiding_bush_scene.instantiate() as Node3D
 		get_tree().current_scene.add_child(bush)
 		bush.global_position = pos
-		placed += 1
+		bush.rotation.y = randf() * TAU
 
+## Pohon panen tambahan menempati petak acak di barisan, bukan sembarang titik.
 func _fill_plantation():
 	if not tree_scene or extra_tree_count <= 0:
 		return
-
-	var player_pos := Vector3(99999, 0, 99999)
-	var players := get_tree().get_nodes_in_group("player")
-	if players.size() > 0 and players[0] is Node3D:
-		player_pos = (players[0] as Node3D).global_position
-
-	var house_pos := Vector3(99999, 0, 99999)
-	var homes := get_tree().get_nodes_in_group("madman_home")
-	if homes.size() > 0 and homes[0] is Node3D:
-		house_pos = (homes[0] as Node3D).global_position
-
-	var ext_pos := Vector3(99999, 0, 99999)
-	var zones := get_tree().get_nodes_in_group("delivery_zone")
-	if zones.size() > 0 and zones[0] is Node3D:
-		ext_pos = (zones[0] as Node3D).global_position
-
-	var placed_positions: Array[Vector3] = []
-	var placed := 0
-	var attempts := 0
-	while placed < extra_tree_count and attempts < extra_tree_count * 10:
-		attempts += 1
-		var pos := _random_ground_position(hiding_bush_area)
-		if pos == Vector3.ZERO:
-			continue
-		if pos.distance_to(player_pos) < 12.0:
-			continue
-		if pos.distance_to(house_pos) < 11.0:
-			continue
-		if pos.distance_to(ext_pos) < 12.0:
-			continue
-		var too_close := false
-		for q in placed_positions:
-			if pos.distance_to(q) < 7.0:
-				too_close = true
-				break
-		if too_close:
-			continue
-		var t := tree_scene.instantiate()
+	var jauhi: Array[Vector3] = []
+	for g in ["player", "madman_home", "delivery_zone"]:
+		var p := _posisi_grup(g)
+		if p != Vector3.INF:
+			jauhi.append(p)
+	var petak := kebun.ambil_petak(extra_tree_count, Vector2(hiding_bush_area.x, hiding_bush_area.z) * 0.5, jauhi)
+	for pos in petak:
+		var t := tree_scene.instantiate() as Node3D
 		get_tree().current_scene.add_child(t)
-		(t as Node3D).global_position = pos
-		placed_positions.append(pos)
-		placed += 1
-	print("GameModeManager: ", placed, " pohon tambahan disebar")
+		t.global_position = pos
+		t.rotation.y = randf() * TAU
+	print("GameModeManager: ", petak.size(), " pohon panen tambahan di barisan")
+
+## Rentang z sungai (utara, selatan), atau nol bila level ini tidak punya sungai.
+func _rentang_sungai() -> Vector2:
+	if not bool(_cfg.get("has_river", false)) or not river_scene:
+		return Vector2.ZERO
+	var z := global_position.z + hiding_bush_area.z * 0.22
+	return Vector2(z - LEBAR_SUNGAI * 0.5, z + LEBAR_SUNGAI * 0.5)
 
 func _spawn_river():
-	if not bool(_cfg.get("has_river", false)) or not river_scene:
+	var rentang := _rentang_sungai()
+	if rentang == Vector2.ZERO:
 		return
 	var rb := river_scene.instantiate() as RiverBridge
 	if rb == null:
 		return
-	rb.length = maxf(hiding_bush_area.x * 0.9, 120.0)
-	rb.width = 16.0
+	rb.length = 620.0        # dari ujung ke ujung peta
+	rb.width = LEBAR_SUNGAI
 	get_tree().current_scene.add_child(rb)
-	# Band sungai menyilang peta (offset Z dari pusat), ditumpukan ke permukaan tanah.
-	var gx := global_position.x
-	var gz := global_position.z + hiding_bush_area.z * 0.22
-	var gpos := _ground_at(Vector3(gx, global_position.y, gz))
-	rb.global_position = Vector3(gx, gpos.y, gz)
+	# Sungai menyilang di selatan peta, ditumpukan ke permukaan tanah.
+	rb.global_position = Vector3(global_position.x, kebun.tanah_y, (rentang.x + rentang.y) * 0.5)
 	print("GameModeManager: Sungai & jembatan ditempatkan di ", rb.global_position)
-
-func _random_ground_position(area: Vector3) -> Vector3:
-	var origin := global_position + Vector3(
-		randf_range(-area.x / 2.0, area.x / 2.0),
-		0.0,
-		randf_range(-area.z / 2.0, area.z / 2.0)
-	)
-	var space_state := get_world_3d().direct_space_state
-	var ray_start := origin + Vector3(0, raycast_start_height + 20.0, 0)
-	var ray_end := origin - Vector3(0, 100, 0)
-	var query := PhysicsRayQueryParameters3D.create(ray_start, ray_end)
-	query.collision_mask = 1
-	var result := space_state.intersect_ray(query)
-	if result:
-		return result.position
-	return Vector3.ZERO

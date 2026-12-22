@@ -1,0 +1,259 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "2bf256c7173e359e72feed527fa67a9e"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Papan_Blok"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		},
+		{
+			"doubleSided": true,
+			"name": "CukilCat",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Papan_Blok",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				},
+				{
+					"attributes": {
+						"POSITION": 6,
+						"NORMAL": 7,
+						"TEXCOORD_0": 8,
+						"TEXCOORD_1": 9,
+						"COLOR_0": 10
+					},
+					"indices": 11,
+					"material": 1
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 60,
+			"max": [
+				0.06344136595726013,
+				1.7506732940673828,
+				0.06070905923843384
+			],
+			"min": [
+				-0.05433518439531326,
+				-0.25061073899269104,
+				-0.0655815452337265
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 60,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 60,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 60,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 60,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 96,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5126,
+			"count": 497,
+			"max": [
+				0.4409273564815521,
+				1.744217038154602,
+				0.09700000286102295
+			],
+			"min": [
+				-0.44268926978111267,
+				1.0984820127487183,
+				0.04299997538328171
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5126,
+			"count": 497,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 8,
+			"componentType": 5126,
+			"count": 497,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 9,
+			"componentType": 5126,
+			"count": 497,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 10,
+			"componentType": 5123,
+			"count": 497,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 11,
+			"componentType": 5123,
+			"count": 852,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 720,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 720,
+			"byteOffset": 720,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 480,
+			"byteOffset": 1440,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 480,
+			"byteOffset": 1920,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 480,
+			"byteOffset": 2400,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 192,
+			"byteOffset": 2880,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 5964,
+			"byteOffset": 3072,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 5964,
+			"byteOffset": 9036,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3976,
+			"byteOffset": 15000,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3976,
+			"byteOffset": 18976,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3976,
+			"byteOffset": 22952,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1704,
+			"byteOffset": 26928,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 28632,
+			"uri": "Papan_Blok_A1.bin"
+		}
+	]
+}

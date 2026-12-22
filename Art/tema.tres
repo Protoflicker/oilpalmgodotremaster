@@ -1,0 +1,80 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://Art/huruf/CukilTebal.ttf" id="1_idxi1"]
+[ext_resource type="FontFile" path="res://Art/huruf/CukilTeks.ttf" id="2_rcp0k"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1rhon"]
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+
+[sub_resource type="Gradient" id="Gradient_0beyj"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fi8sj"]
+gradient = SubResource("Gradient_0beyj")
+width = 38
+height = 36
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mq3hg"]
+
+[sub_resource type="Gradient" id="Gradient_1n2tf"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_7sk7c"]
+gradient = SubResource("Gradient_1n2tf")
+width = 16
+height = 34
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4q13x"]
+bg_color = Color(0, 0, 0, 0.55)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7o5if"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0, 0, 0, 0.1)
+
+[resource]
+default_font = ExtResource("2_rcp0k")
+default_font_size = 26
+Button/font_sizes/font_size = 44
+Button/fonts/font = ExtResource("1_idxi1")
+Button/styles/disabled = SubResource("StyleBoxEmpty_1rhon")
+Button/styles/focus = SubResource("StyleBoxEmpty_1rhon")
+Button/styles/hover = SubResource("StyleBoxEmpty_1rhon")
+Button/styles/hover_pressed = SubResource("StyleBoxEmpty_1rhon")
+Button/styles/normal = SubResource("StyleBoxEmpty_1rhon")
+Button/styles/pressed = SubResource("StyleBoxEmpty_1rhon")
+CheckBox/constants/h_separation = 12
+CheckBox/font_sizes/font_size = 26
+CheckBox/fonts/font = ExtResource("2_rcp0k")
+CheckBox/icons/checked = SubResource("GradientTexture2D_fi8sj")
+CheckBox/icons/checked_disabled = SubResource("GradientTexture2D_fi8sj")
+CheckBox/icons/unchecked = SubResource("GradientTexture2D_fi8sj")
+CheckBox/icons/unchecked_disabled = SubResource("GradientTexture2D_fi8sj")
+CheckBox/styles/disabled = SubResource("StyleBoxEmpty_mq3hg")
+CheckBox/styles/focus = SubResource("StyleBoxEmpty_mq3hg")
+CheckBox/styles/hover = SubResource("StyleBoxEmpty_mq3hg")
+CheckBox/styles/hover_pressed = SubResource("StyleBoxEmpty_mq3hg")
+CheckBox/styles/normal = SubResource("StyleBoxEmpty_mq3hg")
+CheckBox/styles/pressed = SubResource("StyleBoxEmpty_mq3hg")
+HSlider/icons/grabber = SubResource("GradientTexture2D_7sk7c")
+HSlider/icons/grabber_disabled = SubResource("GradientTexture2D_7sk7c")
+HSlider/icons/grabber_highlight = SubResource("GradientTexture2D_7sk7c")
+HSlider/styles/focus = SubResource("StyleBoxEmpty_mq3hg")
+HSlider/styles/grabber_area = SubResource("StyleBoxEmpty_mq3hg")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxEmpty_mq3hg")
+HSlider/styles/slider = SubResource("StyleBoxEmpty_mq3hg")
+Judul/base_type = &"Label"
+Judul/font_sizes/font_size = 96
+Judul/fonts/font = ExtResource("1_idxi1")
+Label/font_sizes/font_size = 26
+Label/fonts/font = ExtResource("2_rcp0k")
+ScrollContainer/styles/panel = SubResource("StyleBoxEmpty_mq3hg")
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_4q13x")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_4q13x")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_4q13x")
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_7o5if")

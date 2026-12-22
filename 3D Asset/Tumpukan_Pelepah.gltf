@@ -1,0 +1,151 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "ca8d65a0635af77d2b59dd1aaf22f23e"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Tumpukan_Pelepah"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "CukilDaun",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Tumpukan_Pelepah",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1216,
+			"max": [
+				3.005495071411133,
+				0.62757408618927,
+				1.896343469619751
+			],
+			"min": [
+				-2.909353256225586,
+				-0.23843565583229065,
+				-1.8706599473953247
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1216,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1216,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 1216,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1216,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 1536,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 14592,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 14592,
+			"byteOffset": 14592,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 9728,
+			"byteOffset": 29184,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 9728,
+			"byteOffset": 38912,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 9728,
+			"byteOffset": 48640,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3072,
+			"byteOffset": 58368,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 61440,
+			"uri": "Tumpukan_Pelepah.bin"
+		}
+	]
+}

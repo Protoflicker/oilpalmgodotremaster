@@ -26,8 +26,8 @@ var is_initializing: bool = true
 var spawn_retry_count: int = 0
 
 const LOD_UPDATE_INTERVAL: float = 0.2
-const TREE_LOD_HIGH_DISTANCE = 20
-const TREE_LOD_LOW_DISTANCE = 25.0
+const TREE_LOD_HIGH_DISTANCE = 30
+const TREE_LOD_LOW_DISTANCE = 32.0
 const TREE_CULLING_DISTANCE: float = 300
 const TREE_MIN_CULLING_DISTANCE: float = 25
 const TREE_BACKFACE_THRESHOLD: float = 0.2
@@ -203,11 +203,11 @@ func update_tree_culling():
 			set_tree_culled(false)
 		return
 	
-	var should_be_active = (
-		distance_to_player <= TREE_CULLING_DISTANCE and
-		is_tree_in_camera_frustum() and
-		is_tree_in_front_of_player()
-	)
+	# Hanya jarak yang menentukan. Yang di luar layar sudah dilewati mesin, dan menyembunyikan pohon
+	# menurut arah pandang membuatnya muncul tiba-tiba saat player mendongak atau berbalik.
+	# Lewat ujung kabut, pohon memang sudah tidak terlihat.
+	var batas: float = minf(TREE_CULLING_DISTANCE, float(Cukil.aktif.get("haze_to", TREE_CULLING_DISTANCE)) * 1.1)
+	var should_be_active = distance_to_player <= batas
 	
 	if should_be_active and is_tree_culled:
 		set_tree_culled(false)

@@ -18,8 +18,9 @@ var attack_cooldown: float = 2.0
 # Export variables - simple configuration
 @export var attack_damage: int = 20
 
-# GDD level 4: harimau (memakai model babi sebagai stand-in, stat dinaikkan).
+# GDD level 4: harimau, dengan model sendiri dan stat yang dinaikkan.
 var is_tiger: bool = false
+const HARIMAU: PackedScene = preload("res://3D Asset/Harimau.gltf")
 
 func configure_boar(cfg: Dictionary) -> void:
 	is_tiger = bool(cfg.get("is_tiger", false))
@@ -30,7 +31,29 @@ func configure_boar(cfg: Dictionary) -> void:
 	if cfg.has("attack_range"):
 		attack_range = float(cfg["attack_range"])
 	if is_tiger:
-		scale = Vector3(1.6, 1.6, 1.6)
+		_jadi_harimau()
+
+## Ganti rupa babi dengan harimau dan sesuaikan badan tabraknya.
+func _jadi_harimau() -> void:
+	var lama := get_node_or_null("Babi Hutan") as Node3D
+	if lama == null:
+		return
+	var baru := HARIMAU.instantiate() as Node3D
+	baru.name = "Harimau"
+	baru.transform = lama.transform
+	add_child(baru)
+	lama.name = "Lama"
+	lama.queue_free()
+	animation_player = baru.find_child("AnimationPlayer", true, false)
+	current_animation = ""
+	play_animation(idle_animation_name if current_state != BoarState.CHASE else chase_animation_name, true)
+	var cs := get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if cs:
+		var badan := CapsuleShape3D.new()
+		badan.radius = 0.55
+		badan.height = 2.6
+		cs.shape = badan
+		cs.position = Vector3(0.0, 0.62, 0.0)
 
 # Variabel animasi
 @export var chase_animation_name: String = "Chase"
@@ -269,6 +292,15 @@ func perform_attack():
 	
 	# GDD: serangan satwa liar = game over langsung (tanpa sistem health).
 	var reason: String = Loc.t("killed_tiger") if is_tiger else Loc.t("killed_boar")
+	_tatap = 0.75
+	_tatap_kepala()
+	if animation_player:
+		animation_player.speed_scale = 0.35          # gambar cetaknya menahan pose terkaman
+		get_tree().create_timer(0.7).timeout.connect(func() -> void:
+			if is_instance_valid(animation_player):
+				animation_player.speed_scale = 1.0)
+	# bulu babi gelap: perlu cahaya lebih kuat supaya mukanya tersayat
+	get_tree().call_group("horror_overlay", "atur_sorot", 1.0 if is_tiger else 5.0)
 	if player_node.has_method("catch"):
 		player_node.catch(reason)
 	elif player_node.has_method("take_damage"):
@@ -290,6 +322,38 @@ func perform_attack():
 	# Kembali ke chase state setelah attack
 	if current_state == BoarState.ATTACK:
 		transition_to_state(BoarState.CHASE)
+
+## Selama gambar penangkapan tampil, pandangan pemain mengikuti kepala si penyerang, dan badannya
+## merapat sampai mukanya memenuhi layar, dari jarak berapa pun terkamannya dimulai.
+const MUKA := {
+	true: {"kamera": 0.98, "jarak": 0.86, "maju": 0.16},      # harimau
+	false: {"kamera": 0.92, "jarak": 0.80, "maju": 0.12},     # babi: dari sedikit di atas, supaya matanya kelihatan
+}
+var _tatap: float = 0.0
+var _rangka: Skeleton3D = null
+
+func _process(delta: float) -> void:
+	if _tatap > 0.0:
+		_tatap -= delta
+		_tatap_kepala(1.0 - exp(-delta * 18.0))
+
+func _tatap_kepala(rapat: float = 0.0) -> void:
+	if not is_instance_valid(player_node) or not player_node.has_method("face_threat"):
+		return
+	if not is_instance_valid(_rangka) or not is_ancestor_of(_rangka):
+		var semua := find_children("*", "Skeleton3D", true, false)
+		_rangka = semua.back() if not semua.is_empty() else null
+	var ukur: Dictionary = MUKA[is_tiger]
+	var sasaran := global_position + Vector3.UP * (1.0 if is_tiger else 0.6)
+	if _rangka:
+		var tulang := _rangka.find_bone("Kepala")
+		if tulang >= 0:
+			sasaran = _rangka.global_transform * _rangka.get_bone_global_pose(tulang) * Vector3(0.0, ukur["maju"], 0.0)
+	var ke := player_node.global_position - sasaran
+	ke.y = 0.0
+	velocity = Vector3.ZERO
+	global_position += ke.normalized() * (ke.length() - float(ukur["jarak"])) * rapat
+	player_node.face_threat(sasaran, ukur["kamera"])
 
 func transition_to_state(new_state: BoarState):
 	state_exit(current_state)
@@ -328,6 +392,7 @@ func state_exit(state: BoarState):
 func move_towards_target(target_position: Vector3):
 	var direction = (target_position - global_position).normalized()
 	direction.y = 0
+	direction = _hindari_batang(direction)
 	
 	velocity.x = direction.x * move_speed
 	velocity.z = direction.z * move_speed
@@ -335,6 +400,19 @@ func move_towards_target(target_position: Vector3):
 	# Rotasi untuk menghadap target
 	if direction.length() > 0.1:
 		look_at(global_position + direction, Vector3.UP)
+
+## Menabrak batang sawit: geser menyusurinya, jangan berhenti di depannya.
+func _hindari_batang(arah: Vector3) -> Vector3:
+	if not is_on_wall():
+		return arah
+	var n := get_wall_normal()
+	n.y = 0.0
+	if n.length() < 0.1 or arah.dot(-n) < 0.35:
+		return arah
+	var samping := n.normalized().cross(Vector3.UP)
+	if samping.dot(arah) < 0.0:
+		samping = -samping
+	return (arah + samping * 1.3).normalized()
 
 func initialize_boar():
 	find_player()

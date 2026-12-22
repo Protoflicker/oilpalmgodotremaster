@@ -1,20 +1,45 @@
 extends Control
+## Menu utama. Gambarnya adegan 3D (LatarMenu.gd); tulisannya komponen cukil di Script/ui/.
+
+@onready var daftar: Control = $Daftar
+@onready var pengaturan: Control = $Pengaturan
 
 func _ready() -> void:
-	pass
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	get_tree().paused = false
+	pengaturan.visible = false
+	pengaturan.connect("ditutup", _on_pengaturan_ditutup)
+	Loc.language_changed.connect(_apply_localization)
+	_apply_localization()
+	_cetak_ulang()
+	%StartButton.grab_focus()
 
-func _process(delta: float) -> void:
-	pass
+## Tinta menu baru dipasang oleh LatarMenu, jadi warnanya disegarkan sekali di sini.
+func _cetak_ulang() -> void:
+	for n in find_children("*", "Control", true, false):
+		if n is TombolCukil:
+			(n as TombolCukil).perbarui()
+		(n as Control).queue_redraw()
+
+func _apply_localization(_lang: String = "") -> void:
+	%StartButton.text = Loc.t("play")
+	%OptionButton.text = Loc.t("settings")
+	%QuitButton.text = Loc.t("quit")
 
 func _on_start_button_pressed() -> void:
-	# Mulai campaign baru: reset level ke 1 & uang ke 0.
+	# Mulai dari awal: uang kembali nol. Level yang sudah terbuka tetap terbuka.
 	GameState.start_new_campaign()
-	get_tree().change_scene_to_file("res://Script/MenuLevel1.tscn")
+	Transisi.ganti("res://Script/MenuLevel1.tscn")
 
 func _on_option_button_pressed() -> void:
-	# Ganti path ini ke menu Options kamu
-	get_tree().change_scene_to_file("res://Scene/options.tscn")
+	daftar.visible = false
+	pengaturan.visible = true
+	pengaturan.call("buka")
+
+func _on_pengaturan_ditutup() -> void:
+	pengaturan.visible = false
+	daftar.visible = true
+	%OptionButton.grab_focus()
 
 func _on_quit_button_pressed() -> void:
-	# Ini buat keluar game
 	get_tree().quit()

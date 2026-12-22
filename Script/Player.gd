@@ -175,7 +175,7 @@ func deliver_fruits():
 	# GDD: kalau sopir sudah kabur, buah tak bisa disetor lagi.
 	if current_delivery_zone.has_method("is_driver_present") and not current_delivery_zone.is_driver_present():
 		if ui_manager:
-			ui_manager.show_interaction_label(Loc.t("driver_gone"))
+			ui_manager.show_notification(Loc.t("driver_gone"))
 		return false
 
 	if carried_ripe_fruits > 0:
@@ -331,6 +331,7 @@ func set_in_bush(value: bool) -> void:
 		player_controller.set_in_bush(value)
 
 ## Jumpscare: arahkan pandangan player ke sumber ancaman (dipanggil saat tertangkap).
-func face_threat(pos: Vector3) -> void:
+## tinggi >= 0: pemain terjatuh, kamera turun ke ketinggian itu.
+func face_threat(pos: Vector3, tinggi: float = -1.0) -> void:
 	if player_controller and player_controller.has_method("snap_look_at"):
-		player_controller.snap_look_at(pos)
+		player_controller.snap_look_at(pos, tinggi)

@@ -78,6 +78,8 @@ func _ready() -> void:
 
 	if has_flashlight:
 		_setup_flashlight()
+	else:
+		_tampilkan_senter(false)
 
 	call_deferred("_late_init")
 
@@ -103,6 +105,11 @@ func _set_home_to_madman_house() -> void:
 func give_up_chase() -> void:
 	detection_level = 0.0
 	lost_sight_timer = 0.0
+	if current_state == NPCState.CAUGHT:
+		# Yang menangkap tetap di depan mata pemain sampai layar tertutup tinta.
+		await get_tree().create_timer(1.3).timeout
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 	if current_state != NPCState.PATROL:
 		pick_new_patrol_target()
 		transition_to_state(NPCState.PATROL)
@@ -130,7 +137,14 @@ func setup_audio_player() -> void:
 	if ResourceLoader.exists("res://soundeffect/walk.mp3"):
 		walk_sound = load("res://soundeffect/walk.mp3")
 
+## Senter di tangan kanan. Tanpa senter (atau setelah dimatikan), modelnya ikut disembunyikan.
+func _tampilkan_senter(nyala: bool) -> void:
+	var senter := find_child("Senter", true, false) as Node3D
+	if senter:
+		senter.visible = nyala
+
 func _setup_flashlight() -> void:
+	_tampilkan_senter(true)
 	flashlight = SpotLight3D.new()
 	flashlight.light_energy = 5.0
 	flashlight.light_color = Color(1.0, 0.93, 0.78)
@@ -139,21 +153,21 @@ func _setup_flashlight() -> void:
 	flashlight.spot_attenuation = 1.5
 	flashlight.shadow_enabled = true
 	add_child(flashlight)
-	flashlight.position = Vector3(0.0, 1.6, -0.3)
+	flashlight.position = Vector3(0.34, 1.15, -0.62)   # ujung senter di tangan kanan
 	flashlight.rotation = Vector3.ZERO   # menyorot -Z (arah hadap)
+	flashlight.add_child(Cukil.sinar(Color(1.0, 0.93, 0.78), 1.15, true))
 
 func play_scream_sound() -> void:
 	if audio_player and scream_sound:
 		audio_player.stream = scream_sound
 		audio_player.play()
 
-func play_animation(anim_name: String) -> void:
+## Gerakan model (Maling.gltf): Jalan, Lari, Diam, Tangkap. laju menyamakan langkah dengan kecepatan.
+func play_animation(anim_name: String, laju: float = 1.0) -> void:
 	if animation_player and animation_player.has_animation(anim_name):
-		var anim = animation_player.get_animation(anim_name)
-		if anim and anim_name == "Jalan":
-			anim.loop_mode = Animation.LOOP_LINEAR
 		if animation_player.current_animation != anim_name:
-			animation_player.play(anim_name)
+			animation_player.play(anim_name, 0.05 if anim_name == "Tangkap" else 0.22)
+		animation_player.speed_scale = laju
 
 func find_animation_player_auto() -> void:
 	animation_player = find_child("AnimationPlayer", true, false)
@@ -186,6 +200,7 @@ func _physics_process(delta: float) -> void:
 	if is_stunned:
 		velocity.x = 0.0
 		velocity.z = 0.0
+		play_animation("Diam", 0.0)
 		move_and_slide()
 		return
 
@@ -240,6 +255,8 @@ func can_see_player() -> bool:
 		return false
 	if player_node.has_method("is_hidden") and player_node.is_hidden():
 		return false
+	if player_node.get("is_respawning"):
+		return false                     # yang sudah tertangkap jangan "dilihat" lagi sebelum ia dipindahkan
 
 	var eye := global_position + Vector3.UP * 1.5
 	var ppos := player_node.global_position + Vector3.UP * 1.0
@@ -355,16 +372,17 @@ func _catch_player() -> void:
 	dir.y = 0.0
 	if dir.length() > 0.1:
 		look_at(global_position + dir, Vector3.UP)
+	play_animation("Tangkap", 1.15)
 	play_scream_sound()
 	if player_node.has_method("face_threat"):
-		player_node.face_threat(global_position + Vector3.UP * 1.6)
+		player_node.face_threat(global_position + Vector3.UP * 1.85)
 	if player_node.has_method("catch"):
 		player_node.catch(Loc.t("caught_madman"))
 
 func _look_around(delta: float) -> void:
 	# Putar perlahan untuk memindai area.
 	rotate_y(delta * 1.2)
-	play_animation("Jalan")
+	play_animation("Diam")
 
 func move_towards(target_position: Vector3, speed: float) -> void:
 	var target_flat := Vector3(target_position.x, global_position.y, target_position.z)
@@ -372,14 +390,30 @@ func move_towards(target_position: Vector3, speed: float) -> void:
 	direction.y = 0.0
 	var d := direction.length()
 	if d > 0.3:
-		direction = direction.normalized()
+		direction = _hindari_batang(direction.normalized())
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
 		look_at(global_position + direction, Vector3.UP)
-		play_animation("Jalan")
+		if speed > patrol_speed + 0.5:
+			play_animation("Lari", clampf(speed / 7.5, 0.6, 1.6))
+		else:
+			play_animation("Jalan", clampf(speed / 1.9, 0.6, 1.6))
 	else:
 		velocity.x = 0.0
 		velocity.z = 0.0
+
+## Menabrak batang sawit atau dinding: geser menyusurinya, jangan berhenti di depannya.
+func _hindari_batang(arah: Vector3) -> Vector3:
+	if not is_on_wall():
+		return arah
+	var n := get_wall_normal()
+	n.y = 0.0
+	if n.length() < 0.1 or arah.dot(-n) < 0.35:
+		return arah
+	var samping := n.normalized().cross(Vector3.UP)
+	if samping.dot(arah) < 0.0:
+		samping = -samping
+	return (arah + samping * 1.3).normalized()
 
 func check_if_stuck(delta: float, on_stuck: Callable) -> void:
 	var moved := global_position.distance_to(stuck_check_position)
@@ -413,6 +447,7 @@ func transition_to_state(new_state: NPCState) -> void:
 	match new_state:
 		NPCState.PATROL:
 			patrol_wait_timer = 0.0
+			play_animation("Diam")
 		NPCState.INVESTIGATE:
 			investigate_timer = 0.0
 		NPCState.CHASE:

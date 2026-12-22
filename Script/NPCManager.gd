@@ -273,7 +273,10 @@ func add_wildboar_to_scene(boar_instance: WildBoar, spawn_position: Vector3):
 	active_wildboars.append(boar_instance)
 
 	if boar_instance.has_method("configure_boar"):
-		boar_instance.configure_boar(boar_config)
+		# Level 4: hanya satwa pertama yang harimau; sisanya babi hutan dengan stat yang sama.
+		var cfg := boar_config.duplicate()
+		cfg["is_tiger"] = bool(boar_config.get("is_tiger", false)) and active_wildboars.size() == 1
+		boar_instance.configure_boar(cfg)
 
 	print("NPCManager: WildBoar ditambahkan ke scene di posisi ", spawn_position)
 

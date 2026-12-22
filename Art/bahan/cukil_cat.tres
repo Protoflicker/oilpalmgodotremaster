@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Art/cukil.gdshader" id="1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/mark_aspect = 12.0
+shader_parameter/mark_width = 0.7
+shader_parameter/clean = 0.86

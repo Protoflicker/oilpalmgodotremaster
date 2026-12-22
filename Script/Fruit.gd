@@ -181,11 +181,7 @@ func update_culling():
 			set_culled(false)
 		return
 	
-	var should_be_active = (
-		distance_to_player <= CULLING_DISTANCE and
-		is_in_camera_frustum() and
-		is_in_front_of_player()
-	)
+	var should_be_active = distance_to_player <= CULLING_DISTANCE
 	
 	if should_be_active and is_culled:
 		set_culled(false)

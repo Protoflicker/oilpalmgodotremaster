@@ -1,0 +1,259 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "734b2d869420df4c5be5bf065ae1ba72"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Portal"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		},
+		{
+			"doubleSided": true,
+			"name": "CukilCat",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Portal",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				},
+				{
+					"attributes": {
+						"POSITION": 6,
+						"NORMAL": 7,
+						"TEXCOORD_0": 8,
+						"TEXCOORD_1": 9,
+						"COLOR_0": 10
+					},
+					"indices": 11,
+					"material": 1
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 406,
+			"max": [
+				4.436978340148926,
+				1.389573097229004,
+				0.2791999578475952
+			],
+			"min": [
+				-5.369999885559082,
+				-0.1305353343486786,
+				-0.2900039255619049
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 406,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 406,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 406,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 406,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 630,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5126,
+			"count": 555,
+			"max": [
+				4.550702095031738,
+				1.220441460609436,
+				0.0990000069141388
+			],
+			"min": [
+				-4.750701904296875,
+				0.636224091053009,
+				-0.055860068649053574
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5126,
+			"count": 555,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 8,
+			"componentType": 5126,
+			"count": 555,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 9,
+			"componentType": 5126,
+			"count": 555,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 10,
+			"componentType": 5123,
+			"count": 555,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 11,
+			"componentType": 5123,
+			"count": 960,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 4872,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 4872,
+			"byteOffset": 4872,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3248,
+			"byteOffset": 9744,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3248,
+			"byteOffset": 12992,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3248,
+			"byteOffset": 16240,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1260,
+			"byteOffset": 19488,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 6660,
+			"byteOffset": 20748,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 6660,
+			"byteOffset": 27408,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 4440,
+			"byteOffset": 34068,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 4440,
+			"byteOffset": 38508,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 4440,
+			"byteOffset": 42948,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1920,
+			"byteOffset": 47388,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 49308,
+			"uri": "Portal.bin"
+		}
+	]
+}

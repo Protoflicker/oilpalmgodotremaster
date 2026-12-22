@@ -189,6 +189,5 @@ func start_new_campaign() -> void:
 	money_changed.emit(total_money)
 
 func _change_scene(path: String) -> void:
-	get_tree().paused = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	get_tree().change_scene_to_file(path)
+	Transisi.ganti(path)

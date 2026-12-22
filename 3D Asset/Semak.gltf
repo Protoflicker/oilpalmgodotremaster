@@ -1,0 +1,151 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "e7a7b218515c420fb13ce795cdec3862"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Semak"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "CukilDaun",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Semak",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 3108,
+			"max": [
+				2.412024736404419,
+				0.9740017056465149,
+				2.1077308654785156
+			],
+			"min": [
+				-2.6453588008880615,
+				-0.005404479801654816,
+				-2.658125877380371
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 3108,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 3108,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 3108,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 3108,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 3708,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 37296,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 37296,
+			"byteOffset": 37296,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 24864,
+			"byteOffset": 74592,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 24864,
+			"byteOffset": 99456,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 24864,
+			"byteOffset": 124320,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 7416,
+			"byteOffset": 149184,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 156600,
+			"uri": "Semak.bin"
+		}
+	]
+}

@@ -1,31 +1,31 @@
 extends Node3D
 class_name RiverBridge
-## Sungai + jembatan prosedural (level 3 & 4). Air = visual tembus pandang; mengarungi air
-## di luar jembatan memperlambat (zona Genangan di kiri/kanan), sedangkan menyeberang lewat
-## celah jembatan (papan kayu) tidak melambat. Royalty-free (geometri orisinal).
+## Sungai + jembatan (level 3 & 4). Airnya memakai Art/cukil_air.gdshader; mengarungi air di luar
+## jembatan memperlambat (zona Genangan di kiri/kanan), sedangkan menyeberang lewat jembatan
+## batang sawit tidak melambat. Tebingnya dibuat Kebun.gd supaya menyatu dengan tanah.
 
 @export var length: float = 200.0   # panjang sungai (sepanjang sumbu X)
 @export var width: float = 16.0     # lebar sungai (sepanjang sumbu Z)
 
 const BRIDGE_GAP: float = 4.5       # setengah-lebar celah jembatan (x dalam [-gap, gap])
+const JEMBATAN: PackedScene = preload("res://3D Asset/Jembatan.gltf")
+const AIR: Material = preload("res://Art/bahan/cukil_air.tres")
 
 func _ready() -> void:
 	add_to_group("river")
 	_build()
 
 func _build() -> void:
-	# Air (visual, tembus pandang)
-	var water_mat := StandardMaterial3D.new()
-	water_mat.albedo_color = Color(0.13, 0.32, 0.46, 0.62)
-	water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	water_mat.roughness = 0.12
-	water_mat.metallic = 0.25
 	var water := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(length, width)
 	water.mesh = pm
-	water.material_override = water_mat
+	var mat := AIR.duplicate() as ShaderMaterial
+	mat.set_shader_parameter("half_width", width * 0.5)
+	mat.set_shader_parameter("bank", 1.6)
+	water.material_override = mat
 	water.position = Vector3(0, 0.06, 0)
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
 
 	# Zona lambat (mengarungi air) di kiri & kanan celah jembatan.
@@ -35,27 +35,8 @@ func _build() -> void:
 		_add_slow(Vector3(-(half + BRIDGE_GAP) / 2.0, 1.0, 0.0), Vector3(seg, 2.0, width))
 		_add_slow(Vector3((half + BRIDGE_GAP) / 2.0, 1.0, 0.0), Vector3(seg, 2.0, width))
 
-	# Jembatan: papan kayu di celah (x dalam [-gap, gap]) — menyeberang di sini tidak melambat.
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.26, 0.17, 0.09)
-	wood.roughness = 1.0
-	var deck := MeshInstance3D.new()
-	var dbox := BoxMesh.new()
-	dbox.size = Vector3(BRIDGE_GAP * 2.0, 0.18, width + 4.0)
-	deck.mesh = dbox
-	deck.material_override = wood
-	deck.position = Vector3(0, 0.13, 0)
-	add_child(deck)
-
-	# Pagar jembatan (visual)
-	for s in [-1.0, 1.0]:
-		var rail := MeshInstance3D.new()
-		var rbox := BoxMesh.new()
-		rbox.size = Vector3(BRIDGE_GAP * 2.0, 0.7, 0.18)
-		rail.mesh = rbox
-		rail.material_override = wood
-		rail.position = Vector3(0, 0.5, s * ((width + 4.0) / 2.0))
-		add_child(rail)
+	# Jembatan: batang sawit dijajarkan, dengan dua jalur papan untuk roda.
+	add_child(JEMBATAN.instantiate())
 
 func _add_slow(pos: Vector3, box_size: Vector3) -> void:
 	var area := Area3D.new()

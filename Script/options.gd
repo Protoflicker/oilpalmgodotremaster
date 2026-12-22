@@ -1,185 +1,130 @@
 extends Control
-## Menu Pengaturan: volume (Master/Music/SFX %), sensitivitas, fullscreen, RESET,
-## rebinding kontrol (klik tombol lalu tekan tombol baru), dan pilihan Bahasa (ID/EN).
+## Panel pengaturan: volume, kepekaan mouse, layar penuh, bahasa, dan tombol kontrol.
+## Satu scene untuk tiga tempat: di atas menu utama, di dalam menu jeda (UIManager), dan
+## bila dijalankan sendiri. Pemakainya mendengarkan sinyal ditutup.
 
-var music_slider: HSlider
-var master_slider: HSlider
-var sfx_slider: HSlider
-var sens_slider: HSlider
-var fs_check: CheckButton
-var music_label: Label
-var master_label: Label
-var sfx_label: Label
+signal ditutup
+
+@onready var geser := {
+	"master": %MasterSlider as HSlider,
+	"music": %MusicSlider as HSlider,
+	"sfx": %SfxSlider as HSlider,
+	"sensitivity": %SensSlider as HSlider,
+}
 
 var listening_action: String = ""
 var rebind_buttons: Dictionary = {}
 var rebind_labels: Dictionary = {}
-var _font: Font = null
 
 func _ready() -> void:
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	get_tree().paused = false
-	_font = load("res://FONT/Colorfiction - Simple.otf")
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	(geser["master"] as HSlider).value = Settings.master_volume
+	(geser["music"] as HSlider).value = Settings.music_volume
+	(geser["sfx"] as HSlider).value = Settings.sfx_volume
+	(geser["sensitivity"] as HSlider).value = Settings.mouse_sensitivity
+	(%FullscreenCheck as CheckBox).button_pressed = Settings.fullscreen
 
-	music_slider = get_node_or_null("HSlider") as HSlider
-	master_slider = get_node_or_null("HSlider2") as HSlider
-	sfx_slider = get_node_or_null("HSlider3") as HSlider
-	sens_slider = get_node_or_null("HSlider4") as HSlider
-	fs_check = get_node_or_null("FullscreenCheck") as CheckButton
-	music_label = get_node_or_null("TextEdit") as Label
-	master_label = get_node_or_null("TextEdit2") as Label
-	sfx_label = get_node_or_null("TextEdit3") as Label
+	(geser["master"] as HSlider).value_changed.connect(func(v: float) -> void: Settings.set_master(v); _segarkan())
+	(geser["music"] as HSlider).value_changed.connect(func(v: float) -> void: Settings.set_music(v); _segarkan())
+	(geser["sfx"] as HSlider).value_changed.connect(func(v: float) -> void: Settings.set_sfx(v); _segarkan())
+	(geser["sensitivity"] as HSlider).value_changed.connect(func(v: float) -> void: Settings.set_sensitivity(v); _segarkan())
+	(%FullscreenCheck as CheckBox).toggled.connect(Settings.set_fullscreen)
+	(%ResetButton as Button).pressed.connect(_on_reset)
+	(%BackButton as Button).pressed.connect(_on_back_pressed)
+	(%LangID as Button).pressed.connect(Loc.set_language.bind("id"))
+	(%LangEN as Button).pressed.connect(Loc.set_language.bind("en"))
 
-	if master_slider:
-		master_slider.min_value = 0.0
-		master_slider.max_value = 1.0
-		master_slider.step = 0.01
-		master_slider.value = Settings.master_volume
-		master_slider.value_changed.connect(_on_master_changed)
-	if music_slider:
-		music_slider.min_value = 0.0
-		music_slider.max_value = 1.0
-		music_slider.step = 0.01
-		music_slider.value = Settings.music_volume
-		music_slider.value_changed.connect(_on_music_changed)
-	if sfx_slider:
-		sfx_slider.min_value = 0.0
-		sfx_slider.max_value = 1.0
-		sfx_slider.step = 0.01
-		sfx_slider.value = Settings.sfx_volume
-		sfx_slider.value_changed.connect(_on_sfx_changed)
-	if sens_slider:
-		sens_slider.value = Settings.mouse_sensitivity
-		sens_slider.value_changed.connect(_on_sens_changed)
-	if fs_check:
-		fs_check.button_pressed = Settings.fullscreen
-		fs_check.toggled.connect(_on_fullscreen_toggled)
-
-	var reset := get_node_or_null("ResetButton") as Button
-	if reset:
-		reset.pressed.connect(_on_reset)
-
-	var lid := get_node_or_null("LangID") as Button
-	if lid:
-		lid.pressed.connect(_on_lang_id)
-	var len_btn := get_node_or_null("LangEN") as Button
-	if len_btn:
-		len_btn.pressed.connect(_on_lang_en)
-
-	_build_rebind_list()
-
-	if not Loc.language_changed.is_connected(_apply_localization):
-		Loc.language_changed.connect(_apply_localization)
+	_buat_daftar_tombol()
+	Loc.language_changed.connect(_apply_localization)
 	_apply_localization()
 
-# ===================== REBIND KONTROL =====================
-func _build_rebind_list() -> void:
-	var list := get_node_or_null("ControlsList") as ScrollContainer
-	if not list:
-		return
-	for c in list.get_children():
-		c.queue_free()
-	var vbox := VBoxContainer.new()
-	vbox.custom_minimum_size = Vector2(520, 0)
-	list.add_child(vbox)
+	if get_tree().current_scene == self:
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		get_tree().paused = false
+		buka()
+
+## Dipanggil pemakainya setiap kali panel ditampilkan.
+func buka() -> void:
+	listening_action = ""
+	_segarkan()
+	(%BackButton as Button).grab_focus()
+
+# ===================== TOMBOL KONTROL =====================
+func _buat_daftar_tombol() -> void:
 	for action in Settings.REBINDABLE:
-		var row := HBoxContainer.new()
-		row.custom_minimum_size = Vector2(0, 40)
-		var lbl := Label.new()
-		lbl.custom_minimum_size = Vector2(280, 0)
-		lbl.text = Loc.t("act_" + action)
-		if _font:
-			lbl.add_theme_font_override("font", _font)
-		lbl.add_theme_font_size_override("font_size", 26)
-		row.add_child(lbl)
-		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(200, 0)
-		btn.text = Settings.key_name_for(action)
-		if _font:
-			btn.add_theme_font_override("font", _font)
-		btn.add_theme_font_size_override("font_size", 26)
-		btn.pressed.connect(_on_rebind_pressed.bind(action))
-		row.add_child(btn)
-		vbox.add_child(row)
-		rebind_buttons[action] = btn
-		rebind_labels[action] = lbl
+		var baris := HBoxContainer.new()
+		baris.custom_minimum_size.y = 46.0
+		var nama := Label.new()
+		nama.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nama.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		nama.add_theme_color_override("font_color", Color(0.05, 0.05, 0.07))
+		baris.add_child(nama)
+		var tombol := TombolCukil.new()
+		tombol.name = "Ganti_" + action
+		tombol.di_kertas = true
+		tombol.berpapan = true
+		tombol.custom_minimum_size = Vector2(196, 40)
+		tombol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tombol.add_theme_font_override("font", Cetak.TEKS)
+		tombol.add_theme_font_size_override("font_size", 24)
+		tombol.pressed.connect(_on_rebind_pressed.bind(action))
+		baris.add_child(tombol)
+		%ControlsList.add_child(baris)
+		rebind_buttons[action] = tombol
+		rebind_labels[action] = nama
 
 func _on_rebind_pressed(action: String) -> void:
 	listening_action = action
-	if rebind_buttons.has(action):
-		(rebind_buttons[action] as Button).text = Loc.t("press_key")
+	_segarkan()
 
 func _input(event: InputEvent) -> void:
-	if listening_action == "":
+	if not is_visible_in_tree():
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
+	if listening_action != "" and event is InputEventKey and event.pressed and not event.echo:
 		var k := event as InputEventKey
-		var act := listening_action
-		listening_action = ""
 		if k.keycode != KEY_ESCAPE:
-			var kc: int = k.physical_keycode if k.physical_keycode != 0 else k.keycode
-			Settings.set_keybind(act, kc)
-		if rebind_buttons.has(act):
-			(rebind_buttons[act] as Button).text = Settings.key_name_for(act)
+			Settings.set_keybind(listening_action, k.physical_keycode if k.physical_keycode != 0 else k.keycode)
+		listening_action = ""
+		_segarkan()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel") and get_tree().current_scene is not Node3D:
+		_on_back_pressed()             # di dalam level, Esc sudah diurus UIManager
 		get_viewport().set_input_as_handled()
 
-# ===================== AUDIO / SENS / FS =====================
-func _on_master_changed(v: float) -> void:
-	Settings.set_master(v)
-	_refresh_labels()
-
-func _on_music_changed(v: float) -> void:
-	Settings.set_music(v)
-	_refresh_labels()
-
-func _on_sfx_changed(v: float) -> void:
-	Settings.set_sfx(v)
-	_refresh_labels()
-
-func _on_sens_changed(v: float) -> void:
-	Settings.set_sensitivity(v)
-
-func _on_fullscreen_toggled(pressed: bool) -> void:
-	Settings.set_fullscreen(pressed)
-
+# ===================== LAINNYA =====================
 func _on_reset() -> void:
-	if master_slider: master_slider.value = 1.0
-	if music_slider: music_slider.value = 0.8
-	if sfx_slider: sfx_slider.value = 1.0
-	if sens_slider: sens_slider.value = 0.075
-	if fs_check: fs_check.button_pressed = false
-	_refresh_labels()
+	(geser["master"] as HSlider).value = 1.0
+	(geser["music"] as HSlider).value = 0.8
+	(geser["sfx"] as HSlider).value = 1.0
+	(geser["sensitivity"] as HSlider).value = 0.075
+	(%FullscreenCheck as CheckBox).button_pressed = false
+	Settings.reset_keybinds()
+	_segarkan()
 
-# ===================== BAHASA =====================
-func _on_lang_id() -> void:
-	Loc.set_language("id")
-
-func _on_lang_en() -> void:
-	Loc.set_language("en")
-
-# ===================== LOKALISASI LABEL =====================
 func _apply_localization(_lang: String = "") -> void:
-	_set_text("ControlsTitle", Loc.t("controls_title"))
-	_set_text("LangLabel", Loc.t("language"))
-	_set_text("SensLabel", Loc.t("sensitivity"))
-	_set_text("FullscreenCheck", Loc.t("fullscreen"))
-	_set_text("ResetButton", Loc.t("reset"))
+	for pasangan in [["Title", "settings"], ["ControlsTitle", "controls_title"], ["LangLabel", "language"],
+			["FullscreenCheck", "fullscreen"], ["ResetButton", "reset"], ["BackButton", "back"],
+			["MasterLabel", "master"], ["MusicLabel", "music"], ["SfxLabel", "sfx"], ["SensLabel", "sensitivity"]]:
+		get_node("%" + pasangan[0]).set("text", Loc.t(pasangan[1]))
 	for action in rebind_labels:
 		(rebind_labels[action] as Label).text = Loc.t("act_" + action)
-	_refresh_labels()
+	for pilihan in [["LangID", "id"], ["LangEN", "en"]]:
+		var tombol := get_node("%" + pilihan[0]) as TombolCukil
+		tombol.berpapan = Loc.lang == pilihan[1]
+		tombol.perbarui()
+	_segarkan()
 
-func _set_text(node_name: String, txt: String) -> void:
-	var n := get_node_or_null(node_name)
-	if n:
-		n.set("text", txt)
-
-func _refresh_labels() -> void:
-	if master_label:
-		master_label.text = "%s  %d%%" % [Loc.t("master"), int(float(Settings.master_volume) * 100.0)]
-	if music_label:
-		music_label.text = "%s  %d%%" % [Loc.t("music"), int(float(Settings.music_volume) * 100.0)]
-	if sfx_label:
-		sfx_label.text = "%s  %d%%" % [Loc.t("sfx"), int(float(Settings.sfx_volume) * 100.0)]
+func _segarkan() -> void:
+	(%MasterValue as Label).text = "%d%%" % roundi(Settings.master_volume * 100.0)
+	(%MusicValue as Label).text = "%d%%" % roundi(Settings.music_volume * 100.0)
+	(%SfxValue as Label).text = "%d%%" % roundi(Settings.sfx_volume * 100.0)
+	(%SensValue as Label).text = "%d" % roundi(Settings.mouse_sensitivity * 1000.0)
+	for action in rebind_buttons:
+		(rebind_buttons[action] as Button).text = Loc.t("press_key") if action == listening_action else Settings.key_name_for(action)
 
 func _on_back_pressed() -> void:
-	get_tree().change_scene_to_file("res://Scene/Menu.tscn")
+	listening_action = ""
+	if get_tree().current_scene == self:
+		get_tree().change_scene_to_file("res://Scene/Menu.tscn")
+	else:
+		ditutup.emit()

@@ -81,30 +81,29 @@ func _physics_process(_delta):
 func handle_interaction():
 	if player_controller and player_controller.has_method("play_tool_animation"):
 		player_controller.play_tool_animation()
-	
+
 	if current_target:
 		handle_target_interaction()
-	else:
-		if player_node and player_node.has_method("deliver_fruits"):
-			var can_deliver = player_node.deliver_fruits()
-			if not can_deliver and player_node.in_delivery_zone and player_node.get_carried_ripe_fruits() == 0:
-				if ui_manager:
-					ui_manager.show_interaction_label("Tidak ada buah matang untuk diantar")
+	elif player_node and player_node.has_method("deliver_fruits"):
+		if not player_node.deliver_fruits() and player_node.in_delivery_zone and player_node.get_carried_ripe_fruits() == 0:
+			if ui_manager:
+				ui_manager.show_notification(Loc.t("p_nothing"))
 
 func handle_target_interaction():
 	if current_target.is_in_group("buah"):
-		if player_controller and player_controller.has_method("is_egrek_active") and player_controller.is_egrek_active():
+		if _memegang("is_egrek_active"):
 			handle_fruit_harvest()
-		else:
-			if ui_manager:
-				ui_manager.show_interaction_label("Gunakan Egrek (Tombol 1) untuk menjatuhkan buah")
-			
 	elif current_target.is_in_group("buah_jatuh") and current_target.has_touched_surface:
-		if player_controller and player_controller.has_method("is_tojok_active") and player_controller.is_tojok_active():
+		if _memegang("is_tojok_active"):
 			collect_fruit(current_target)
-		else:
-			if ui_manager:
-				ui_manager.show_interaction_label("Gunakan Tojok (Tombol 2) untuk mengumpulkan buah")
+
+func _memegang(cek: String) -> bool:
+	return player_controller != null and player_controller.has_method(cek) and player_controller.call(cek)
+
+## Ajakan di bawah bidikan. kunci: teks di Loc; tombol: yang harus ditekan.
+func _ajak(kunci: String, tombol: String = "") -> void:
+	if ui_manager:
+		ui_manager.show_interaction_label(Loc.t(kunci), tombol)
 
 func handle_fruit_harvest():
 	var player_position = get_parent().global_position
@@ -119,10 +118,13 @@ func raycast_system():
 		return
 	
 	if player_node and player_node.in_delivery_zone and player_node.get_carried_ripe_fruits() > 0:
-		if ui_manager:
-			ui_manager.show_interaction_label("Tekan untuk menyerahkan buah")
+		var zona = player_node.current_delivery_zone
+		if zona and zona.has_method("is_driver_present") and not zona.is_driver_present():
+			_ajak("driver_gone")
+		else:
+			_ajak("p_deliver", Settings.key_name_for("harvest"))
 		return
-		
+
 	var space_state = get_world_3d().direct_space_state
 	var origin = camera.global_position
 	var end = origin - camera.global_transform.basis.z * RAY_LENGTH
@@ -138,33 +140,24 @@ func raycast_system():
 		clear_target()
 
 func handle_raycast_result(collider):
+	var panen := Settings.key_name_for("harvest")
 	if is_fruit(collider):
 		current_target = collider
-		
-		if player_controller and player_controller.has_method("is_egrek_active"):
-			if player_controller.is_egrek_active():
-				if ui_manager:
-					ui_manager.show_interaction_label("Klik untuk menjatuhkan buah")
-			else:
-				if ui_manager:
-					ui_manager.show_interaction_label("Pakai Egrek (1) jatuhkan buah")
-				
+		if _memegang("is_egrek_active"):
+			_ajak("p_cut", panen)
+		else:
+			_ajak("p_need_egrek", "1")
 	elif is_collectable_fruit(collider):
 		current_target = collider
-		var fruit_type = collider.get("fruit_type")
-		var type_text = "masak" if fruit_type == "Masak" else "mentah"
-		
-		if player_controller and player_controller.has_method("is_tojok_active"):
-			if player_controller.is_tojok_active():
-				if collider.can_be_collected:
-					if ui_manager:
-						ui_manager.show_interaction_label("Klik untuk mengambil buah " + type_text)
-				else:
-					if ui_manager:
-						ui_manager.show_interaction_label("Buah " + type_text + " belum sampai tanah")
-			else:
-				if ui_manager:
-					ui_manager.show_interaction_label("Pakai Tojok (2) ambil buah")
+		if not _memegang("is_tojok_active"):
+			_ajak("p_need_tojok", "2")
+		elif collider.get("fruit_type") == "Masak":
+			_ajak("p_spike", panen)
+		else:
+			_ajak("p_spike_unripe", panen)
+	elif collider.is_in_group("buah_jatuh"):
+		current_target = null
+		_ajak("p_wait")
 	else:
 		clear_target()
 

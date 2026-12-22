@@ -57,6 +57,12 @@ func set_keybind(action: String, keycode: int) -> void:
 	apply_keybinds()
 	save_settings()
 
+## Kembali ke tombol bawaan di project.godot.
+func reset_keybinds() -> void:
+	keybinds.clear()
+	InputMap.load_from_project_settings()
+	save_settings()
+
 func _ensure_buses() -> void:
 	# Buat bus "Music" & "SFX" (kirim ke Master) bila belum ada.
 	for bus_name in ["Music", "SFX"]:

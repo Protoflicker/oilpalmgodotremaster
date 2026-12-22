@@ -1,0 +1,151 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "0213fb21226167b609a9190ed736a1c4"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Sawit_Baris"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "CukilDaun",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Sawit_Baris",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 10212,
+			"max": [
+				6.026057720184326,
+				9.013275146484375,
+				5.79241943359375
+			],
+			"min": [
+				-5.7342963218688965,
+				-0.20000000298023224,
+				-6.379432201385498
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 10212,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 10212,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 10212,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 10212,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 12408,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 122544,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 122544,
+			"byteOffset": 122544,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 81696,
+			"byteOffset": 245088,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 81696,
+			"byteOffset": 326784,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 81696,
+			"byteOffset": 408480,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 24816,
+			"byteOffset": 490176,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 514992,
+			"uri": "Sawit_Baris.bin"
+		}
+	]
+}

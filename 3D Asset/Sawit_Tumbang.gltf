@@ -1,0 +1,151 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "f8482580b1ab1eb1b9dff5900c0589f1"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Sawit_Tumbang"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "CukilDaun",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Sawit_Tumbang",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1272,
+			"max": [
+				3.239804983139038,
+				1.0333218574523926,
+				0.8036506772041321
+			],
+			"min": [
+				-3.6649229526519775,
+				-0.3545756936073303,
+				-0.563167929649353
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1272,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1272,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 1272,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1272,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 1788,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 15264,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 15264,
+			"byteOffset": 15264,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 10176,
+			"byteOffset": 30528,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 10176,
+			"byteOffset": 40704,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 10176,
+			"byteOffset": 50880,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3576,
+			"byteOffset": 61056,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 64632,
+			"uri": "Sawit_Tumbang.bin"
+		}
+	]
+}

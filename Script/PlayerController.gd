@@ -56,6 +56,7 @@ var shoot_timer: float = 0.0
 var egrek_tween: Tween
 var tojok_tween: Tween
 var tojok_shoot_tween: Tween
+var egrek_cut_tween: Tween
 
 # ===== SENSES (Noise & Visibility) =====
 var flashlight: SpotLight3D = null
@@ -505,6 +506,8 @@ func get_visibility() -> float:
 
 func lock_input(locked: bool):
 	input_locked = locked
+	if not locked:
+		_tinggi_jatuh = -1.0             # berdiri lagi; ketinggian kamera pulih lewat _physics_process
 	if locked:
 		if player_body:
 			player_body.velocity = Vector3.ZERO
@@ -520,15 +523,32 @@ func get_battery_ratio() -> float:
 	return battery / BATTERY_MAX
 
 ## Jumpscare: paksa player menatap si penangkap saat tertangkap.
-func snap_look_at(target_pos: Vector3):
-	if not player_body or not camera_node:
+# Tertangkap: pandangan dipaksa ke wajah si penangkap. Yang diterkam satwa sekaligus terjatuh,
+# jadi kameranya turun sampai sejajar moncong.
+var _tatap_ke := Vector3.INF
+var _tinggi_jatuh: float = -1.0
+
+func snap_look_at(target_pos: Vector3, tinggi: float = -1.0):
+	_tatap_ke = target_pos
+	_tinggi_jatuh = tinggi
+	_arahkan_pandangan()
+
+func _process(delta: float) -> void:
+	if not input_locked or _tinggi_jatuh < 0.0 or not camera_node:
 		return
-	var flat_target := Vector3(target_pos.x, player_body.global_position.y, target_pos.z)
-	if flat_target.distance_to(player_body.global_position) < 0.1:
+	camera_node.position.y = lerpf(camera_node.position.y, _tinggi_jatuh, 1.0 - exp(-delta * 16.0))
+	_arahkan_pandangan()
+
+func _arahkan_pandangan() -> void:
+	if not player_body or not camera_node or _tatap_ke == Vector3.INF:
 		return
-	player_body.look_at(flat_target, Vector3.UP)
-	# Dongak sedikit ke "wajah" si penangkap.
-	camera_node.rotation_degrees.x = 8.0
+	var datar_ke := Vector3(_tatap_ke.x, player_body.global_position.y, _tatap_ke.z)
+	if datar_ke.distance_to(player_body.global_position) < 0.1:
+		return
+	player_body.look_at(datar_ke, Vector3.UP)
+	var ke := _tatap_ke - camera_node.global_position
+	var datar := Vector2(ke.x, ke.z).length()
+	camera_node.rotation_degrees.x = clampf(rad_to_deg(atan2(ke.y, maxf(datar, 0.6))), -50.0, 40.0)
 
 # ===== KETAPEL (opsional, dipertahankan dari versi lama) =====
 func play_tool_animation():
@@ -567,12 +587,17 @@ func play_egrek_animation():
 	var animation_enabled = egrek_node.get_meta("animation_enabled", true)
 	if !animation_enabled:
 		return
-	var fiber_mesh = egrek_node.get_node_or_null("Fiber")
-	if fiber_mesh and fiber_mesh is MeshInstance3D:
-		var tween = create_tween()
-		tween.set_parallel(true)
-		tween.tween_property(fiber_mesh, "position:z", -0.3, 0.1)
-		tween.tween_property(fiber_mesh, "position:z", 0.0, 0.2).set_delay(0.1)
+	# Kaitkan lalu sentak: galah naik sedikit, ditarik keras ke bawah, kembali. Sumbu galah = Y lokal.
+	if egrek_cut_tween and egrek_cut_tween.is_valid():
+		egrek_cut_tween.kill()
+	egrek_cut_tween = create_tween()
+	for langkah in [[0.16, 0.09, Tween.EASE_OUT], [-0.42, 0.10, Tween.EASE_IN], [0.0, 0.26, Tween.EASE_OUT]]:
+		var bersama := false
+		for bagian in egrek_node.get_children():
+			if bagian is MeshInstance3D:
+				var t := egrek_cut_tween.parallel() if bersama else egrek_cut_tween
+				t.tween_property(bagian, "position:y", langkah[0], langkah[1]).set_trans(Tween.TRANS_QUAD).set_ease(langkah[2])
+				bersama = true
 
 func play_tojok_animation():
 	if !tojok_node:

@@ -1,187 +1,301 @@
-[gd_scene load_steps=4 format=3 uid="uid://e4ogljq01ben"]
+[gd_scene format=3 uid="uid://e4ogljq01ben"]
 
-[ext_resource type="Script" uid="uid://dk7gyivsocnbb" path="res://Script/options.gd" id="1_qg334"]
-[ext_resource type="FontFile" uid="uid://8y434ffygibv" path="res://FONT/Colorfiction - Simple.otf" id="2_o0720"]
-[ext_resource type="Texture2D" uid="uid://b2qfxpto705xm" path="res://UIux/Large Buttons/Large Buttons/Back Button.png" id="3_4g2xe"]
-[ext_resource type="FontFile" uid="uid://daupq2ig3jg5q" path="res://FONT/Colorfiction - Sketch.otf" id="7_quwdo"]
+[ext_resource type="Script" uid="uid://dk7gyivsocnbb" path="res://Script/options.gd" id="opsi"]
+[ext_resource type="Script" path="res://Script/ui/Papan.gd" id="Papan"]
+[ext_resource type="Script" path="res://Script/ui/TombolCukil.gd" id="TombolCukil"]
+[ext_resource type="Script" path="res://Script/ui/GeserCukil.gd" id="GeserCukil"]
+[ext_resource type="Script" path="res://Script/ui/CentangCukil.gd" id="CentangCukil"]
+[ext_resource type="Theme" path="res://Art/tema.tres" id="tema"]
 
 [node name="Options" type="Control"]
+script = ExtResource("opsi")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_qg334")
+theme = ExtResource("tema")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Tirai" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+color = Color(0.024, 0.036, 0.056, 0.72)
+
+[node name="Kertas" type="Control" parent="."]
+script = ExtResource("Papan")
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -650.0
+offset_top = -410.0
+offset_right = 650.0
+offset_bottom = 410.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-color = Color(0.04, 0.05, 0.08, 0.82)
+jenis = 1
+benih = 77
+lembaran = true
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="Kertas"]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = 610.0
-offset_top = 18.0
-offset_right = 1310.0
-offset_bottom = 168.0
-theme_override_fonts/font = ExtResource("7_quwdo")
-theme_override_font_sizes/font_size = 150
-text = "Options"
-horizontal_alignment = 1
-vertical_alignment = 1
+offset_left = 64.0
+offset_top = 40.0
+offset_right = 964.0
+offset_bottom = 136.0
+theme_type_variation = &"Judul"
+theme_override_colors/font_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_font_sizes/font_size = 78
+text = "Pengaturan"
 
-[node name="ControlsTitle" type="Label" parent="."]
+[node name="MasterLabel" type="Label" parent="Kertas"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_font_sizes/font_size = 28
+text = "Semua suara"
 layout_mode = 0
-offset_left = 110.0
-offset_top = 200.0
-offset_right = 610.0
-offset_bottom = 244.0
-theme_override_fonts/font = ExtResource("2_o0720")
-theme_override_font_sizes/font_size = 32
-text = "CONTROLS"
+offset_left = 68.0
+offset_top = 172.0
+offset_right = 448.0
+offset_bottom = 208.0
 
-[node name="ControlsList" type="ScrollContainer" parent="."]
+[node name="MasterValue" type="Label" parent="Kertas"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_font_sizes/font_size = 28
+text = "80%"
 layout_mode = 0
-offset_left = 110.0
-offset_top = 250.0
-offset_right = 620.0
-offset_bottom = 790.0
+offset_left = 448.0
+offset_top = 172.0
+offset_right = 578.0
+offset_bottom = 208.0
+horizontal_alignment = 2
 
-[node name="TextEdit" type="Label" parent="."]
+[node name="MasterSlider" type="HSlider" parent="Kertas"]
+unique_name_in_owner = true
+script = ExtResource("GeserCukil")
 layout_mode = 0
-offset_left = 690.0
+offset_left = 68.0
 offset_top = 208.0
-offset_right = 1250.0
-offset_bottom = 246.0
-theme_override_fonts/font = ExtResource("2_o0720")
-theme_override_font_sizes/font_size = 30
-text = "MUSIC"
+offset_right = 578.0
+offset_bottom = 244.0
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.8
 
-[node name="HSlider" type="HSlider" parent="."]
+[node name="MusicLabel" type="Label" parent="Kertas"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_font_sizes/font_size = 28
+text = "Musik"
 layout_mode = 0
-offset_left = 690.0
-offset_top = 250.0
-offset_right = 1250.0
-offset_bottom = 276.0
+offset_left = 68.0
+offset_top = 266.0
+offset_right = 448.0
+offset_bottom = 302.0
 
-[node name="TextEdit2" type="Label" parent="."]
+[node name="MusicValue" type="Label" parent="Kertas"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_font_sizes/font_size = 28
+text = "80%"
 layout_mode = 0
-offset_left = 690.0
-offset_top = 308.0
-offset_right = 1250.0
-offset_bottom = 346.0
-theme_override_fonts/font = ExtResource("2_o0720")
-theme_override_font_sizes/font_size = 30
-text = "MASTER"
+offset_left = 448.0
+offset_top = 266.0
+offset_right = 578.0
+offset_bottom = 302.0
+horizontal_alignment = 2
 
-[node name="HSlider2" type="HSlider" parent="."]
+[node name="MusicSlider" type="HSlider" parent="Kertas"]
+unique_name_in_owner = true
+script = ExtResource("GeserCukil")
 layout_mode = 0
-offset_left = 690.0
-offset_top = 350.0
-offset_right = 1250.0
-offset_bottom = 376.0
+offset_left = 68.0
+offset_top = 302.0
+offset_right = 578.0
+offset_bottom = 338.0
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.8
 
-[node name="TextEdit3" type="Label" parent="."]
+[node name="SfxLabel" type="Label" parent="Kertas"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_font_sizes/font_size = 28
+text = "Efek suara"
 layout_mode = 0
-offset_left = 690.0
-offset_top = 408.0
-offset_right = 1250.0
-offset_bottom = 446.0
-theme_override_fonts/font = ExtResource("2_o0720")
-theme_override_font_sizes/font_size = 30
-text = "SOUND EFFECT"
+offset_left = 68.0
+offset_top = 360.0
+offset_right = 448.0
+offset_bottom = 396.0
 
-[node name="HSlider3" type="HSlider" parent="."]
+[node name="SfxValue" type="Label" parent="Kertas"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_font_sizes/font_size = 28
+text = "80%"
 layout_mode = 0
-offset_left = 690.0
-offset_top = 450.0
-offset_right = 1250.0
-offset_bottom = 476.0
+offset_left = 448.0
+offset_top = 360.0
+offset_right = 578.0
+offset_bottom = 396.0
+horizontal_alignment = 2
 
-[node name="SensLabel" type="Label" parent="."]
+[node name="SfxSlider" type="HSlider" parent="Kertas"]
+unique_name_in_owner = true
+script = ExtResource("GeserCukil")
 layout_mode = 0
-offset_left = 690.0
-offset_top = 508.0
-offset_right = 1250.0
-offset_bottom = 546.0
-theme_override_fonts/font = ExtResource("2_o0720")
-theme_override_font_sizes/font_size = 30
-text = "MOUSE SENSITIVITY"
+offset_left = 68.0
+offset_top = 396.0
+offset_right = 578.0
+offset_bottom = 432.0
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.8
 
-[node name="HSlider4" type="HSlider" parent="."]
+[node name="SensLabel" type="Label" parent="Kertas"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_font_sizes/font_size = 28
+text = "Kepekaan mouse"
 layout_mode = 0
-offset_left = 690.0
-offset_top = 550.0
-offset_right = 1250.0
-offset_bottom = 576.0
+offset_left = 68.0
+offset_top = 454.0
+offset_right = 448.0
+offset_bottom = 490.0
+
+[node name="SensValue" type="Label" parent="Kertas"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_font_sizes/font_size = 28
+text = "80%"
+layout_mode = 0
+offset_left = 448.0
+offset_top = 454.0
+offset_right = 578.0
+offset_bottom = 490.0
+horizontal_alignment = 2
+
+[node name="SensSlider" type="HSlider" parent="Kertas"]
+unique_name_in_owner = true
+script = ExtResource("GeserCukil")
+layout_mode = 0
+offset_left = 68.0
+offset_top = 490.0
+offset_right = 578.0
+offset_bottom = 526.0
 min_value = 0.01
 max_value = 0.3
 step = 0.005
-value = 0.075
+value = 0.24
 
-[node name="FullscreenCheck" type="CheckButton" parent="."]
+[node name="FullscreenCheck" type="CheckBox" parent="Kertas"]
+unique_name_in_owner = true
+script = ExtResource("CentangCukil")
 layout_mode = 0
-offset_left = 690.0
-offset_top = 614.0
-offset_right = 1160.0
-offset_bottom = 664.0
-theme_override_fonts/font = ExtResource("2_o0720")
+offset_left = 68.0
+offset_top = 552.0
+offset_right = 578.0
+offset_bottom = 596.0
+theme_override_colors/font_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_colors/font_hover_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_colors/font_focus_color = Color(0.05, 0.05, 0.07, 1)
 theme_override_font_sizes/font_size = 28
-text = "Fullscreen"
+text = "Layar penuh"
 
-[node name="LangLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 1330.0
-offset_top = 208.0
-offset_right = 1810.0
-offset_bottom = 248.0
-theme_override_fonts/font = ExtResource("2_o0720")
-theme_override_font_sizes/font_size = 30
-text = "Language / Bahasa"
-
-[node name="LangID" type="Button" parent="."]
-layout_mode = 0
-offset_left = 1330.0
-offset_top = 256.0
-offset_right = 1545.0
-offset_bottom = 316.0
-theme_override_fonts/font = ExtResource("2_o0720")
+[node name="LangLabel" type="Label" parent="Kertas"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.05, 0.05, 0.07, 1)
 theme_override_font_sizes/font_size = 28
+text = "Bahasa"
+layout_mode = 0
+offset_left = 68.0
+offset_top = 616.0
+offset_right = 228.0
+offset_bottom = 660.0
+vertical_alignment = 1
+
+[node name="LangID" type="Button" parent="Kertas"]
+unique_name_in_owner = true
+script = ExtResource("TombolCukil")
+layout_mode = 0
+offset_left = 226.0
+offset_top = 616.0
+offset_right = 406.0
+offset_bottom = 662.0
+theme_override_font_sizes/font_size = 26
 text = "Indonesia"
+di_kertas = true
 
-[node name="LangEN" type="Button" parent="."]
+[node name="LangEN" type="Button" parent="Kertas"]
+unique_name_in_owner = true
+script = ExtResource("TombolCukil")
 layout_mode = 0
-offset_left = 1565.0
-offset_top = 256.0
-offset_right = 1780.0
-offset_bottom = 316.0
-theme_override_fonts/font = ExtResource("2_o0720")
-theme_override_font_sizes/font_size = 28
+offset_left = 420.0
+offset_top = 616.0
+offset_right = 580.0
+offset_bottom = 662.0
+theme_override_font_sizes/font_size = 26
 text = "English"
+di_kertas = true
 
-[node name="ResetButton" type="Button" parent="."]
+[node name="ControlsTitle" type="Label" parent="Kertas"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.05, 0.05, 0.07, 1)
+theme_override_font_sizes/font_size = 34
+text = "Tombol"
 layout_mode = 0
-offset_left = 1330.0
-offset_top = 372.0
-offset_right = 1710.0
-offset_bottom = 432.0
-theme_override_fonts/font = ExtResource("2_o0720")
-theme_override_font_sizes/font_size = 28
-text = "Reset to Default"
+offset_left = 706.0
+offset_top = 168.0
+offset_right = 1206.0
+offset_bottom = 212.0
 
-[node name="Back" type="Button" parent="."]
+[node name="ControlsList" type="VBoxContainer" parent="Kertas"]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = 700.0
-offset_top = 820.0
-offset_right = 1180.0
-offset_bottom = 1010.0
-scale = Vector2(1.0, 0.95)
-icon = ExtResource("3_4g2xe")
+offset_left = 706.0
+offset_top = 218.0
+offset_right = 1232.0
+offset_bottom = 718.0
+theme_override_constants/separation = 2
 
-[connection signal="pressed" from="Back" to="." method="_on_back_pressed"]
+[node name="ResetButton" type="Button" parent="Kertas"]
+unique_name_in_owner = true
+script = ExtResource("TombolCukil")
+layout_mode = 0
+offset_left = 48.0
+offset_top = 736.0
+offset_right = 468.0
+offset_bottom = 792.0
+theme_override_font_sizes/font_size = 30
+text = "Kembalikan semula"
+alignment = 0
+di_kertas = true
+
+[node name="BackButton" type="Button" parent="Kertas"]
+unique_name_in_owner = true
+script = ExtResource("TombolCukil")
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 728.0
+offset_right = 1236.0
+offset_bottom = 792.0
+theme_override_font_sizes/font_size = 38
+text = "Kembali"
+di_kertas = true
+berpapan = true
+
