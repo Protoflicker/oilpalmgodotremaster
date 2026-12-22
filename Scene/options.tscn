@@ -1,9 +1,9 @@
 [gd_scene load_steps=4 format=3 uid="uid://e4ogljq01ben"]
 
 [ext_resource type="Script" uid="uid://dk7gyivsocnbb" path="res://Script/options.gd" id="1_qg334"]
-[ext_resource type="FontFile" uid="uid://8y434ffygibv" path="res://Script/FONT/Colorfiction - Simple.otf" id="2_o0720"]
+[ext_resource type="FontFile" uid="uid://8y434ffygibv" path="res://FONT/Colorfiction - Simple.otf" id="2_o0720"]
 [ext_resource type="Texture2D" uid="uid://b2qfxpto705xm" path="res://UIux/Large Buttons/Large Buttons/Back Button.png" id="3_4g2xe"]
-[ext_resource type="FontFile" uid="uid://daupq2ig3jg5q" path="res://Script/FONT/Colorfiction - Sketch.otf" id="7_quwdo"]
+[ext_resource type="FontFile" uid="uid://daupq2ig3jg5q" path="res://FONT/Colorfiction - Sketch.otf" id="7_quwdo"]
 
 [node name="Options" type="Control"]
 layout_mode = 3

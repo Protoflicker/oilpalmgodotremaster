@@ -19,7 +19,7 @@ var _font: Font = null
 func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	get_tree().paused = false
-	_font = load("res://Script/FONT/Colorfiction - Simple.otf")
+	_font = load("res://FONT/Colorfiction - Simple.otf")
 
 	music_slider = get_node_or_null("HSlider") as HSlider
 	master_slider = get_node_or_null("HSlider2") as HSlider

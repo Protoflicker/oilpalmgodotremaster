@@ -38,7 +38,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Panen Sawit"
+config/name="Plantation"
 run/main_scene="uid://ddjy0kbrl7skn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"

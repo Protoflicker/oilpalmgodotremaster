@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://ddjy0kbrl7skn"]
+[gd_scene load_steps=11 format=3 uid="uid://ddjy0kbrl7skn"]
 
 [ext_resource type="Script" path="res://Script/menu.gd" id="1_qnob0"]
 [ext_resource type="Texture2D" uid="uid://cqfhne1ipw2fm" path="res://UIux/Large Buttons/Large Buttons/Play Button.png" id="2_lffvd"]
@@ -9,6 +9,10 @@
 [ext_resource type="Texture2D" uid="uid://b26ik08dx7bjv" path="res://FONT/Daun.png" id="6_r7rek"]
 [ext_resource type="FontFile" uid="uid://daupq2ig3jg5q" path="res://Scene/FONT/Colorfiction - Sketch.otf" id="7_d64n0"]
 [ext_resource type="Texture2D" uid="uid://dwg4tekit8471" path="res://FONT/sawit.png" id="9_5csvr"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fruit"]
+atlas = ExtResource("9_5csvr")
+region = Rect2(613, 45, 797, 1003)
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -104,23 +108,39 @@ position = Vector2(76.5701, -30.8138)
 scale = Vector2(0.330871, 0.508754)
 texture = ExtResource("6_d64n0")
 
-[node name="Label" type="Label" parent="."]
+[node name="Title" type="HBoxContainer" parent="."]
 layout_mode = 0
-offset_left = -54.0
-offset_top = -126.0
-offset_right = 56.0
-offset_bottom = -73.0
+offset_left = -61.0
+offset_top = -107.0
+offset_right = 256.0
+offset_bottom = -47.0
 scale = Vector2(0.387299, 0.454235)
-theme_override_fonts/font = ExtResource("7_d64n0")
-theme_override_font_sizes/font_size = 50
-text = "    S    WIT 
-HARVESTER"
+theme_override_constants/separation = 0
+alignment = 1
 
-[node name="Sawit" type="Sprite2D" parent="."]
-position = Vector2(-12.841, -110.969)
+[node name="TitleStart" type="Label" parent="Title"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_d64n0")
+theme_override_font_sizes/font_size = 44
+text = "PL"
+vertical_alignment = 1
+
+[node name="Fruit" type="TextureRect" parent="Title"]
+custom_minimum_size = Vector2(36, 46)
+layout_mode = 2
+size_flags_vertical = 4
+pivot_offset = Vector2(18, 23)
 rotation = -0.142137
-scale = Vector2(0.0233338, 0.0246138)
-texture = ExtResource("9_5csvr")
+texture = SubResource("AtlasTexture_fruit")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleEnd" type="Label" parent="Title"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7_d64n0")
+theme_override_font_sizes/font_size = 44
+text = "NTATION"
+vertical_alignment = 1
 
 [connection signal="pressed" from="VBoxContainer/StartButton" to="." method="_on_start_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/OptionButton" to="." method="_on_option_button_pressed"]

@@ -1,6 +1,6 @@
 extends Control
 ## Tombol TENGAH = MASUK Level 3 (terkunci sampai Level 3 terbuka).
-## Tombol KANAN = NEXT → Level 4 (terkunci sampai Level 4 terbuka). KIRI = Back.
+## Tombol KANAN = NEXT (ke layar Level 4). KIRI = Back.
 
 func _ready():
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
@@ -15,15 +15,14 @@ func _update_locks() -> void:
 		enter_btn.text = Loc.t("enter") if unlocked else Loc.t("locked")
 	var next_btn := get_node_or_null("level1") as Button
 	if next_btn:
-		next_btn.disabled = not GameState.is_unlocked(4)
+		next_btn.disabled = false
 
 func _on_enter_pressed() -> void:
 	if GameState.is_unlocked(3):
 		get_tree().change_scene_to_file("res://Scene/Level3.tscn")
 
 func _on_next_pressed() -> void:
-	if GameState.is_unlocked(4):
-		get_tree().change_scene_to_file("res://Scene/Level4.tscn")
+	get_tree().change_scene_to_file("res://Script/MenuLevel4.tscn")
 
 func _on_backmenu_pressed() -> void:
 	get_tree().change_scene_to_file("res://Script/MenuLevel2.tscn")
