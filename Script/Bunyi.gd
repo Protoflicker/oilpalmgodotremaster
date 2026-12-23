@@ -1,0 +1,92 @@
+extends Node
+## Bunyi (Autoload): satu pintu untuk semua efek suara pendek.
+##   Bunyi.ui("stempel")            suara antarmuka, terdengar sama di mana pun
+##   Bunyi.di(titik, "langkah")     suara di dunia, makin jauh makin pelan
+## Nama dengan beberapa rekaman (langkah, langkah_air) dipilih acak supaya tidak berulang sama.
+
+const FOLDER := "res://soundeffect/"
+const DAFTAR := {
+	"langkah": ["langkah_1.wav", "langkah_2.wav", "langkah_3.wav", "langkah_4.wav"],
+	"langkah_air": ["langkah_air_1.wav", "langkah_air_2.wav", "langkah_air_3.wav"],
+	"potong": ["enggrek.mp3"],
+	"tusuk": ["tusuk.mp3"],
+	"jatuh": ["jatuh.wav"],
+	"muat": ["bongkarmuat.ogg"],
+	"ketapel": ["katapel.mp3"],
+	"teriak": ["screamman.mp3"],
+	"babi": ["pig3.mp3"],
+	"dengus": ["pig1.mp3"],
+	"mesin": ["engine.mp3"],
+	"hujan": ["hujanpetir.ogg"],
+	"curiga": ["curiga.wav"],
+	"kentongan": ["kentongan.wav"],
+	"stempel": ["stempel.wav"],
+	"klakson": ["klakson.wav"],
+	"detak": ["detak.wav"],
+	"desis": ["desis.wav"],
+	"auman": ["auman.wav"],
+	"semak": ["semak.wav"],
+	"saklar": ["saklar.wav"],
+	"kunci": ["kunci.wav"],
+	"cukup": ["cukup.wav"],
+	"lolos": ["lolos.wav"],
+	"tujuan": ["tujuan.wav"],
+	"gong": ["gong.wav"],
+}
+const BANYAK_UI := 8
+const BANYAK_DUNIA := 14
+
+var _isi: Dictionary = {}
+var _ui: Array[AudioStreamPlayer] = []
+var _dunia: Array[AudioStreamPlayer3D] = []
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for i in BANYAK_UI:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		_ui.append(p)
+	for i in BANYAK_DUNIA:
+		var p := AudioStreamPlayer3D.new()
+		p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+		add_child(p)
+		_dunia.append(p)
+
+func ambil(nama: String) -> AudioStream:
+	if not DAFTAR.has(nama):
+		return null
+	if not _isi.has(nama):
+		var semua: Array[AudioStream] = []
+		for f: String in DAFTAR[nama]:
+			semua.append(load(FOLDER + f))
+		_isi[nama] = semua
+	var pilihan: Array = _isi[nama]
+	return pilihan[randi() % pilihan.size()]
+
+func ui(nama: String, db: float = 0.0, nada: float = 1.0) -> void:
+	var p := _bebas(_ui) as AudioStreamPlayer
+	p.stream = ambil(nama)
+	p.bus = "SFX"
+	p.volume_db = db
+	p.pitch_scale = nada
+	p.play()
+
+func di(titik: Vector3, nama: String, db: float = 0.0, jauh: float = 26.0, nada: float = 1.0) -> void:
+	var p := _bebas(_dunia) as AudioStreamPlayer3D
+	p.stream = ambil(nama)
+	p.bus = "SFX"
+	p.volume_db = db
+	p.max_distance = jauh
+	p.unit_size = 6.0
+	p.pitch_scale = nada * randf_range(0.95, 1.06)
+	p.global_position = titik
+	p.play()
+
+## Yang sedang diam; kalau semuanya berbunyi, pakai yang paling lama.
+func _bebas(daftar: Array) -> Node:
+	for i in daftar.size():
+		if not daftar[i].playing:
+			return daftar[i]
+	var lama: Node = daftar.pop_front()
+	daftar.append(lama)
+	return lama

@@ -2,7 +2,8 @@
 extends Node
 
 func _ready():
-	print("✅ Performance Monitor Ready! Press SPACE to save performance data")
+	# hanya untuk pengembangan: di game jadi, Caps Lock tidak boleh menulis berkas atau membuka folder
+	set_process_input(OS.is_debug_build())
 
 func _input(event):
 	if event is InputEventKey and event.pressed and event.keycode == KEY_CAPSLOCK:

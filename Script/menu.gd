@@ -27,9 +27,7 @@ func _apply_localization(_lang: String = "") -> void:
 	%QuitButton.text = Loc.t("quit")
 
 func _on_start_button_pressed() -> void:
-	# Mulai dari awal: uang kembali nol. Level yang sudah terbuka tetap terbuka.
-	GameState.start_new_campaign()
-	Transisi.ganti("res://Script/MenuLevel1.tscn")
+	GameState.go_to_level_list()
 
 func _on_option_button_pressed() -> void:
 	daftar.visible = false

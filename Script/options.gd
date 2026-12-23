@@ -1,5 +1,5 @@
 extends Control
-## Panel pengaturan: volume, kepekaan mouse, layar penuh, bahasa, dan tombol kontrol.
+## Panel pengaturan: volume, mouse, lebar pandangan, pilihan gerak, bahasa, dan tombol kontrol.
 ## Satu scene untuk tiga tempat: di atas menu utama, di dalam menu jeda (UIManager), dan
 ## bila dijalankan sendiri. Pemakainya mendengarkan sinyal ditutup.
 
@@ -10,6 +10,14 @@ signal ditutup
 	"music": %MusicSlider as HSlider,
 	"sfx": %SfxSlider as HSlider,
 	"sensitivity": %SensSlider as HSlider,
+	"fov": %FovSlider as HSlider,
+}
+# kotak centang -> nama pengaturan
+@onready var centang := {
+	"invert_y": %InvertCheck as CheckBox,
+	"crouch_toggle": %CrouchCheck as CheckBox,
+	"sprint_toggle": %SprintCheck as CheckBox,
+	"camera_bob": %BobCheck as CheckBox,
 }
 
 var listening_action: String = ""
@@ -18,17 +26,15 @@ var rebind_labels: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	(geser["master"] as HSlider).value = Settings.master_volume
-	(geser["music"] as HSlider).value = Settings.music_volume
-	(geser["sfx"] as HSlider).value = Settings.sfx_volume
-	(geser["sensitivity"] as HSlider).value = Settings.mouse_sensitivity
-	(%FullscreenCheck as CheckBox).button_pressed = Settings.fullscreen
-
+	_isi_dari_pengaturan()
 	(geser["master"] as HSlider).value_changed.connect(func(v: float) -> void: Settings.set_master(v); _segarkan())
 	(geser["music"] as HSlider).value_changed.connect(func(v: float) -> void: Settings.set_music(v); _segarkan())
 	(geser["sfx"] as HSlider).value_changed.connect(func(v: float) -> void: Settings.set_sfx(v); _segarkan())
 	(geser["sensitivity"] as HSlider).value_changed.connect(func(v: float) -> void: Settings.set_sensitivity(v); _segarkan())
+	(geser["fov"] as HSlider).value_changed.connect(func(v: float) -> void: Settings.set_fov(v); _segarkan())
 	(%FullscreenCheck as CheckBox).toggled.connect(Settings.set_fullscreen)
+	for nama: String in centang:
+		(centang[nama] as CheckBox).toggled.connect(func(v: bool) -> void: Settings.set_pilihan(nama, v))
 	(%ResetButton as Button).pressed.connect(_on_reset)
 	(%BackButton as Button).pressed.connect(_on_back_pressed)
 	(%LangID as Button).pressed.connect(Loc.set_language.bind("id"))
@@ -43,6 +49,18 @@ func _ready() -> void:
 		get_tree().paused = false
 		buka()
 
+func _isi_dari_pengaturan() -> void:
+	(geser["master"] as HSlider).set_value_no_signal(Settings.master_volume)
+	(geser["music"] as HSlider).set_value_no_signal(Settings.music_volume)
+	(geser["sfx"] as HSlider).set_value_no_signal(Settings.sfx_volume)
+	(geser["sensitivity"] as HSlider).set_value_no_signal(Settings.mouse_sensitivity)
+	(geser["fov"] as HSlider).set_value_no_signal(Settings.fov)
+	(%FullscreenCheck as CheckBox).set_pressed_no_signal(Settings.fullscreen)
+	for nama: String in centang:
+		(centang[nama] as CheckBox).set_pressed_no_signal(bool(Settings.get(nama)))
+	for n: Control in geser.values() + centang.values() + [%FullscreenCheck]:
+		n.queue_redraw()
+
 ## Dipanggil pemakainya setiap kali panel ditampilkan.
 func buka() -> void:
 	listening_action = ""
@@ -53,7 +71,7 @@ func buka() -> void:
 func _buat_daftar_tombol() -> void:
 	for action in Settings.REBINDABLE:
 		var baris := HBoxContainer.new()
-		baris.custom_minimum_size.y = 46.0
+		baris.custom_minimum_size.y = 47.0
 		var nama := Label.new()
 		nama.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		nama.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -93,18 +111,15 @@ func _input(event: InputEvent) -> void:
 
 # ===================== LAINNYA =====================
 func _on_reset() -> void:
-	(geser["master"] as HSlider).value = 1.0
-	(geser["music"] as HSlider).value = 0.8
-	(geser["sfx"] as HSlider).value = 1.0
-	(geser["sensitivity"] as HSlider).value = 0.075
-	(%FullscreenCheck as CheckBox).button_pressed = false
-	Settings.reset_keybinds()
+	Settings.reset_semua()
+	_isi_dari_pengaturan()
 	_segarkan()
 
 func _apply_localization(_lang: String = "") -> void:
 	for pasangan in [["Title", "settings"], ["ControlsTitle", "controls_title"], ["LangLabel", "language"],
 			["FullscreenCheck", "fullscreen"], ["ResetButton", "reset"], ["BackButton", "back"],
-			["MasterLabel", "master"], ["MusicLabel", "music"], ["SfxLabel", "sfx"], ["SensLabel", "sensitivity"]]:
+			["MasterLabel", "master"], ["MusicLabel", "music"], ["SfxLabel", "sfx"], ["SensLabel", "sensitivity"], ["FovLabel", "fov"],
+			["InvertCheck", "invert_y"], ["CrouchCheck", "crouch_toggle"], ["SprintCheck", "sprint_toggle"], ["BobCheck", "camera_bob"]]:
 		get_node("%" + pasangan[0]).set("text", Loc.t(pasangan[1]))
 	for action in rebind_labels:
 		(rebind_labels[action] as Label).text = Loc.t("act_" + action)
@@ -119,6 +134,7 @@ func _segarkan() -> void:
 	(%MusicValue as Label).text = "%d%%" % roundi(Settings.music_volume * 100.0)
 	(%SfxValue as Label).text = "%d%%" % roundi(Settings.sfx_volume * 100.0)
 	(%SensValue as Label).text = "%d" % roundi(Settings.mouse_sensitivity * 1000.0)
+	(%FovValue as Label).text = "%d°" % roundi(Settings.fov)
 	for action in rebind_buttons:
 		(rebind_buttons[action] as Button).text = Loc.t("press_key") if action == listening_action else Settings.key_name_for(action)
 

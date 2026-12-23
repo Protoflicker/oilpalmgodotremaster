@@ -10,7 +10,6 @@
 [ext_resource type="PackedScene" uid="uid://c6uvgqkx66ky5" path="res://Scene/WildBoar.tscn" id="11_nju04"]
 [ext_resource type="PackedScene" uid="uid://s32mga8hhl4v" path="res://Scene/UIManager.tscn" id="12_o355s"]
 [ext_resource type="Script" uid="uid://b2ikfi0wypu7b" path="res://Script/GameModeManager.gd" id="13_w22ki"]
-[ext_resource type="PackedScene" uid="uid://bhbm0jpubxbq7" path="res://Scene/Genangan.tscn" id="14_exxwm"]
 [ext_resource type="AudioStream" uid="uid://c7mvadvnb6pjm" path="res://soundeffect/night.ogg" id="15_tdqp5"]
 
 [sub_resource type="Environment" id="Environment_0dfen"]
@@ -262,9 +261,6 @@ transform = Transform3D(1, 0, 0, 0, -1, 8.74228e-08, 0, -8.74228e-08, -1, 22, 5,
 [node name="GameModeManager" type="Node3D" parent="."]
 script = ExtResource("13_w22ki")
 level_number = 3
-water_pool_scene = ExtResource("14_exxwm")
-spawn_area_size = Vector3(-12, 0, 24)
-spawn_height_above_ground = 0.2
 
 [node name="jangkrik" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("15_tdqp5")

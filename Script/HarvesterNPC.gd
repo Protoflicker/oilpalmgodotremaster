@@ -1,150 +1,95 @@
 extends CharacterBody3D
 class_name HarvesterNPC
-## PENGHUNI KEBUN (musuh utama, GDD §5e-i).
-## Pria gila yang berpatroli, menyelidiki sumber suara terakhir (Noise System),
-## dan mengejar player saat terlihat (Visibility System). Menangkap player = GAME OVER.
-## Catatan: nama class & group "harvester_npc" dipertahankan demi kompatibilitas scene.
+## Penjaga kebun. Ia berjalan di rute tetap, menoleh kalau curiga, mendatangi suara, dan mengejar
+## kalau sudah yakin melihat pemain. Setiap tahap punya tanda sendiri di layar (lihat UIManager),
+## dan ia mencatat apa yang membuatnya datang supaya layar kalah bisa menceritakannya.
 
-enum NPCState { PATROL, INVESTIGATE, CHASE, CAUGHT, IDLE }
+enum NPCState { PATROL, CURIGA, INVESTIGATE, CHASE, SEARCH, CAUGHT, PINGSAN, TIDUR }
 
 @export var animation_player: AnimationPlayer
 
-# --- Statistik (boleh dioverride NPCManager / GameModeManager) ---
-var patrol_speed: float = 3.0
-var investigate_speed: float = 4.5
-var chase_speed: float = 12.0
+# --- Diisi NPCManager.configure() menurut level ---
+var patrol_speed: float = 2.1
+var investigate_speed: float = 3.2
+var chase_speed: float = 6.4
+var sight_range: float = 22.0          # jarak pandang ke pemain yang bersenter
+var fov_degrees: float = 100.0
+var detection_fill_time: float = 0.6   # detik melihat jelas dari dekat sampai yakin
+var has_flashlight: bool = true
+var rute: Array[Vector3] = []
 
-var sight_range: float = 18.0          # jangkauan lihat dasar (diskalakan visibility player)
-var fov_degrees: float = 100.0         # sudut pandang
-var catch_range: float = 1.8           # jarak tangkap = game over
-var hearing_multiplier: float = 1.0    # sensitivitas pendengaran
-var detection_fill_time: float = 0.9   # detik melihat (visibility penuh) untuk mulai mengejar
-var has_flashlight: bool = false
+const JANGKAU_TANGKAP := 1.3
+const BATAS_CURIGA := 0.35
+const TAHAN_KEJAR := 2.0               # masih mengejar selama ini setelah pemain hilang dari pandangan
+const NAPAS := 11.0                    # setelah mengejar selama ini ia mulai kehabisan napas
+const GRAVITASI := 25.0
+const PERCEPATAN := 16.0
 
-# --- State ---
+## Rentang z sungai (utara, selatan) dan setengah lebar jembatan; mengarungi air juga memperlambat penjaga.
+static var sungai := Vector2.ZERO
+
 var current_state: NPCState = NPCState.PATROL
-var player_node: Node3D = null
-
-var detection_level: float = 0.0       # 0..1 meter terdeteksi
-var lost_sight_timer: float = 0.0
-const LOST_SIGHT_GRACE: float = 3.0    # detik kehilangan pandangan sebelum berhenti mengejar
-
-var investigate_target: Vector3 = Vector3.ZERO
-var investigate_timer: float = 0.0
-const INVESTIGATE_LOOK_TIME: float = 4.0
-
-var patrol_target: Vector3 = Vector3.ZERO
-var patrol_wait_timer: float = 0.0
-var patrol_points: Array[Vector3] = []
-var home_position: Vector3 = Vector3.ZERO
-const PATROL_WANDER_RADIUS: float = 18.0
-
-# Patroli seluruh peta (bukan hanya sekitar pondok). Diisi GameModeManager.
-var map_center: Vector3 = Vector3.ZERO
-var map_radius: float = 60.0
-
-var stuck_timer: float = 0.0
-var stuck_check_position: Vector3 = Vector3.ZERO
-const STUCK_THRESHOLD: float = 2.0
-const MIN_MOVEMENT_DISTANCE: float = 0.4
-
+var player_node: Player = null
+var detection_level: float = 0.0       # 0..1, digambar sebagai baji kuning di sekitar bidikan
 var is_stunned: bool = false
 
-# Audio
-var audio_player: AudioStreamPlayer3D
-var scream_sound: AudioStream
-var footstep_player: AudioStreamPlayer3D
-var walk_sound: AudioStream
-var foot_timer: float = 0.0
 var flashlight: SpotLight3D = null
-
-const GRAVITY: float = 25.0
+var _rute_ke := 0
+var _tunggu := 0.0
+var _waktu := 0.0                      # lama berada di keadaan sekarang
+var _tak_lihat := 99.0                 # detik sejak terakhir melihat pemain
+var _terakhir := Vector3.ZERO          # tempat pemain terakhir terlihat atau terdengar
+var _tahu_semak := false               # melihat sendiri pemain masuk semak
+var _cari: Array[Vector3] = []
+var _puncak_curiga := 0.0
+var _jeda_curiga := 0.0
+var _macet := 0.0
+var _samping := 0.0                    # sisa waktu menghindar ke samping setelah macet
+var _sisi := 1.0
+var _langkah := 0.0
+var _arah_awal := 0.0
+var _bangun := 0.0
+var _dengkur := 0.0
+var _sebab: Dictionary = {}
+var _bunyi_terakhir := ""
+var _umur_bunyi := 99.0
 
 func _ready() -> void:
 	add_to_group("harvester_npc")
 	add_to_group("enemy")
-	setup_collision_config()
-
-	if not animation_player:
-		find_animation_player_auto()
-
-	setup_audio_player()
-	home_position = global_position
-	stuck_check_position = global_position
-
-	# Dengarkan kebisingan dunia (player melangkah/panen/lempar batu).
-	if NoiseManager and not NoiseManager.noise_emitted.is_connected(_on_noise_emitted):
-		NoiseManager.noise_emitted.connect(_on_noise_emitted)
-
-	if has_flashlight:
-		_setup_flashlight()
+	collision_layer = 8                # lapisan musuh
+	collision_mask = 1
+	if animation_player == null:
+		animation_player = find_child("AnimationPlayer", true, false) as AnimationPlayer
+	NoiseManager.noise_emitted.connect(_on_noise_emitted)
+	player_node = get_tree().get_first_node_in_group("player") as Player
+	if has_flashlight and current_state != NPCState.TIDUR:
+		_pasang_senter()
 	else:
 		_tampilkan_senter(false)
 
-	call_deferred("_late_init")
+func configure(cfg: Dictionary) -> void:
+	patrol_speed = cfg.get("patrol_speed", patrol_speed)
+	chase_speed = cfg.get("chase_speed", chase_speed)
+	sight_range = cfg.get("sight_range", sight_range)
+	detection_fill_time = cfg.get("detection_fill_time", detection_fill_time)
 
-func _late_init() -> void:
-	await get_tree().process_frame
-	# Tempel ke tanah
-	global_position = Vector3(global_position.x, global_position.y, global_position.z)
-	find_player()
-	_set_home_to_madman_house()
-	gather_patrol_points()
-	pick_new_patrol_target()
-	transition_to_state(NPCState.PATROL)
+## Titik-titik rute. mulai: titik tempat ia berdiri sekarang.
+func atur_rute(titik: Array[Vector3], mulai: int = 0) -> void:
+	rute = titik
+	_rute_ke = (mulai + 1) % maxi(titik.size(), 1)
 
-func _set_home_to_madman_house() -> void:
-	# Penghuni kebun "menjaga" rumahnya: jadikan pondok sebagai pusat patroli.
-	var homes := get_tree().get_nodes_in_group("madman_home")
-	if homes.size() > 0 and is_instance_valid(homes[0]):
-		var house := homes[0] as Node3D
-		if house:
-			home_position = house.global_position
-
-## Player lolos / respawn → musuh berhenti mengejar dan kembali berpatroli.
-func give_up_chase() -> void:
-	detection_level = 0.0
-	lost_sight_timer = 0.0
-	if current_state == NPCState.CAUGHT:
-		# Yang menangkap tetap di depan mata pemain sampai layar tertutup tinta.
-		await get_tree().create_timer(1.3).timeout
-		if not is_instance_valid(self) or not is_inside_tree():
-			return
-	if current_state != NPCState.PATROL:
-		pick_new_patrol_target()
-		transition_to_state(NPCState.PATROL)
-
-func setup_collision_config() -> void:
-	collision_layer = 0
-	set_collision_layer_value(4, true)   # layer musuh
-	collision_mask = 1                    # hanya tabrakan dengan tanah/obstacle
-
-func setup_audio_player() -> void:
-	audio_player = AudioStreamPlayer3D.new()
-	add_child(audio_player)
-	audio_player.bus = "SFX"
-	audio_player.max_distance = 30.0
-	audio_player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
-	if ResourceLoader.exists("res://soundeffect/screamman.mp3"):
-		scream_sound = load("res://soundeffect/screamman.mp3")
-
-	# Suara langkah si penghuni kebun — terdengar dari jauh (mencekam).
-	footstep_player = AudioStreamPlayer3D.new()
-	footstep_player.bus = "SFX"
-	footstep_player.max_distance = 28.0
-	footstep_player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
-	add_child(footstep_player)
-	if ResourceLoader.exists("res://soundeffect/walk.mp3"):
-		walk_sound = load("res://soundeffect/walk.mp3")
-
-## Senter di tangan kanan. Tanpa senter (atau setelah dimatikan), modelnya ikut disembunyikan.
+# ===================== SENTER =====================
 func _tampilkan_senter(nyala: bool) -> void:
 	var senter := find_child("Senter", true, false) as Node3D
 	if senter:
 		senter.visible = nyala
 
-func _setup_flashlight() -> void:
+func _pasang_senter() -> void:
 	_tampilkan_senter(true)
+	if flashlight:
+		flashlight.visible = true
+		return
 	flashlight = SpotLight3D.new()
 	flashlight.light_energy = 5.0
 	flashlight.light_color = Color(1.0, 0.93, 0.78)
@@ -154,253 +99,329 @@ func _setup_flashlight() -> void:
 	flashlight.shadow_enabled = true
 	add_child(flashlight)
 	flashlight.position = Vector3(0.34, 1.15, -0.62)   # ujung senter di tangan kanan
-	flashlight.rotation = Vector3.ZERO   # menyorot -Z (arah hadap)
 	flashlight.add_child(Cukil.sinar(Color(1.0, 0.93, 0.78), 1.15, true))
 
-func play_scream_sound() -> void:
-	if audio_player and scream_sound:
-		audio_player.stream = scream_sound
-		audio_player.play()
-
-## Gerakan model (Maling.gltf): Jalan, Lari, Diam, Tangkap. laju menyamakan langkah dengan kecepatan.
-func play_animation(anim_name: String, laju: float = 1.0) -> void:
-	if animation_player and animation_player.has_animation(anim_name):
-		if animation_player.current_animation != anim_name:
-			animation_player.play(anim_name, 0.05 if anim_name == "Tangkap" else 0.22)
-		animation_player.speed_scale = laju
-
-func find_animation_player_auto() -> void:
-	animation_player = find_child("AnimationPlayer", true, false)
-	if not animation_player:
-		var maling_node = find_child("Maling", true, false)
-		if maling_node:
-			animation_player = maling_node.find_child("AnimationPlayer", true, false)
-
-func find_player() -> void:
-	var players = get_tree().get_nodes_in_group("player")
-	if players.size() > 0:
-		player_node = players[0]
-
-func gather_patrol_points() -> void:
-	patrol_points.clear()
-	for node in get_tree().get_nodes_in_group("patrol_point"):
-		if is_instance_valid(node) and node is Node3D:
-			patrol_points.append(node.global_position)
-
-# ========================= MAIN LOOP =========================
+# ===================== TIAP LANGKAH FISIKA =====================
 func _physics_process(delta: float) -> void:
-	if get_tree().paused:
-		return
+	_waktu += delta
+	_tak_lihat += delta
+	_jeda_curiga -= delta
+	_umur_bunyi += delta
+	velocity.y = velocity.y - GRAVITASI * delta if not is_on_floor() else -0.5
 
-	if not is_on_floor():
-		velocity.y -= GRAVITY * delta
-	else:
-		velocity.y = 0.0
-
-	if is_stunned:
-		velocity.x = 0.0
-		velocity.z = 0.0
-		play_animation("Diam", 0.0)
-		move_and_slide()
-		return
-
-	if not player_node or not is_instance_valid(player_node):
-		find_player()
-
-	update_detection(delta)
-	state_process(delta)
-	move_and_slide()
-	_update_footsteps(delta)
-
-func _update_footsteps(delta: float) -> void:
-	var horiz := Vector2(velocity.x, velocity.z).length()
-	if horiz < 0.4:
-		foot_timer = 0.0
-		return
-	foot_timer += delta
-	var interval := 0.34 if current_state == NPCState.CHASE else 0.5
-	if foot_timer >= interval:
-		foot_timer = 0.0
-		if footstep_player and walk_sound and not footstep_player.playing:
-			footstep_player.stream = walk_sound
-			footstep_player.play()
-
-func update_detection(delta: float) -> void:
-	if not player_node or not is_instance_valid(player_node):
-		return
-	if player_node.has_method("is_player_dead") and player_node.is_player_dead():
-		return
-
-	var sees := can_see_player()
-
-	if sees:
-		lost_sight_timer = 0.0
-		var vis := 0.5
-		if player_node.has_method("get_visibility"):
-			vis = float(player_node.get_visibility())
-		# Mengisi lebih cepat bila player lebih terlihat & lebih dekat.
-		var dist := global_position.distance_to(player_node.global_position)
-		var closeness := clampf(1.0 - dist / maxf(sight_range, 1.0), 0.2, 1.0)
-		detection_level += delta * (vis * closeness) / detection_fill_time
-		if current_state != NPCState.CHASE and detection_level >= 1.0:
-			transition_to_state(NPCState.CHASE)
-	else:
-		lost_sight_timer += delta
-		detection_level -= delta * 0.5
-
-	detection_level = clampf(detection_level, 0.0, 1.0)
-
-func can_see_player() -> bool:
-	if not player_node or not is_instance_valid(player_node):
-		return false
-	if player_node.has_method("is_hidden") and player_node.is_hidden():
-		return false
-	if player_node.get("is_respawning"):
-		return false                     # yang sudah tertangkap jangan "dilihat" lagi sebelum ia dipindahkan
-
-	var eye := global_position + Vector3.UP * 1.5
-	var ppos := player_node.global_position + Vector3.UP * 1.0
-	var to_p := ppos - eye
-	var dist := to_p.length()
-
-	var vis := 0.5
-	if player_node.has_method("get_visibility"):
-		vis = float(player_node.get_visibility())
-
-	var eff_range := sight_range * (0.35 + 0.65 * vis)
-	if dist > eff_range:
-		return false
-
-	# Sudut pandang (lebih lebar saat sangat dekat = persepsi periferal)
-	var forward := -global_transform.basis.z
-	var dir_p := to_p.normalized()
-	var ang := rad_to_deg(acos(clampf(forward.dot(dir_p), -1.0, 1.0)))
-	var half_fov := fov_degrees * 0.5
-	if dist < 3.0:
-		half_fov = 130.0
-	if ang > half_fov:
-		return false
-
-	# Garis pandang (terhalang obstacle?)
-	var space := get_world_3d().direct_space_state
-	var query := PhysicsRayQueryParameters3D.create(eye, ppos)
-	query.exclude = [self, player_node]
-	query.collision_mask = 1
-	var hit := space.intersect_ray(query)
-	if hit:
-		return false
-
-	return true
-
-func state_process(delta: float) -> void:
+	var tuju := Vector3.ZERO
 	match current_state:
-		NPCState.PATROL:
-			_process_patrol(delta)
-		NPCState.INVESTIGATE:
-			_process_investigate(delta)
-		NPCState.CHASE:
-			_process_chase(delta)
+		NPCState.TIDUR:
+			_tidur(delta)
+			return
 		NPCState.CAUGHT:
 			velocity.x = 0.0
 			velocity.z = 0.0
-		NPCState.IDLE:
-			velocity.x = 0.0
-			velocity.z = 0.0
+			move_and_slide()
+			return
+		NPCState.PINGSAN:
+			if _waktu > 3.6:
+				is_stunned = false
+				_cari = [_terakhir]
+				_ganti(NPCState.SEARCH)
+		_:
+			_lihat(delta)
+			tuju = _pikir(delta)
 
-func _process_patrol(delta: float) -> void:
-	var dist := global_position.distance_to(patrol_target)
-	if dist <= 1.5:
-		# Berhenti sejenak & melihat sekeliling
-		velocity.x = 0.0
-		velocity.z = 0.0
-		patrol_wait_timer += delta
-		_look_around(delta)
-		if patrol_wait_timer >= 2.5:
-			patrol_wait_timer = 0.0
-			pick_new_patrol_target()
-	else:
-		move_towards(patrol_target, patrol_speed)
-		check_if_stuck(delta, func(): pick_new_patrol_target())
+	var datar := Vector3(velocity.x, 0.0, velocity.z).move_toward(tuju, PERCEPATAN * delta)
+	velocity.x = datar.x
+	velocity.z = datar.z
+	move_and_slide()
+	_gerakkan_kaki(delta)
+	_periksa_macet(tuju, delta)
 
-func _process_investigate(delta: float) -> void:
-	var dist := global_position.distance_to(investigate_target)
-	if dist <= 1.6:
-		velocity.x = 0.0
-		velocity.z = 0.0
-		investigate_timer += delta
-		_look_around(delta)
-		if investigate_timer >= INVESTIGATE_LOOK_TIME:
-			# Tidak menemukan apa-apa → patroli adaptif di sekitar suara terakhir.
-			home_position = investigate_target
-			pick_new_patrol_target()
-			transition_to_state(NPCState.PATROL)
-	else:
-		move_towards(investigate_target, investigate_speed)
-		check_if_stuck(delta, func(): transition_to_state(NPCState.PATROL))
+## Mengembalikan kecepatan yang diinginkan.
+func _pikir(delta: float) -> Vector3:
+	match current_state:
+		NPCState.PATROL:
+			return _patroli(delta)
+		NPCState.CURIGA:
+			_hadap(_terakhir - global_position, 5.0, delta)
+			if _waktu > 1.4:
+				if detection_level < 0.12 and _puncak_curiga < 0.55:
+					_ganti(NPCState.PATROL)
+				else:
+					_ganti(NPCState.INVESTIGATE)
+		NPCState.INVESTIGATE:
+			if _datar(_terakhir) > 1.4:
+				return _menuju(_terakhir, investigate_speed, 4.0, delta)
+			_tengok(delta, 1.5)
+			_tunggu += delta
+			if _tunggu > 3.2:
+				_ganti(NPCState.PATROL)
+		NPCState.CHASE:
+			return _kejar(delta)
+		NPCState.SEARCH:
+			if _cari.is_empty():
+				_ganti(NPCState.PATROL)
+			elif _datar(_cari[0]) > 1.4:
+				return _menuju(_cari[0], investigate_speed * 1.1, 4.5, delta)
+			else:
+				_tengok(delta, 2.0)
+				_tunggu += delta
+				if _tunggu > 1.8:
+					_tunggu = 0.0
+					_cari.pop_front()
+	return Vector3.ZERO
 
-func _process_chase(_delta: float) -> void:
-	if not player_node or not is_instance_valid(player_node):
-		transition_to_state(NPCState.PATROL)
+func _patroli(delta: float) -> Vector3:
+	if rute.is_empty():
+		_tengok(delta, 0.8)
+		return Vector3.ZERO
+	if _tunggu > 0.0:
+		_tunggu -= delta
+		_tengok(delta, 1.1)
+		return Vector3.ZERO
+	if _datar(rute[_rute_ke]) < 1.2:
+		_rute_ke = (_rute_ke + 1) % rute.size()
+		_tunggu = randf_range(1.2, 2.6)
+		_arah_awal = rotation.y
+		_waktu = 0.0
+		return Vector3.ZERO
+	return _menuju(rute[_rute_ke], patrol_speed, 2.6, delta)
+
+func _kejar(delta: float) -> Vector3:
+	if player_node == null or player_node.tertangkap:
+		return Vector3.ZERO
+	var jarak := _datar(player_node.global_position)
+	var bersembunyi := player_node.is_hidden()
+	if _tak_lihat < 0.4 or _tahu_semak:
+		_terakhir = player_node.global_position
+	if jarak < JANGKAU_TANGKAP and (not bersembunyi or _tahu_semak):
+		_tangkap()
+		return Vector3.ZERO
+	if _tak_lihat > TAHAN_KEJAR and not _tahu_semak:
+		# hilang: periksa tempat terakhir, lalu dua titik di sekitarnya
+		_cari = [_terakhir]
+		for i in 2:
+			_cari.append(_terakhir + Vector3(randf_range(4.0, 7.5), 0.0, 0.0).rotated(Vector3.UP, randf() * TAU))
+		_ganti(NPCState.SEARCH)
+		return Vector3.ZERO
+	return _menuju(_terakhir, chase_speed * (1.0 if _waktu < NAPAS else 0.72), 9.0, delta)
+
+# ===================== MELIHAT =====================
+func _lihat(delta: float) -> void:
+	if player_node == null or player_node.tertangkap:
+		detection_level = 0.0
 		return
-	if player_node.has_method("is_player_dead") and player_node.is_player_dead():
-		transition_to_state(NPCState.IDLE)
+	# masuk semak di depan matanya tidak menolong
+	if current_state == NPCState.CHASE and player_node.is_hidden():
+		if not _tahu_semak and _tak_lihat < 0.35 and _datar(player_node.global_position) < 13.0:
+			_tahu_semak = true
+			_sebab["semak"] = true
+	elif not player_node.is_hidden():
+		_tahu_semak = false
+
+	if can_see_player():
+		_tak_lihat = 0.0
+		_terakhir = player_node.global_position
+		var dekat := clampf(1.0 - _datar(_terakhir) / _jangkau_pandang(), 0.15, 1.0)
+		var jelas := 0.45 + 0.55 * player_node.get_visibility()
+		detection_level += delta * jelas * (0.35 + 0.65 * dekat) / detection_fill_time
+	elif _tak_lihat > 0.35:
+		detection_level -= delta * (0.4 if current_state != NPCState.CHASE else 0.1)
+	detection_level = clampf(detection_level, 0.0, 1.0)
+
+	if current_state == NPCState.CHASE:
 		return
+	if detection_level >= 1.0:
+		_mulai_kejar()
+	elif detection_level >= BATAS_CURIGA and current_state == NPCState.PATROL:
+		_puncak_curiga = detection_level
+		_ganti(NPCState.CURIGA)
+		if _jeda_curiga <= 0.0:
+			_jeda_curiga = 5.0
+			Bunyi.di(global_position, "curiga", 3.0, 60.0)
+	_puncak_curiga = maxf(_puncak_curiga, detection_level)
 
-	var dist := global_position.distance_to(player_node.global_position)
+func _jangkau_pandang() -> float:
+	return sight_range * (0.30 + 0.70 * player_node.get_visibility())
 
-	# Tangkap player!
-	if dist <= catch_range:
-		_catch_player()
+func can_see_player() -> bool:
+	if player_node == null or player_node.is_hidden() or player_node.tertangkap:
+		return false
+	var mata := global_position + Vector3.UP * 1.6
+	var badan := player_node.global_position + Vector3.UP * (0.65 if player_node.is_crouching() else 1.2)
+	var ke := badan - mata
+	var jarak := ke.length()
+	if jarak > _jangkau_pandang():
+		return false
+	var setengah := fov_degrees * 0.5
+	if current_state == NPCState.CHASE:
+		setengah = 85.0
+	if jarak < 2.4:
+		setengah = 115.0
+	var depan := -global_basis.z
+	if rad_to_deg(Vector2(depan.x, depan.z).angle_to(Vector2(ke.x, ke.z))) > setengah or rad_to_deg(Vector2(depan.x, depan.z).angle_to(Vector2(ke.x, ke.z))) < -setengah:
+		return false
+	var q := PhysicsRayQueryParameters3D.create(mata, badan, 1, [get_rid(), player_node.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+func _mulai_kejar() -> void:
+	if current_state in [NPCState.CHASE, NPCState.CAUGHT]:
 		return
+	_catat_sebab()
+	_terakhir = player_node.global_position
+	_tahu_semak = false
+	_ganti(NPCState.CHASE)
+	Bunyi.di(global_position, "teriak", 4.0, 70.0)
+	Bunyi.di(global_position, "kentongan", 2.0, 110.0)
+	get_tree().call_group("harvester_npc", "dengar_kentongan", global_position, self)
+	get_tree().call_group("game_mode_manager", "pemain_terlihat")
 
-	move_towards(player_node.global_position, chase_speed)
+## Yang paling mencolok saat pemain ketahuan: dipakai kalimat di layar kalah.
+func _catat_sebab() -> void:
+	var cara := "diam"
+	if player_node.is_flashlight_on():
+		cara = "senter"
+	elif player_node.is_sprinting():
+		cara = "lari"
+	elif player_node.is_crouching():
+		cara = "jongkok"
+	elif player_node.player_controller.is_moving:
+		cara = "jalan"
+	_sebab = {"cara": cara, "jarak": maxi(roundi(_datar(player_node.global_position)), 1),
+		"bunyi": _bunyi_terakhir if _umur_bunyi < 14.0 else ""}
 
-	# Kehilangan pandangan terlalu lama → selidiki posisi terakhir.
-	if not can_see_player():
-		if lost_sight_timer >= LOST_SIGHT_GRACE:
-			investigate_target = player_node.global_position
-			transition_to_state(NPCState.INVESTIGATE)
-	else:
-		investigate_target = player_node.global_position
-
-func _catch_player() -> void:
-	if current_state == NPCState.CAUGHT:
-		return
-	transition_to_state(NPCState.CAUGHT)
-	# Hadap player & teriak
-	var dir := (player_node.global_position - global_position).normalized()
-	dir.y = 0.0
-	if dir.length() > 0.1:
-		look_at(global_position + dir, Vector3.UP)
+func _tangkap() -> void:
+	_ganti(NPCState.CAUGHT)
+	velocity = Vector3.ZERO
+	var ke := player_node.global_position - global_position
+	ke.y = 0.0
+	if ke.length() > 0.05:
+		look_at(global_position + ke, Vector3.UP)
+	# merapat atau mundur sampai mukanya pas di depan mata pemain
+	global_position = player_node.global_position - ke.normalized() * 1.25
+	reset_physics_interpolation()
 	play_animation("Tangkap", 1.15)
-	play_scream_sound()
-	if player_node.has_method("face_threat"):
-		player_node.face_threat(global_position + Vector3.UP * 1.85)
-	if player_node.has_method("catch"):
-		player_node.catch(Loc.t("caught_madman"))
+	Bunyi.ui("teriak", 0.0)
+	player_node.face_threat(global_position + Vector3.UP * 1.85)
+	player_node.catch("pondok" if _sebab.has("pondok") else "penjaga", _sebab)
 
-func _look_around(delta: float) -> void:
-	# Putar perlahan untuk memindai area.
-	rotate_y(delta * 1.2)
-	play_animation("Diam")
+# ===================== MENDENGAR =====================
+func _on_noise_emitted(titik: Vector3, keras: float) -> void:
+	var jarak := _datar(titik)
+	if current_state == NPCState.TIDUR:
+		if jarak <= keras * 0.8:
+			_bangun += 0.6 if keras < 10.0 else 1.0
+		return
+	if jarak > keras or current_state in [NPCState.CHASE, NPCState.CAUGHT, NPCState.PINGSAN]:
+		return
+	_bunyi_terakhir = NoiseManager.last_noise_kind
+	_umur_bunyi = 0.0
+	# suara di dekat pemain memberi tahu tempatnya kira-kira, tidak persis
+	_terakhir = titik + Vector3(randf_range(-1.5, 1.5), 0.0, randf_range(-1.5, 1.5))
+	if current_state != NPCState.INVESTIGATE:
+		if _jeda_curiga <= 0.0:
+			_jeda_curiga = 5.0
+			Bunyi.di(global_position, "curiga", 3.0, 60.0)
+		_ganti(NPCState.INVESTIGATE)
+	_tunggu = 0.0
 
-func move_towards(target_position: Vector3, speed: float) -> void:
-	var target_flat := Vector3(target_position.x, global_position.y, target_position.z)
-	var direction := (target_flat - global_position)
-	direction.y = 0.0
-	var d := direction.length()
-	if d > 0.3:
-		direction = _hindari_batang(direction.normalized())
-		velocity.x = direction.x * speed
-		velocity.z = direction.z * speed
-		look_at(global_position + direction, Vector3.UP)
-		if speed > patrol_speed + 0.5:
-			play_animation("Lari", clampf(speed / 7.5, 0.6, 1.6))
-		else:
-			play_animation("Jalan", clampf(speed / 1.9, 0.6, 1.6))
-	else:
-		velocity.x = 0.0
-		velocity.z = 0.0
+## Penjaga lain memukul kentongan: datang ke tempatnya.
+func dengar_kentongan(titik: Vector3, dari: Node) -> void:
+	if dari == self or current_state in [NPCState.CHASE, NPCState.CAUGHT, NPCState.PINGSAN]:
+		return
+	if _datar(titik) > 55.0:
+		return
+	if current_state == NPCState.TIDUR:
+		_bangun = 1.0
+		return
+	_terakhir = titik
+	_ganti(NPCState.INVESTIGATE)
+
+# ===================== TIDUR (orang di pondok) =====================
+## Tidur telentang di lantai pondok. Bangun kalau ada suara di dekatnya atau wajahnya disenter.
+func tidurkan() -> void:
+	current_state = NPCState.TIDUR
+	_sebab = {"pondok": true}
+	_tampilkan_senter(false)
+	if flashlight:
+		flashlight.visible = false
+	var badan := get_node_or_null("Maling") as Node3D
+	if badan:
+		badan.rotation_degrees.x = -88.0
+		badan.position = Vector3(0.0, 0.22, 0.85)
+	play_animation("Diam", 0.25)
+
+func _tidur(delta: float) -> void:
+	velocity = Vector3.ZERO
+	_dengkur -= delta
+	if _dengkur <= 0.0:
+		_dengkur = 3.4
+		Bunyi.di(global_position, "dengus", -6.0, 26.0, 0.55)
+	if player_node and not player_node.tertangkap:
+		var jarak := _datar(player_node.global_position)
+		if jarak < 6.0 and player_node.is_flashlight_on():
+			var ke := (global_position + Vector3.UP * 0.4 - player_node.camera.global_position).normalized()
+			if (-player_node.camera.global_basis.z).angle_to(ke) < deg_to_rad(24.0):
+				_bangun += delta * 1.1
+		detection_level = clampf(_bangun, 0.0, 0.95)
+	_bangun = maxf(_bangun - delta * 0.12, 0.0)
+	if _bangun >= 1.0:
+		bangunkan()
+
+func bangunkan() -> void:
+	if current_state != NPCState.TIDUR:
+		return
+	var badan := get_node_or_null("Maling") as Node3D
+	if badan:
+		badan.rotation_degrees.x = 0.0
+		badan.position = Vector3(0.0, 0.1, 0.0)
+	if has_flashlight:
+		_pasang_senter()
+	_bangun = 0.0
+	_mulai_kejar()
+	_sebab["pondok"] = true
+
+# ===================== KENA BATU KETAPEL =====================
+func kena_batu() -> void:
+	if current_state in [NPCState.CAUGHT, NPCState.PINGSAN]:
+		return
+	if current_state == NPCState.TIDUR:
+		_bangun = 1.0
+		return
+	is_stunned = true
+	detection_level = 0.0
+	_terakhir = player_node.global_position if player_node else global_position
+	_ganti(NPCState.PINGSAN)
+	Bunyi.di(global_position, "teriak", -2.0, 50.0, 0.8)
+
+# ===================== BERGERAK =====================
+func _datar(titik: Vector3) -> float:
+	return Vector2(titik.x - global_position.x, titik.z - global_position.z).length()
+
+func _hadap(arah: Vector3, laju: float, delta: float) -> void:
+	if Vector2(arah.x, arah.z).length() < 0.05:
+		return
+	rotation.y = rotate_toward(rotation.y, atan2(-arah.x, -arah.z), laju * delta)
+
+## Menoleh ke kiri dan kanan dari arah semula.
+func _tengok(delta: float, laju: float) -> void:
+	var tuju := _arah_awal + sin(_waktu * laju) * 1.05
+	rotation.y = rotate_toward(rotation.y, tuju, 2.6 * delta)
+
+func _menuju(titik: Vector3, laju: float, belok: float, delta: float) -> Vector3:
+	var ke := titik - global_position
+	ke.y = 0.0
+	if ke.length() < 0.1:
+		return Vector3.ZERO
+	var arah := _hindari_batang(ke.normalized())
+	if _samping > 0.0:
+		_samping -= delta
+		arah = (arah.cross(Vector3.UP) * _sisi + arah * 0.25).normalized()
+	_hadap(arah, belok, delta)
+	_arah_awal = rotation.y
+	if sungai != Vector2.ZERO and global_position.z > sungai.x and global_position.z < sungai.y and absf(global_position.x) > 4.5:
+		laju *= 0.6
+	# berbelok dulu baru melaju, supaya tidak meluncur menyamping
+	var lurus := clampf((-global_basis.z).dot(arah) * 1.25, 0.25, 1.0)
+	return arah * laju * lurus
 
 ## Menabrak batang sawit atau dinding: geser menyusurinya, jangan berhenti di depannya.
 func _hindari_batang(arah: Vector3) -> Vector3:
@@ -415,104 +436,77 @@ func _hindari_batang(arah: Vector3) -> Vector3:
 		samping = -samping
 	return (arah + samping * 1.3).normalized()
 
-func check_if_stuck(delta: float, on_stuck: Callable) -> void:
-	var moved := global_position.distance_to(stuck_check_position)
-	if moved < MIN_MOVEMENT_DISTANCE and Vector2(velocity.x, velocity.z).length() < 0.2:
-		stuck_timer += delta
-	else:
-		stuck_timer = 0.0
-		stuck_check_position = global_position
-	if stuck_timer >= STUCK_THRESHOLD:
-		stuck_timer = 0.0
-		stuck_check_position = global_position
-		on_stuck.call()
-
-func pick_new_patrol_target() -> void:
-	# Patroli SELURUH peta: campuran "determined" (titik patroli tetap) & "random"
-	# (titik acak di mana pun di peta), bukan sekadar berputar di sekitar pondok.
-	if patrol_points.size() > 0 and randf() < 0.4:
-		patrol_target = patrol_points[randi() % patrol_points.size()]
+func _periksa_macet(tuju: Vector3, delta: float) -> void:
+	if tuju.length() < 0.5 or Vector2(velocity.x, velocity.z).length() > tuju.length() * 0.3:
+		_macet = maxf(_macet - delta, 0.0)
 		return
-	var angle := randf() * TAU
-	var radius := randf_range(map_radius * 0.12, map_radius)
-	patrol_target = map_center + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
-
-# ========================= TRANSITIONS =========================
-func transition_to_state(new_state: NPCState) -> void:
-	if current_state == new_state:
+	_macet += delta
+	if _macet < 0.7:
 		return
-	var prev := current_state
-	current_state = new_state
-
-	match new_state:
+	_macet = 0.0
+	_sisi = -_sisi
+	_samping = 0.6
+	match current_state:
 		NPCState.PATROL:
-			patrol_wait_timer = 0.0
-			play_animation("Diam")
-		NPCState.INVESTIGATE:
-			investigate_timer = 0.0
-		NPCState.CHASE:
-			if prev != NPCState.CHASE:
-				play_scream_sound()
-		NPCState.CAUGHT:
-			velocity = Vector3.ZERO
-		NPCState.IDLE:
-			velocity = Vector3.ZERO
+			_rute_ke = (_rute_ke + 1) % maxi(rute.size(), 1)
+		NPCState.SEARCH:
+			_cari.pop_front()
 
-	stuck_timer = 0.0
-	stuck_check_position = global_position
-
-# ========================= HEARING =========================
-func _on_noise_emitted(noise_pos: Vector3, loudness: float) -> void:
-	if current_state == NPCState.CHASE or current_state == NPCState.CAUGHT:
+func _ganti(baru: NPCState) -> void:
+	if current_state == baru:
 		return
-	if is_stunned:
-		return
-	var dist := global_position.distance_to(noise_pos)
-	# Terdengar jika dalam radius (loudness) dikali sensitivitas.
-	if dist <= loudness * hearing_multiplier:
-		investigate_target = noise_pos
-		# Naikkan sedikit kecurigaan.
-		detection_level = max(detection_level, 0.25)
-		transition_to_state(NPCState.INVESTIGATE)
+	current_state = baru
+	_waktu = 0.0
+	_tunggu = 0.0
+	_macet = 0.0
+	_arah_awal = rotation.y
+	if baru == NPCState.PATROL:
+		_puncak_curiga = 0.0
+		_sebab = {}
 
-# ========================= PUBLIC API (HUD / ketapel) =========================
+func _gerakkan_kaki(delta: float) -> void:
+	var laju := Vector2(velocity.x, velocity.z).length()
+	if current_state == NPCState.PINGSAN:
+		play_animation("Diam", 0.0)
+		return
+	if laju < 0.35:
+		play_animation("Diam")
+		return
+	if laju > patrol_speed + 1.6:
+		play_animation("Lari", clampf(laju / 6.2, 0.6, 1.5))
+	else:
+		play_animation("Jalan", clampf(laju / 1.7, 0.6, 1.7))
+	_langkah += laju * delta
+	if _langkah > (2.3 if laju > 4.5 else 1.5):
+		_langkah = 0.0
+		Bunyi.di(global_position, "langkah", 0.0 if laju > 4.5 else -5.0, 30.0, 0.85)
+
+## Gerakan model (Maling.gltf): Jalan, Lari, Diam, Tangkap. laju menyamakan langkah dengan kecepatan.
+func play_animation(nama: String, laju: float = 1.0) -> void:
+	if animation_player and animation_player.has_animation(nama):
+		if animation_player.current_animation != nama:
+			animation_player.play(nama, 0.05 if nama == "Tangkap" else 0.22)
+		animation_player.speed_scale = laju
+
+# ===================== DIBACA HUD DAN TRUK =====================
 func get_detection_level() -> float:
 	return detection_level
 
+## "calm", "suspicious", atau "alerted".
 func get_alert_state() -> String:
 	match current_state:
 		NPCState.CHASE, NPCState.CAUGHT:
 			return "alerted"
-		NPCState.INVESTIGATE:
+		NPCState.CURIGA, NPCState.INVESTIGATE, NPCState.SEARCH:
 			return "suspicious"
-		_:
-			return "calm" if detection_level < 0.3 else "suspicious"
+	return "calm"
 
 func is_chasing() -> bool:
 	return current_state == NPCState.CHASE
 
-func stun_enemy(duration: float = 2.0) -> void:
-	if is_stunned:
-		return
-	is_stunned = true
-	detection_level = 0.0
-	velocity = Vector3.ZERO
-	await get_tree().create_timer(duration).timeout
-	is_stunned = false
-	if is_instance_valid(self) and current_state != NPCState.CAUGHT:
-		transition_to_state(NPCState.PATROL)
+func tidur() -> bool:
+	return current_state == NPCState.TIDUR
 
-# Kompatibilitas dengan NPCManager lama (tidak ada efek di mode stealth).
-func set_carry_capacity(_capacity: int) -> void:
-	pass
-
-func configure(cfg: Dictionary) -> void:
-	patrol_speed = cfg.get("patrol_speed", patrol_speed)
-	chase_speed = cfg.get("chase_speed", chase_speed)
-	sight_range = cfg.get("sight_range", sight_range)
-	fov_degrees = cfg.get("fov_degrees", fov_degrees)
-	has_flashlight = cfg.get("has_flashlight", has_flashlight)
-	map_radius = cfg.get("map_radius", map_radius)
-	map_center = cfg.get("map_center", map_center)
-	if has_flashlight and not flashlight:
-		_setup_flashlight()
+## Sopir takut pada penjaga yang bangun dan berdiri.
+func mengancam() -> bool:
+	return not current_state in [NPCState.TIDUR, NPCState.PINGSAN, NPCState.CAUGHT]

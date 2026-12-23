@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://Script/ui/PapanKiri.gd" id="PapanKiri"]
 [ext_resource type="Script" path="res://Script/ui/TombolCukil.gd" id="TombolCukil"]
 [ext_resource type="Script" path="res://Script/ui/NotaAkhir.gd" id="NotaAkhir"]
+[ext_resource type="Script" path="res://Script/ui/PenandaSasaran.gd" id="PenandaSasaran"]
+[ext_resource type="Script" path="res://Script/ui/ArahAncaman.gd" id="ArahAncaman"]
 [ext_resource type="Theme" path="res://Art/tema.tres" id="tema"]
 [ext_resource type="PackedScene" uid="uid://e4ogljq01ben" path="res://Scene/options.tscn" id="opsi"]
 
@@ -31,6 +33,32 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Penanda" type="Control" parent="HUD"]
+script = ExtResource("PenandaSasaran")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Ancaman" type="Control" parent="HUD"]
+script = ExtResource("ArahAncaman")
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -260.0
+offset_right = 260.0
+offset_bottom = 260.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -65,11 +93,11 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -100.0
-offset_top = 124.0
+offset_top = 184.0
 offset_right = 100.0
-offset_bottom = 160.0
+offset_bottom = 220.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 text = "Ada yang mencarimu"
 horizontal_alignment = 1
 benih = 14
@@ -81,9 +109,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -200.0
-offset_top = 180.0
+offset_top = 100.0
 offset_right = 200.0
-offset_bottom = 240.0
+offset_bottom = 160.0
 grow_horizontal = 2
 mouse_filter = 2
 
@@ -94,9 +122,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -100.0
-offset_top = 262.0
+offset_top = 258.0
 offset_right = 100.0
-offset_bottom = 298.0
+offset_bottom = 294.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 30
 text = "Kabar"
@@ -247,6 +275,15 @@ layout_mode = 2
 size_flags_horizontal = 0
 theme_override_font_sizes/font_size = 44
 text = "Pengaturan"
+alignment = 0
+
+[node name="LevelsButton" type="Button" parent="PauseMenu/Daftar"]
+unique_name_in_owner = true
+script = ExtResource("TombolCukil")
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 44
+text = "Daftar level"
 alignment = 0
 
 [node name="QuitButton" type="Button" parent="PauseMenu/Daftar"]

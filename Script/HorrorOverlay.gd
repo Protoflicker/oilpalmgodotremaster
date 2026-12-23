@@ -9,7 +9,6 @@ var mat: ShaderMaterial
 var player: Node3D = null
 
 const NEAR_DIST: float = 16.0
-const TERTUTUP: float = 1.5            # detik sampai pemain sudah dipindahkan (Player.RESPAWN_BLACKOUT_TIME = 1.4)
 
 var cur_intensity: float = 0.0
 var _denyut: float = 0.0
@@ -40,26 +39,14 @@ func _ready() -> void:
 func _find_player() -> void:
 	player = get_tree().get_first_node_in_group("player") as Node3D
 
-## Dipanggil UIManager saat pemain tertangkap: wajah penangkap tersorot sesaat dalam tiga tinta,
-## layar tertutup hitam sampai pemain dipindahkan, lalu terbuka lagi.
+## Dipanggil saat pemain tertangkap: wajah penangkapnya tersorot dalam tiga tinta, dan tetap begitu
+## di belakang layar kalah.
 func tangkap() -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	_atur_cap(1.0)
 	_atur_tutup(0.0)
 	_sorot_wajah()
-	_tween = create_tween()
-	_tween.tween_interval(0.62)
-	_tween.tween_method(_atur_tutup, 0.0, 1.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_tween.tween_interval(TERTUTUP - 0.88)
-	_tween.tween_callback(_selesai_tangkap)
-	_tween.tween_method(_atur_tutup, 1.0, 0.0, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-
-func _selesai_tangkap() -> void:
-	_atur_cap(0.0)
-	cur_intensity = 0.0
-	if _sorot and is_instance_valid(_sorot):
-		_sorot.queue_free()
 
 ## Dipanggil penyerang tepat sebelum menangkap, bila warnanya terlalu gelap untuk cahaya biasa.
 func atur_sorot(kuat: float) -> void:

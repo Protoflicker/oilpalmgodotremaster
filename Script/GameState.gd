@@ -1,14 +1,13 @@
 extends Node
-## GameState (Autoload)
-## Menyimpan progres campaign 4-level, uang terkumpul, dan konfigurasi tiap level
-## (waktu hari, kuota buah, jumlah musuh, peluang satwa liar, atmosfer).
-## Juga mengatur alur menang/kalah & transisi antar level sesuai flowchart GDD.
+## GameState (Autoload): isi tiap level, progres, uang, dan alat yang sudah dibeli.
+##
+## Semua angka yang menentukan sulit atau mudahnya sebuah level ada di LEVEL_CONFIG. Tujuan dan
+## kejadian di tengah level dijalankan Misi.gd, sisanya GameModeManager.gd.
 
 signal money_changed(total_money: int)
 
 const TOTAL_LEVELS: int = 4
 
-# Path scene tiap level (index 1..4).
 const LEVEL_SCENES := {
 	1: "res://Scene/Level.tscn",
 	2: "res://Scene/Level2.tscn",
@@ -17,116 +16,100 @@ const LEVEL_SCENES := {
 }
 
 const MENU_SCENE := "res://Scene/Menu.tscn"
+const LEVEL_LIST_SCENE := "res://Script/MenuLevel1.tscn"
 
-# Konfigurasi tiap level. Tingkat kesulitan, kuota, dan satwa liar meningkat (GDD §8).
-# Waktu: Level1 Sore, Level2 Malam, Level3 Tengah Malam, Level4 Dini Hari.
+## masak/mentah: jumlah tandan per pohon (paling sedikit, paling banyak).
+## penjaga: rute jalan kaki (x, z) tiap penjaga; mereka berputar di jalur itu selama tidak ada apa-apa.
+## tujuan: tujuan tambahan [nama, nilai]. acara: kejadian di tengah level. Keduanya lihat Misi.gd.
 const LEVEL_CONFIG := {
 	1: {
-		"name": "Level 1 - Sore Hari",
-		"time_of_day": "evening",
-		"quota_kg": 0,                 # tutorial, bebas eksplorasi tanpa kuota
-		"round_duration": 300.0,
-		"enemy_count": 0,              # tanpa penghuni kebun
-		"enemy_has_flashlight": false,
-		"boar_count": 0,
-		"snake_enabled": false,
-		"tiger_enabled": false,
-		"is_tutorial": true,
+		"quota_kg": 60,
+		"round_duration": 420.0,
+		"masak": Vector2i(3, 4),
+		"mentah": Vector2i(1, 2),
+		"penjaga": [],
+		"penjaga_acara": [[Vector2(-2, -36), Vector2(-2, 1), Vector2(76.33, 1), Vector2(76.33, -29), Vector2(-2, -29)]],
+		"mata_penjaga": {"detection_fill_time": 1.0, "chase_speed": 5.6, "sight_range": 20.0},
+		"babi": [],
+		"snake_chance": 0.0,
+		"acara": "ronda",
+		"tujuan": [["muat", 120], ["bersih", 0], ["sisa_waktu", 120]],
+		"latihan": true,
 	},
 	2: {
-		"name": "Level 2 - Malam Hari",
-		"time_of_day": "night",
 		"quota_kg": 120,
-		"round_duration": 280.0,
-		"enemy_count": 1,
-		"enemy_has_flashlight": true,
-		"boar_count": 1,
+		"round_duration": 380.0,
+		"masak": Vector2i(2, 4),
+		"mentah": Vector2i(1, 2),
+		"penjaga": [[Vector2(76.33, -29), Vector2(-2, -29), Vector2(-2, 1), Vector2(76.33, 1)]],
+		"mata_penjaga": {"detection_fill_time": 0.75, "chase_speed": 6.2, "sight_range": 22.0},
+		"babi": [Vector2(63, -48)],
 		"snake_chance": 0.12,
-		"tiger_enabled": false,
-		"is_tutorial": false,
+		"acara": "badai",
+		"tujuan": [["tandan_besar", 0], ["genset", 0], ["tak_terlihat", 0]],
 	},
 	3: {
-		"name": "Level 3 - Tengah Malam",
-		"time_of_day": "midnight",
-		"quota_kg": 200,
-		"round_duration": 280.0,
-		"enemy_count": 2,
-		"enemy_has_flashlight": true,
-		"boar_count": 2,
+		"quota_kg": 160,
+		"round_duration": 420.0,
+		"masak": Vector2i(2, 3),
+		"mentah": Vector2i(1, 3),
+		"penjaga": [
+			[Vector2(-2, 1), Vector2(106.33, 1), Vector2(106.33, 11), Vector2(-2, 11)],
+			[Vector2(-2, -31), Vector2(76.33, -31), Vector2(76.33, -57.3), Vector2(9.67, -57.3), Vector2(9.67, -36)],
+		],
+		"mata_penjaga": {"detection_fill_time": 0.62, "chase_speed": 6.5, "sight_range": 23.0},
+		"babi": [Vector2(43, -68), Vector2(73, -2)],
 		"snake_chance": 0.2,
-		"tiger_enabled": false,
 		"has_river": true,
-		"is_tutorial": false,
+		"acara": "truk_pindah",
+		"tujuan": [["tandan_besar", 0], ["matang", 0], ["tak_terlihat", 0]],
 	},
 	4: {
-		"name": "Level 4 - Dini Hari",
-		"time_of_day": "dawn",
-		"quota_kg": 300,
-		"round_duration": 320.0,
-		"enemy_count": 3,
-		"enemy_has_flashlight": true,
-		"boar_count": 3,
-		"snake_chance": 0.3,
-		"tiger_enabled": true,
+		"quota_kg": 200,
+		"round_duration": 480.0,
+		"masak": Vector2i(2, 3),
+		"mentah": Vector2i(1, 3),
+		"penjaga": [
+			[Vector2(106.33, 1), Vector2(-2, 1), Vector2(-2, 11), Vector2(106.33, 11)],
+			[Vector2(76.33, -31), Vector2(-2, -31), Vector2(9.67, -36), Vector2(9.67, -57.3), Vector2(76.33, -57.3)],
+		],
+		"mata_penjaga": {"detection_fill_time": 0.5, "chase_speed": 6.8, "sight_range": 24.0},
+		"orang_tidur": true,
+		"babi": [Vector2(43, -68)],
+		"harimau": true,
+		"snake_chance": 0.25,
 		"has_river": true,
-		"is_tutorial": false,
+		"acara": "gerbang",
+		"tujuan": [["genset", 0], ["muat", 260], ["tak_terlihat", 0]],
 	},
 }
 
-# Preset atmosfer per waktu hari (dipakai AtmosphereController).
-const TIME_PRESETS := {
-	"evening": {
-		"sun_energy": 1.1,
-		"sun_color": Color(1.0, 0.74, 0.48),
-		"ambient_energy": 0.7,
-		"ambient_color": Color(0.5, 0.42, 0.45),
-		"sky_exposure": 7.0,
-		"fog_density": 0.008,
-		"fog_color": Color(0.6, 0.46, 0.4),
-	},
-	"night": {
-		"sun_energy": 0.5,
-		"sun_color": Color(0.62, 0.7, 0.95),
-		"ambient_energy": 0.55,
-		"ambient_color": Color(0.22, 0.28, 0.42),
-		"sky_exposure": 3.6,
-		"fog_density": 0.014,
-		"fog_color": Color(0.16, 0.2, 0.3),
-	},
-	"midnight": {
-		"sun_energy": 0.36,
-		"sun_color": Color(0.55, 0.62, 0.9),
-		"ambient_energy": 0.4,
-		"ambient_color": Color(0.15, 0.19, 0.32),
-		"sky_exposure": 2.6,
-		"fog_density": 0.02,
-		"fog_color": Color(0.1, 0.13, 0.22),
-	},
-	"dawn": {
-		"sun_energy": 0.6,
-		"sun_color": Color(0.7, 0.7, 0.92),
-		"ambient_energy": 0.5,
-		"ambient_color": Color(0.28, 0.3, 0.42),
-		"sky_exposure": 4.0,
-		"fog_density": 0.013,
-		"fog_color": Color(0.3, 0.32, 0.44),
-	},
-}
+# ===================== UANG =====================
+const HARGA_KG := 2000
+const HARGA_DETIK := 300               # bonus tiap detik yang tersisa
+const HARGA_TUJUAN := 60000            # bonus tiap tujuan tambahan
+const DAFTAR_ALAT: Array[String] = ["keranjang", "sepatu", "baterai", "kantong", "mata_egrek"]
+const HARGA_ALAT := {"keranjang": 240000, "sepatu": 280000, "baterai": 140000, "kantong": 140000, "mata_egrek": 200000}
 
 var current_level: int = 1
 var total_money: int = 0
-var last_round_score: int = 0
+var unlocked_level: int = 1            # level tertinggi yang sudah terbuka
+var alat: Dictionary = {}              # nama -> true
+## Hasil terbaik tiap level: {"nilai": 1..3, "uang": int, "tujuan": Array[String]}
+var hasil: Dictionary = {}
 
-# Progres: level tertinggi yang sudah terbuka (level berikutnya terkunci sampai
-# level sebelumnya diselesaikan). Disimpan permanen ke disk.
-var unlocked_level: int = 1
+## Ulangi level tidak menampilkan lembar pengarahan lagi, supaya percobaan berikutnya langsung mulai.
+var lewati_pengarahan: bool = false
+## Level yang baru terbuka; daftar level menampilkan capnya sekali.
+var baru_terbuka: int = 0
+
 const PROGRESS_PATH := "user://progress.cfg"
 
 func _ready() -> void:
-	# Autoload harus tetap berjalan walau game di-pause (untuk transisi).
-	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_mode = Node.PROCESS_MODE_ALWAYS     # pergantian scene tetap jalan saat dijeda
 	_load_progress()
 
+# ===================== PROGRES =====================
 func is_unlocked(level: int) -> bool:
 	return level <= unlocked_level
 
@@ -134,59 +117,106 @@ func unlock_level(level: int) -> void:
 	var lv := clampi(level, 1, TOTAL_LEVELS)
 	if lv > unlocked_level:
 		unlocked_level = lv
+		baru_terbuka = lv
 		_save_progress()
+
+func get_hasil(level: int) -> Dictionary:
+	return hasil.get(level, {})
+
+## Catat kemenangan: uang masuk, level berikutnya terbuka, hasil terbaik diperbarui.
+## Hasilnya {"terbuka": level yang baru terbuka atau 0, "rekor": uangnya lebih banyak dari sebelumnya}.
+func catat_menang(level: int, nilai: int, uang: int, tujuan: Array) -> Dictionary:
+	var lama: Dictionary = get_hasil(level)
+	var rekor := uang > int(lama.get("uang", 0))
+	var semua: Array = (lama.get("tujuan", []) as Array).duplicate()
+	for t in tujuan:
+		if not semua.has(t):
+			semua.append(t)
+	hasil[level] = {"nilai": maxi(nilai, int(lama.get("nilai", 0))), "uang": maxi(uang, int(lama.get("uang", 0))), "tujuan": semua}
+	add_money(uang)
+	var sebelum := unlocked_level
+	unlock_level(level + 1)
+	_save_progress()
+	return {"terbuka": unlocked_level if unlocked_level > sebelum else 0, "rekor": rekor}
 
 func _save_progress() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("progress", "unlocked_level", unlocked_level)
+	cfg.set_value("progress", "money", total_money)
+	for nama in alat:
+		cfg.set_value("alat", nama, true)
+	for level in hasil:
+		for kunci in hasil[level]:
+			cfg.set_value("level_%d" % level, kunci, hasil[level][kunci])
 	cfg.save(PROGRESS_PATH)
 
+## Simpanan lama hanya berisi unlocked_level; sisanya mulai dari kosong.
 func _load_progress() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(PROGRESS_PATH) == OK:
-		unlocked_level = int(cfg.get_value("progress", "unlocked_level", 1))
+	if cfg.load(PROGRESS_PATH) != OK:
+		return
+	unlocked_level = clampi(int(cfg.get_value("progress", "unlocked_level", 1)), 1, TOTAL_LEVELS)
+	total_money = maxi(int(cfg.get_value("progress", "money", 0)), 0)
+	for nama in DAFTAR_ALAT:
+		if bool(cfg.get_value("alat", nama, false)):
+			alat[nama] = true
+	for level in range(1, TOTAL_LEVELS + 1):
+		var bagian := "level_%d" % level
+		if cfg.has_section(bagian):
+			hasil[level] = {
+				"nilai": clampi(int(cfg.get_value(bagian, "nilai", 1)), 1, 3),
+				"uang": int(cfg.get_value(bagian, "uang", 0)),
+				"tujuan": Array(cfg.get_value(bagian, "tujuan", [])),
+			}
 
+# ===================== ISI LEVEL =====================
 func set_current_level(level: int) -> void:
 	current_level = clampi(level, 1, TOTAL_LEVELS)
 
 func get_config(level: int = -1) -> Dictionary:
-	var lv := current_level if level < 0 else level
-	return LEVEL_CONFIG.get(lv, LEVEL_CONFIG[1])
-
-func get_time_preset(level: int = -1) -> Dictionary:
-	var cfg := get_config(level)
-	return TIME_PRESETS.get(cfg.get("time_of_day", "night"), TIME_PRESETS["night"])
+	return LEVEL_CONFIG.get(current_level if level < 0 else level, LEVEL_CONFIG[1])
 
 func get_quota(level: int = -1) -> int:
 	return int(get_config(level).get("quota_kg", 0))
 
+# ===================== UANG DAN ALAT =====================
 func add_money(amount: int) -> void:
 	total_money += amount
-	last_round_score = amount
 	money_changed.emit(total_money)
 
+func punya_alat(nama: String) -> bool:
+	return alat.has(nama)
+
+func beli_alat(nama: String) -> bool:
+	if alat.has(nama) or not HARGA_ALAT.has(nama) or total_money < int(HARGA_ALAT[nama]):
+		return false
+	alat[nama] = true
+	add_money(-int(HARGA_ALAT[nama]))
+	_save_progress()
+	return true
+
+# ===================== PINDAH LAYAR =====================
 func has_next_level() -> bool:
 	return current_level < TOTAL_LEVELS
 
-## Lanjut ke level berikutnya (dipanggil setelah layar skor "Next").
 func go_to_next_level() -> void:
 	if has_next_level():
-		current_level += 1
-		_change_scene(LEVEL_SCENES.get(current_level, MENU_SCENE))
+		mulai_level(current_level + 1)
 
-## Ulang level saat ini (dipakai saat kalah → Retry).
+func mulai_level(level: int) -> void:
+	current_level = clampi(level, 1, TOTAL_LEVELS)
+	lewati_pengarahan = false
+	_change_scene(LEVEL_SCENES[current_level])
+
 func restart_level() -> void:
-	_change_scene(LEVEL_SCENES.get(current_level, MENU_SCENE))
+	lewati_pengarahan = true
+	_change_scene(LEVEL_SCENES[current_level])
 
 func go_to_menu() -> void:
 	_change_scene(MENU_SCENE)
 
-## Reset campaign baru dari menu utama.
-func start_new_campaign() -> void:
-	current_level = 1
-	total_money = 0
-	last_round_score = 0
-	money_changed.emit(total_money)
+func go_to_level_list() -> void:
+	_change_scene(LEVEL_LIST_SCENE)
 
 func _change_scene(path: String) -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)

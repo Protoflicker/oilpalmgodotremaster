@@ -96,7 +96,7 @@ func _perbarui() -> void:
 
 func _on_enter_pressed() -> void:
 	if GameState.is_unlocked(pilih):
-		Transisi.ganti(GameState.LEVEL_SCENES[pilih])
+		GameState.mulai_level(pilih)
 
 func _on_backmenu_pressed() -> void:
-	Transisi.ganti("res://Scene/Menu.tscn")
+	GameState.go_to_menu()

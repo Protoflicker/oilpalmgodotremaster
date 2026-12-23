@@ -1,236 +1,230 @@
 extends Area3D
 class_name DeliveryZone
+## Truk pickup dan sopirnya: menerima muatan, menunggu, cemas, pindah tempat, dan pergi.
+## Muatan di bak bertambah terlihat tiap seperempat kuota.
 
 @export var lod_models_high: Array[PackedScene] = []
 @export var lod_models_low: Array[PackedScene] = []
 @export var weight_threshold_per_model: int = 250
 
-# GDD Extraction Risk: sopir kabur bila penghuni kebun mendekat ke mobil pickup.
-@export var driver_flee_radius: float = 14.0
-var driver_present: bool = true
-var driver_check_timer: float = 0.0
-var lampu_kabin: OmniLight3D = null      # menyala selama sopir masih menunggu
-const DRIVER_CHECK_INTERVAL: float = 0.4
+const JANGKAUAN := 2.7                 # meter dari badan truk
+const BADAN := Rect2(-2.9, -1.08, 5.0, 2.16)      # tampak atas, koordinat truk (x, z)
+const JARAK_CEMAS := 13.0              # penjaga sedekat ini membuat sopir cemas
+const LAMA_CEMAS := 12.0               # lalu ia pergi setelah selama ini
+const JARAK_RINCI := 12.0
 
-var current_lod_level: String = "high"
-var lod_update_timer: float = 0.0
-var model_containers: Array[Node3D] = []
-var player_node: Node3D = null
-var camera_node: Camera3D = null
+## Sisa detik sebelum sopir kabur; -1 berarti sudah tenang lagi.
+signal sopir_cemas(sisa: float)
+signal sopir_kabur()
+signal pemain_naik()
+signal sudah_pindah()
+
+var aktif: bool = false                # diisi GameModeManager selama ronde berjalan
+var kuota_cukup: bool = false
+var gerbang_terkunci: bool = false
+var sedang_pindah: bool = false
 var current_weight: int = 0
 
-const LOD_UPDATE_INTERVAL: float = 0.3
-const LOD_HIGH_DISTANCE = 10
-const LOD_LOW_DISTANCE = 15
+var _cemas := 0.0
+var _detik_lalu := -1
+var _tangga: Array[Node3D] = []        # model muatan, makin banyak makin tinggi
+var _rinci := true
+var _waktu := 0.0
+var _lampu_kabin: OmniLight3D = null
+var _lampu_depan: Array[Node3D] = []
+var _mesin: AudioStreamPlayer3D = null
+var _pemain: Node3D = null
 
-signal fruits_delivered(ripe_count, unripe_count)
-signal driver_fled()
+@onready var _truk: Node3D = $StaticBody3D
 
-func _ready():
+func _ready() -> void:
 	add_to_group("delivery_zone")
-	body_entered.connect(_on_body_entered)
-	body_exited.connect(_on_body_exited)
-	
-	initialize_lod_system()
-	initialize_progressive_models()
-	_pasang_lampu_kabin()
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF     # digerakkan tween, bukan fisika
+	_pasang_muatan(true)
+	_lampu_kabin = OmniLight3D.new()
+	_lampu_kabin.light_color = Color(1.0, 0.78, 0.46)
+	_lampu_kabin.light_energy = 1.5
+	_lampu_kabin.omni_range = 2.4
+	_lampu_kabin.position = Vector3(1.2, 0.82, 0.1)
+	add_child(_lampu_kabin)
+	_lampu_kabin.add_child(Cukil.sinar(Color(1.0, 0.80, 0.48), 0.45))
+	_mesin = AudioStreamPlayer3D.new()
+	_mesin.stream = Bunyi.ambil("mesin").duplicate()
+	(_mesin.stream as AudioStreamMP3).loop = true
+	_mesin.bus = "SFX"
+	_mesin.unit_size = 5.0
+	_mesin.max_distance = 45.0
+	_mesin.volume_db = 8.0
+	add_child(_mesin)
 
-func _pasang_lampu_kabin() -> void:
-	lampu_kabin = OmniLight3D.new()
-	lampu_kabin.light_color = Color(1.0, 0.78, 0.46)
-	lampu_kabin.light_energy = 1.5
-	lampu_kabin.omni_range = 2.4
-	lampu_kabin.position = Vector3(1.2, 0.82, 0.1)
-	add_child(lampu_kabin)
-	lampu_kabin.add_child(Cukil.sinar(Color(1.0, 0.80, 0.48), 0.45))
+# ===================== JANGKAUAN DAN TITIK =====================
+func jarak_ke(titik: Vector3) -> float:
+	var p := _truk.global_transform.affine_inverse() * titik
+	var dekat := Vector2(clampf(p.x, BADAN.position.x, BADAN.end.x), clampf(p.z, BADAN.position.y, BADAN.end.y))
+	return dekat.distance_to(Vector2(p.x, p.z))
 
-func initialize_lod_system():
-	find_player_and_camera()
-	setup_lod_model("high")
+func bisa_dijangkau(titik: Vector3) -> bool:
+	return not sedang_pindah and jarak_ke(titik) <= JANGKAUAN
 
-func find_player_and_camera():
-	var players = get_tree().get_nodes_in_group("player")
-	if players.size() > 0:
-		player_node = players[0]
-		camera_node = find_camera_recursive(player_node)
+func titik_bak() -> Vector3:
+	return _truk.global_transform * Vector3(-1.4, 0.55, 0.0)
 
-func find_camera_recursive(node: Node) -> Camera3D:
-	for child in node.get_children():
-		if child is Camera3D:
-			return child
-		var found = find_camera_recursive(child)
-		if found:
-			return found
-	return null
+func titik_kabin() -> Vector3:
+	return _truk.global_transform * Vector3(1.15, 0.75, 0.0)
 
-func _process(delta):
-	_check_driver(delta)
+func boleh_naik() -> bool:
+	return kuota_cukup and not gerbang_terkunci
 
-	if not player_node or not camera_node:
+## Kenapa truk belum bisa berangkat, untuk ajakan di layar.
+func keterangan() -> String:
+	if gerbang_terkunci:
+		return Loc.t("p_gate_locked")
+	return Loc.t("p_need_more") % maxi(GameState.get_quota() - current_weight, 0)
+
+# ===================== MUATAN =====================
+## Satu tandan dilempar ke bak: terbang sebentar, lalu tumpukannya naik.
+func terima(berat: int, dari: Vector3) -> void:
+	current_weight += berat
+	var tandan := Fruit.MASAK_JAUH.instantiate() as Node3D
+	tandan.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(tandan)
+	var awal := dari + Vector3.DOWN * 0.45
+	var akhir := titik_bak() + Vector3(randf_range(-0.9, 0.6), 0.0, randf_range(-0.4, 0.4))
+	var tw := create_tween()
+	tw.tween_method(func(t: float) -> void:
+		tandan.global_position = awal.lerp(akhir, t) + Vector3.UP * sin(t * PI) * 0.9
+		tandan.rotation = Vector3(t * 4.0, t * 2.0, 0.0), 0.0, 1.0, 0.34)
+	tw.tween_callback(func() -> void:
+		tandan.queue_free()
+		_atur_muatan()
+		Bunyi.di(akhir, "muat", 0.0, 30.0))
+	var inv := get_tree().get_first_node_in_group("inventory_system") as InventorySystem
+	if inv:
+		inv.add_delivered_ripe_kg(berat)
+
+func _pasang_muatan(rinci: bool) -> void:
+	for m in _tangga:
+		m.queue_free()
+	_tangga.clear()
+	_rinci = rinci
+	for adegan in (lod_models_high if rinci else lod_models_low):
+		if adegan == null:
+			continue
+		var m := adegan.instantiate() as Node3D
+		_truk.add_child(m)
+		_tangga.append(m)
+	_atur_muatan()
+
+func _atur_muatan() -> void:
+	var tampak := 0
+	if current_weight > 0:
+		tampak = mini(1 + current_weight / maxi(weight_threshold_per_model, 1), _tangga.size())
+	for i in _tangga.size():
+		_tangga[i].visible = i < tampak
+
+# ===================== SOPIR =====================
+func _process(delta: float) -> void:
+	_waktu += delta
+	if _waktu > 0.3:
+		_waktu = 0.0
+		if _pemain == null:
+			_pemain = get_tree().get_first_node_in_group("player") as Node3D
+		elif (global_position.distance_to(_pemain.global_position) < JARAK_RINCI) != _rinci:
+			_pasang_muatan(not _rinci)
+	if aktif and not sedang_pindah:
+		_awasi_penjaga(delta)
+
+## Penjaga yang mendekat tidak langsung mengakhiri permainan: sopir menghitung mundur dulu, dan
+## tenang lagi kalau penjaganya dipancing pergi.
+func _awasi_penjaga(delta: float) -> void:
+	var dekat := false
+	for e in get_tree().get_nodes_in_group("harvester_npc"):
+		if e.has_method("mengancam") and not e.mengancam():
+			continue
+		if jarak_ke((e as Node3D).global_position) < JARAK_CEMAS:
+			dekat = true
+			break
+	if dekat:
+		_cemas += delta
+		var sisa := ceili(LAMA_CEMAS - _cemas)
+		if sisa != _detik_lalu:
+			if _detik_lalu < 0:
+				Bunyi.di(titik_kabin(), "klakson", 2.0, 90.0)
+			_detik_lalu = sisa
+			sopir_cemas.emit(maxf(sisa, 0.0))
+		if _cemas >= LAMA_CEMAS:
+			aktif = false
+			sopir_kabur.emit()
+	elif _cemas > 0.0:
+		_cemas = maxf(_cemas - delta * 1.5, 0.0)
+		if _detik_lalu >= 0:
+			_detik_lalu = -1
+			sopir_cemas.emit(-1.0)
+
+## Mesin menyala dan lampu depan membuka: truk siap berangkat.
+func siap_berangkat() -> void:
+	if not _mesin.playing:
+		_mesin.play()
+	_nyalakan_lampu()
+
+func _nyalakan_lampu() -> void:
+	if not _lampu_depan.is_empty():
 		return
+	for sisi: float in [-1.0, 1.0]:
+		var depan := SpotLight3D.new()
+		depan.light_color = Color(1.0, 0.92, 0.74)
+		depan.light_energy = 3.4
+		depan.spot_range = 20.0
+		depan.spot_angle = 24.0
+		depan.position = Vector3(2.12, -0.32, 0.72 * sisi)
+		depan.rotation_degrees = Vector3(-5.0, -90.0, 0.0)
+		_truk.add_child(depan)
+		depan.add_child(Cukil.sinar(Color(1.0, 0.92, 0.74), 0.8, true))
+		var belakang := OmniLight3D.new()
+		belakang.light_color = Color(1.0, 0.20, 0.10)
+		belakang.light_energy = 1.6
+		belakang.omni_range = 4.2
+		belakang.position = Vector3(-2.95, -0.36, 0.78 * sisi)
+		_truk.add_child(belakang)
+		belakang.add_child(Cukil.sinar(Color(0.93, 0.20, 0.11), 0.62))
+		_lampu_depan.append(depan)
+		_lampu_depan.append(belakang)
 
-	lod_update_timer += delta
-	if lod_update_timer >= LOD_UPDATE_INTERVAL:
-		lod_update_timer = 0.0
-		update_lod()
+func klakson() -> void:
+	Bunyi.di(titik_kabin(), "klakson", 4.0, 130.0)
 
-func _check_driver(delta: float) -> void:
-	if not driver_present:
-		return
-	driver_check_timer += delta
-	if driver_check_timer < DRIVER_CHECK_INTERVAL:
-		return
-	driver_check_timer = 0.0
+## Pindah menyusuri jalan ke tempat jemput berikutnya (level 3).
+func pindah_ke(x: float) -> void:
+	sedang_pindah = true
+	siap_berangkat()
+	var badan := $StaticBody3D/CollisionShape3D as CollisionShape3D
+	badan.set_deferred("disabled", true)          # tidak menggilas pemain yang berdiri di depannya
+	var lama := absf(x - global_position.x) / 8.0
+	var tw := create_tween()
+	tw.tween_property(self, "global_position:x", x, maxf(lama, 3.0)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void:
+		badan.disabled = false
+		sedang_pindah = false
+		_mesin.stop()
+		sudah_pindah.emit())
 
-	for enemy in get_tree().get_nodes_in_group("harvester_npc"):
-		if is_instance_valid(enemy):
-			if global_position.distance_to(enemy.global_position) <= driver_flee_radius:
-				_driver_flee()
-				return
+func naik() -> void:
+	if boleh_naik():
+		pemain_naik.emit()
 
-func _driver_flee() -> void:
-	if not driver_present:
-		return
-	driver_present = false
-	driver_fled.emit()
-	# Kursi kosong dan kabin gelap: dari jauh pun terlihat bahwa sopirnya sudah lari.
-	var sopir := find_child("Sopir", true, false) as Node3D
-	if sopir:
-		sopir.visible = false
-	if lampu_kabin:
-		lampu_kabin.visible = false
-	var uis = get_tree().get_nodes_in_group("ui_manager")
-	if uis.size() > 0 and uis[0].has_method("show_notification"):
-		uis[0].show_notification(Loc.t("driver_fled"))
-
-## Waktu habis: kamera pindah ke belakang truk, dan truk pergi menyusuri jalan tanpa pemain.
-## Dipanggil UIManager saat permainan sudah dijeda, jadi animasinya berjalan sendiri.
-func pergi() -> void:
+## Truk pergi menyusuri jalan, dilihat dari belakang. Dipakai saat lolos dan saat pemain ditinggal.
+## Permainan sudah dijeda waktu ini dipanggil, jadi animasinya berjalan sendiri.
+func pergi(cepat: bool = false) -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	siap_berangkat()
 	var kamera := Camera3D.new()
 	kamera.process_mode = Node.PROCESS_MODE_ALWAYS
+	kamera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	kamera.fov = 52.0
 	kamera.far = 600.0
 	get_tree().current_scene.add_child(kamera)
 	kamera.global_position = global_position + Vector3(-8.6, -0.28, 2.1)
 	kamera.look_at(global_position + Vector3(6.0, -0.1, -2.2))
 	kamera.current = true
-	if not driver_present:
-		return                       # sopirnya sudah lari lebih dulu: truknya tertinggal, gelap
-	var truk := $StaticBody3D as Node3D
-	for sisi: float in [-1.0, 1.0]:
-		var lampu := OmniLight3D.new()
-		lampu.light_color = Color(1.0, 0.20, 0.10)
-		lampu.light_energy = 1.6
-		lampu.omni_range = 4.2
-		lampu.position = Vector3(-2.95, -0.36, 0.78 * sisi)
-		truk.add_child(lampu)
-		lampu.add_child(Cukil.sinar(Color(0.93, 0.20, 0.11), 0.62))
-	var ikut: Array[Node3D] = [truk, lampu_kabin]
-	for m in model_containers:
-		ikut.append(m)
-	var tw := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel()
-	for n in ikut:
-		if is_instance_valid(n):
-			tw.tween_property(n, "position:x", n.position.x + 58.0, 11.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(0.5)
-
-func is_driver_present() -> bool:
-	return driver_present
-
-func update_lod():
-	if not player_node:
-		return
-	
-	var distance_to_player = global_position.distance_to(player_node.global_position)
-	var new_lod_level = "high" if distance_to_player <= LOD_HIGH_DISTANCE else "low"
-	
-	if new_lod_level != current_lod_level:
-		current_lod_level = new_lod_level
-		setup_lod_model(new_lod_level)
-
-func setup_lod_model(lod_level: String):
-	clear_all_models()
-	
-	var selected_models = lod_models_high if lod_level == "high" else lod_models_low
-	
-	for i in range(selected_models.size()):
-		if selected_models[i]:
-			var model_instance = selected_models[i].instantiate()
-			add_child(model_instance)
-			model_containers.append(model_instance)
-			setup_model_position(model_instance, i)
-	
-	update_model_progression()
-
-func clear_all_models():
-	for container in model_containers:
-		if is_instance_valid(container):
-			container.queue_free()
-	model_containers.clear()
-
-func setup_model_position(model_instance: Node3D, index: int):
-	model_instance.position.x = index * 0
-
-func update_model_progression():
-	var models_to_show = calculate_models_to_show()
-	
-	for i in range(model_containers.size()):
-		model_containers[i].visible = i < models_to_show
-
-func initialize_progressive_models():
-	load_progress_data()
-
-func load_progress_data():
-	var inventory_system = get_node_or_null("/root/Node3D/InventorySystem")
-	if inventory_system and inventory_system.has_method("get_delivered_ripe_kg"):
-		current_weight = inventory_system.get_delivered_ripe_kg()
-		update_model_progression()
-
-func calculate_models_to_show() -> int:
-	var models_to_show = 0
-	
-	if current_weight > 0:
-		models_to_show = 1
-		if current_weight >= weight_threshold_per_model:
-			models_to_show = (current_weight / weight_threshold_per_model) + 1
-	
-	models_to_show = min(models_to_show, lod_models_high.size())
-	return models_to_show
-
-func _on_body_entered(body):
-	if body.is_in_group("player"):
-		if body.has_method("set_in_delivery_zone"):
-			body.set_in_delivery_zone(true, self)
-
-func _on_body_exited(body):
-	if body.is_in_group("player"):
-		if body.has_method("set_in_delivery_zone"):
-			body.set_in_delivery_zone(false, null)
-
-func deliver_fruits(ripe_count: int, unripe_count: int) -> bool:
-	if ripe_count > 0 or unripe_count > 0:
-		fruits_delivered.emit(ripe_count, unripe_count)
-		
-		var total_weight_kg = 0
-		if ripe_count > 0:
-			total_weight_kg += ripe_count * 35
-		
-		if unripe_count > 0:
-			total_weight_kg += unripe_count * 27
-		
-		add_delivered_weight(total_weight_kg)
-		return true
-	return false
-
-func add_delivered_weight(weight_kg: int):
-	current_weight += weight_kg
-	update_model_progression()
-
-func get_current_weight() -> int:
-	return current_weight
-
-func get_models_visible_count() -> int:
-	var count = 0
-	for container in model_containers:
-		if is_instance_valid(container) and container.visible:
-			count += 1
-	return count
+	var tw := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(self, "global_position:x", global_position.x + 62.0, 8.0 if cepat else 11.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(0.25)

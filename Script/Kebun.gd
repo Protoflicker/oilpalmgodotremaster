@@ -98,7 +98,8 @@ func _hitung_petak() -> void:
 				if luar and z < BATAS_UTARA - 70.0:
 					continue
 				# sela antarbaris di selatan pohon ini
-				if not luar and posmod(i, 3) == 2 and i < 11 and _bebas(x + 5.0, z + 5.0, 3.0):
+				if not luar and i >= 0 and i < 11 and (posmod(i, 3) == 2 or i == 10) and _bebas(x + 5.0, z + 5.0, 3.0) \
+						and (sungai == Vector2.ZERO or z + 5.0 < sungai.x - 4.0 or z + 5.0 > sungai.y + 4.0):
 					_sela.append(Vector3(x + 5.0, tanah_y, z + 5.0))
 				if kosong_sungai or panen.has(Vector2i(roundi(x / 4.0), roundi(z / 4.0))):
 					continue
@@ -141,14 +142,24 @@ func ambil_petak(n: int, batas: Vector2, jauhi: Array[Vector3]) -> Array[Vector3
 	return hasil
 
 
-## Ambil n titik kosong di antara baris untuk semak persembunyian.
+## Ambil n titik kosong di antara baris untuk semak persembunyian. Jaraknya diratakan, supaya di mana
+## pun pemain berada selalu ada semak yang bisa dicapai.
 func ambil_sela(n: int, batas: Vector2) -> Array[Vector3]:
 	var calon := _sela.filter(func(p: Vector3) -> bool: return absf(p.x) <= batas.x and absf(p.z) <= batas.y)
 	calon.shuffle()
 	var hasil: Array[Vector3] = []
-	for p in calon.slice(0, n):
-		hasil.append(p + Vector3(randf_range(-1.2, 1.2), 0.0, randf_range(-0.8, 0.8)))
-		_sela.erase(p)
+	var renggang := 26.0
+	while hasil.size() < n and renggang > 6.0:
+		for p: Vector3 in calon:
+			if hasil.size() >= n:
+				break
+			if hasil.all(func(q: Vector3) -> bool: return p.distance_to(q) > renggang):
+				hasil.append(p)
+		renggang -= 5.0
+	for i in hasil.size():
+		_sela.erase(hasil[i])
+		hasil[i] += Vector3(randf_range(-1.2, 1.2), 0.0, randf_range(-0.8, 0.8))
+		_kosong.append(Vector3(hasil[i].x, hasil[i].z, 2.5))
 	return hasil
 
 
@@ -394,6 +405,7 @@ func _barisan() -> void:
 		if not badan.has(k):
 			var sb := StaticBody3D.new()
 			sb.name = "Batang"
+			sb.add_to_group("batang")          # pemain menyisir batang, tidak berhenti di depannya
 			sb.collision_layer = 1
 			sb.collision_mask = 0
 			sb.position = _pusat(k)
