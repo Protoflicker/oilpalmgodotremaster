@@ -15,6 +15,7 @@ class_name UIManager
 @onready var penunjuk: PenunjukTruk = $HUD/Penunjuk
 @onready var alert_label: LabelPapan = $HUD/AlertLabel
 @onready var notification_label: LabelPapan = $HUD/NotificationLabel
+@onready var pengumuman: Pengumuman = $HUD/Pengumuman
 
 @onready var pause_menu: Control = $PauseMenu
 @onready var options_panel: Control = $OptionsPanel
@@ -66,7 +67,7 @@ func _sambungkan() -> void:
 	var gmm := get_tree().get_first_node_in_group("game_mode_manager") as GameModeManager
 	gmm.game_time_updated.connect(jam.atur)
 	gmm.quota_updated.connect(nota.atur_kuota)
-	gmm.kuota_tercapai.connect(func() -> void: show_notification(Loc.t("quota_met"), 7.0))
+	gmm.kuota_tercapai.connect(func() -> void: pengumuman.umumkan(Loc.t("quota_title"), Loc.t("quota_met"), true, 7.0))
 	gmm.menang.connect(_on_menang)
 	gmm.kalah.connect(_on_kalah)
 	gmm.round_started.connect(_cetak_ulang)
@@ -210,6 +211,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel") and is_paused:
 		get_viewport().set_input_as_handled()
 		toggle_pause()
+	if event.is_action_pressed("ui_cancel") and (game_over_panel.visible or round_end_panel.visible):
+		get_viewport().set_input_as_handled()
+		GameState.go_to_level_list()
 
 func toggle_pause() -> void:
 	if options_panel.visible:
@@ -262,7 +266,14 @@ func _on_menang(hasil: Dictionary) -> void:
 		[Loc.t("row_fruit"), Loc.t("row_fruit_sum") % [hasil["kg"], Cetak.ribuan(GameState.HARGA_KG)], Cetak.ribuan(hasil["uang_buah"])],
 		[Loc.t("row_time"), Loc.t("row_time_sum") % [hasil["detik"], Cetak.ribuan(GameState.HARGA_DETIK)], Cetak.ribuan(hasil["uang_waktu"])],
 	]
-	(%NotaAkhir as NotaAkhir).isi(GameState.current_level, baris, Cetak.ribuan(hasil["total"]), "Rp" + Cetak.ribuan(GameState.total_money))
+	var daftar: Array = hasil["daftar_tujuan"]
+	if not daftar.is_empty():
+		baris.append([Loc.t("row_goals"), Loc.t("row_goals_sum") % [hasil["tujuan"].size(), Cetak.ribuan(GameState.HARGA_TUJUAN)], Cetak.ribuan(hasil["uang_tujuan"])])
+	(%NotaAkhir as NotaAkhir).isi(GameState.current_level, baris, Cetak.ribuan(hasil["total"]), "Rp" + Cetak.ribuan(GameState.total_money),
+		"Rp" + Cetak.ribuan(int(GameState.get_hasil(GameState.current_level)["uang"])), hasil["rekor"])
+	var baru := int(hasil["terbuka"])
+	(%HasilAkhir as HasilAkhir).isi(hasil["nilai"], daftar, Loc.t("lv_%d" % baru) if baru > 0 else "", hasil["rekor"])
+	Bunyi.ui("lolos", -1.0)
 	var lanjut := %NextButton as Button
 	lanjut.visible = GameState.has_next_level()
 	if lanjut.visible:
@@ -272,12 +283,13 @@ func _on_menang(hasil: Dictionary) -> void:
 		(%EndMenuButton as Button).grab_focus()
 	(%SelesaiSemua as Label).visible = not lanjut.visible
 
-func _on_kalah(sebab: String, _data: Dictionary) -> void:
+func _on_kalah(sebab: String, data: Dictionary) -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	hud.visible = false
 	(%OverTitle as Label).text = Loc.t("lose_" + sebab)
-	(%ReasonLabel as Label).text = ""
+	(%Catatan as CatatanKalah).isi(sebab, data)
 	game_over_panel.visible = true
+	Bunyi.ui("gong", -1.0)
 	(%RetryButton as Button).grab_focus()
 
 # ===================== BAHASA =====================

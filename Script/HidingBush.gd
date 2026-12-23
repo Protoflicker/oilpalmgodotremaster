@@ -11,6 +11,7 @@ var berular: bool = false             # ditentukan sekali saat level mulai
 var _pemain: Player = null
 var _ular: Node3D = null
 var _hitung := 0.0
+var _diam := 0.0
 var _selesai := false
 
 func _ready() -> void:
@@ -39,7 +40,9 @@ func _process(delta: float) -> void:
 		return
 	# hanya yang bersembunyi (atau jongkok) di dalam yang mengganggu ularnya; lewat saja tidak apa-apa
 	if _ular == null:
-		if not _pemain.is_crouching():
+		# dan ditunggu sampai ia diam di tengah, supaya ularnya muncul di depannya
+		_diam = _diam + delta if _pemain.is_hidden() and Vector2(_pemain.velocity.x, _pemain.velocity.z).length() < 0.4 else 0.0
+		if _diam < 0.35:
 			return
 		_ular = _munculkan_ular(_pemain)
 		_hitung = WAKTU_KELUAR
@@ -96,9 +99,12 @@ func _sambar_muka(ular: Node3D, korban: Player) -> void:
 	for n in get_children():
 		if n is Node3D and n != ular and not n is CollisionShape3D:
 			(n as Node3D).visible = false
-	var ke := korban.global_position - ular.global_position
-	ke.y = 0.0
-	var muka := korban.global_position - ke.normalized() * 0.55 + Vector3.UP * 0.92
+	# selalu dari depan, ke mana pun pemain sempat menoleh
+	var depan := -korban.global_basis.z
+	depan.y = 0.0
+	depan = depan.normalized()
+	ular.global_rotation = Vector3(0.0, atan2(depan.z, -depan.x), 0.0)
+	var muka := korban.global_position + depan * 0.55 + Vector3.UP * 0.92
 	ular.scale = Vector3.ONE * 1.5
 	var tw := create_tween()
 	tw.tween_property(ular, "global_position", muka - ular.global_basis * KEPALA_ULAR, 0.08)

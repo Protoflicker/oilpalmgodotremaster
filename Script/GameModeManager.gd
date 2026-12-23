@@ -163,7 +163,7 @@ func _hitung_hasil() -> Dictionary:
 	return {
 		"kg": kg, "uang_buah": kg * GameState.HARGA_KG,
 		"detik": detik, "uang_waktu": detik * GameState.HARGA_DETIK,
-		"tujuan": tercapai, "uang_tujuan": tercapai.size() * GameState.HARGA_TUJUAN,
+		"tujuan": tercapai, "daftar_tujuan": [], "uang_tujuan": tercapai.size() * GameState.HARGA_TUJUAN,
 		"total": kg * GameState.HARGA_KG + detik * GameState.HARGA_DETIK + tercapai.size() * GameState.HARGA_TUJUAN,
 		"nilai": 1 + (1 if tercapai.size() >= 2 else 0) + (1 if tercapai.size() >= 3 else 0),
 	}
@@ -176,6 +176,7 @@ func _lose(sebab: String, data: Dictionary) -> void:
 	truk.aktif = false
 	player.player_controller.lock_input(true)
 	data["kg"] = inventory_system.get_delivered_ripe_kg()
+	data["bawa"] = player.get_carried_ripe_kg()
 	data["kuota"] = quota_kg
 	if sebab in ["waktu", "sopir"]:
 		get_tree().paused = true

@@ -127,6 +127,8 @@ var _anim_ketapel: AnimationPlayer = null
 # dipaksa menatap si penangkap
 var _tatap_ke := Vector3.INF
 var _tinggi_jatuh: float = -1.0
+const GESER_TATAP := deg_to_rad(17.0)  # wajahnya di kanan layar, karena layar kalah menempati sisi kiri
+const FOV_TATAP := 62.0
 
 const EGREK_UP_POSITION := Vector3(0.45, -0.25, -1.4)
 const EGREK_UP_ROTATION := Vector3(-45.5, -70, 80)
@@ -516,7 +518,7 @@ func _susun_kamera(delta: float) -> void:
 
 	var tambah := 5.0 if move_state == MoveState.SPRINT and is_moving and Settings.camera_bob and not input_locked else 0.0
 	_fov_lari = lerpf(_fov_lari, tambah, 1.0 - exp(-delta * 7.0))
-	camera_node.fov = Settings.fov + _fov_lari
+	camera_node.fov = Settings.fov + _fov_lari if _tatap_ke == Vector3.INF else FOV_TATAP
 
 ## Dipanggil setelah pemain dipindahkan, supaya gambar tidak meluncur dari tempat lama.
 func setelah_dipindah() -> void:
@@ -868,6 +870,6 @@ func _arahkan_ke(titik: Vector3, rapat: float) -> void:
 	var datar := Vector2(ke.x, ke.z).length()
 	if datar < 0.05:
 		return
-	yaw = lerp_angle(yaw, atan2(-ke.x, -ke.z), rapat)
+	yaw = lerp_angle(yaw, atan2(-ke.x, -ke.z) + GESER_TATAP, rapat)
 	pitch = lerpf(pitch, clampf(atan2(ke.y, maxf(datar, 0.6)), deg_to_rad(-50.0), deg_to_rad(40.0)), rapat)
 	player_body.rotation.y = yaw

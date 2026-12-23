@@ -14,6 +14,9 @@
 [ext_resource type="Script" path="res://Script/ui/NotaAkhir.gd" id="NotaAkhir"]
 [ext_resource type="Script" path="res://Script/ui/PenandaSasaran.gd" id="PenandaSasaran"]
 [ext_resource type="Script" path="res://Script/ui/ArahAncaman.gd" id="ArahAncaman"]
+[ext_resource type="Script" path="res://Script/ui/Pengumuman.gd" id="Pengumuman"]
+[ext_resource type="Script" path="res://Script/ui/HasilAkhir.gd" id="HasilAkhir"]
+[ext_resource type="Script" path="res://Script/ui/CatatanKalah.gd" id="CatatanKalah"]
 [ext_resource type="Theme" path="res://Art/tema.tres" id="tema"]
 [ext_resource type="PackedScene" uid="uid://e4ogljq01ben" path="res://Scene/options.tscn" id="opsi"]
 
@@ -189,6 +192,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="Pengumuman" type="Control" parent="HUD"]
+script = ExtResource("Pengumuman")
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 316.0
+offset_bottom = 460.0
+grow_horizontal = 2
+mouse_filter = 2
+
 [node name="PauseMenu" type="Control" parent="."]
 visible = false
 layout_mode = 1
@@ -318,9 +331,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -770.0
-offset_top = -330.0
+offset_top = -385.0
 offset_right = -110.0
-offset_bottom = 330.0
+offset_bottom = 365.0
 grow_horizontal = 2
 grow_vertical = 2
 rotation = -0.026
@@ -335,14 +348,31 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = 20.0
-offset_top = -300.0
+offset_top = -412.0
 offset_right = 920.0
-offset_bottom = -110.0
+offset_bottom = -262.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"Judul"
-theme_override_font_sizes/font_size = 150
+theme_override_font_sizes/font_size = 118
 text = "Lolos"
+
+[node name="HasilAkhir" type="Control" parent="RoundEndPanel"]
+unique_name_in_owner = true
+script = ExtResource("HasilAkhir")
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 28.0
+offset_top = -224.0
+offset_right = 888.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="SelesaiSemua" type="Label" parent="RoundEndPanel"]
 unique_name_in_owner = true
@@ -353,9 +383,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = 28.0
-offset_top = -96.0
+offset_top = 372.0
 offset_right = 828.0
-offset_bottom = -56.0
+offset_bottom = 412.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 30
@@ -369,9 +399,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = 2.0
-offset_top = -30.0
+offset_top = 104.0
 offset_right = 862.0
-offset_bottom = 230.0
+offset_bottom = 360.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 14
@@ -421,7 +451,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-lebar = 660.0
+lebar = 740.0
 benih = 9
 redup = 0.0
 
@@ -432,31 +462,30 @@ anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 104.0
-offset_top = -340.0
-offset_right = 724.0
-offset_bottom = -50.0
+offset_top = -500.0
+offset_right = 760.0
+offset_bottom = -190.0
 grow_vertical = 2
 theme_type_variation = &"Judul"
-theme_override_constants/line_spacing = -18
-theme_override_font_sizes/font_size = 128
+theme_override_constants/line_spacing = -14
+theme_override_font_sizes/font_size = 92
 text = "Waktu habis"
 autowrap_mode = 2
 vertical_alignment = 2
 
-[node name="ReasonLabel" type="Label" parent="GameOverPanel"]
+[node name="Catatan" type="Control" parent="GameOverPanel"]
 unique_name_in_owner = true
+script = ExtResource("CatatanKalah")
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 110.0
-offset_top = -40.0
-offset_right = 670.0
-offset_bottom = 40.0
+offset_left = 108.0
+offset_top = -166.0
+offset_right = 708.0
+offset_bottom = 254.0
 grow_vertical = 2
-theme_override_font_sizes/font_size = 32
-text = "Sopir pergi tanpamu."
-autowrap_mode = 2
+mouse_filter = 2
 
 [node name="Daftar" type="VBoxContainer" parent="GameOverPanel"]
 layout_mode = 1
@@ -464,9 +493,9 @@ anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 84.0
-offset_top = 70.0
+offset_top = 300.0
 offset_right = 564.0
-offset_bottom = 240.0
+offset_bottom = 460.0
 grow_vertical = 2
 theme_override_constants/separation = 14
 

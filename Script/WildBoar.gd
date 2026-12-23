@@ -10,9 +10,11 @@ class_name WildBoar
 enum Keadaan { CARI, ANCANG, TERJANG, PULIH, KABUR, SERANG }
 
 const HARIMAU: PackedScene = preload("res://3D Asset/Harimau.gltf")
+## kena harus lebih jauh dari moncong ditambah badan pemain (babi 1,32 m, harimau 1,62 m), kalau tidak
+## badannya sudah tertahan sebelum sempat menyerang.
 const SIFAT := {
-	false: {"laju": 9.5, "ancang": 1.3, "jauh": 17.0, "belok": 0.55, "kena": 1.25, "pulih": 2.4},
-	true: {"laju": 12.0, "ancang": 1.25, "jauh": 14.0, "belok": 0.8, "kena": 1.5, "pulih": 2.8},
+	false: {"laju": 9.5, "ancang": 1.3, "jauh": 17.0, "belok": 0.55, "kena": 1.55, "pulih": 2.4},
+	true: {"laju": 12.0, "ancang": 1.25, "jauh": 14.0, "belok": 0.8, "kena": 1.85, "pulih": 2.8},
 }
 const BAU_KG := 40                     # muatan seberat ini tercium harimau
 const JARAK_BAU := 65.0
@@ -290,7 +292,7 @@ func _serang() -> void:
 	_tatap_kepala()
 	# bulu babi gelap: perlu cahaya lebih kuat supaya mukanya tersayat
 	get_tree().call_group("horror_overlay", "atur_sorot", 1.0 if is_tiger else 5.0)
-	player_node.catch("harimau" if is_tiger else "babi", {"kg": player_node.get_carried_ripe_kg()})
+	player_node.catch("harimau" if is_tiger else "babi", {})
 
 # ===================== WAJAH DI DEPAN MATA =====================
 ## Selama gambar penangkapan tampil, pandangan pemain mengikuti kepala si penyerang, dan badannya
