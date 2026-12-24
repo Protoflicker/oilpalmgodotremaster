@@ -13,8 +13,8 @@ const HARIMAU: PackedScene = preload("res://3D Asset/Harimau.gltf")
 ## kena harus lebih jauh dari moncong ditambah badan pemain (babi 1,32 m, harimau 1,62 m), kalau tidak
 ## badannya sudah tertahan sebelum sempat menyerang.
 const SIFAT := {
-	false: {"laju": 9.5, "ancang": 1.3, "jauh": 17.0, "belok": 0.55, "kena": 1.55, "pulih": 2.4},
-	true: {"laju": 12.0, "ancang": 1.25, "jauh": 14.0, "belok": 0.8, "kena": 1.85, "pulih": 2.8},
+	false: {"laju": 9.5, "ancang": 1.3, "jauh": 17.0, "belok": 0.25, "kena": 1.55, "pulih": 2.4},
+	true: {"laju": 12.0, "ancang": 1.25, "jauh": 14.0, "belok": 0.5, "kena": 1.85, "pulih": 2.8},
 }
 const BAU_KG := 40                     # muatan seberat ini tercium harimau
 const JARAK_BAU := 65.0

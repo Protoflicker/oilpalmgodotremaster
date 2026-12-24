@@ -15,6 +15,9 @@
 [ext_resource type="Script" path="res://Script/ui/PenandaSasaran.gd" id="PenandaSasaran"]
 [ext_resource type="Script" path="res://Script/ui/ArahAncaman.gd" id="ArahAncaman"]
 [ext_resource type="Script" path="res://Script/ui/Pengumuman.gd" id="Pengumuman"]
+[ext_resource type="Script" path="res://Script/ui/KartuPetunjuk.gd" id="KartuPetunjuk"]
+[ext_resource type="Script" path="res://Script/ui/PenandaTempat.gd" id="PenandaTempat"]
+[ext_resource type="Script" path="res://Script/ui/LembarTugas.gd" id="LembarTugas"]
 [ext_resource type="Script" path="res://Script/ui/HasilAkhir.gd" id="HasilAkhir"]
 [ext_resource type="Script" path="res://Script/ui/CatatanKalah.gd" id="CatatanKalah"]
 [ext_resource type="Theme" path="res://Art/tema.tres" id="tema"]
@@ -42,6 +45,16 @@ mouse_filter = 2
 
 [node name="Penanda" type="Control" parent="HUD"]
 script = ExtResource("PenandaSasaran")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Tempat" type="Control" parent="HUD"]
+script = ExtResource("PenandaTempat")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -192,6 +205,15 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="Petunjuk" type="Control" parent="HUD"]
+script = ExtResource("KartuPetunjuk")
+layout_mode = 0
+offset_left = 44.0
+offset_top = 300.0
+offset_right = 428.0
+offset_bottom = 520.0
+mouse_filter = 2
+
 [node name="Pengumuman" type="Control" parent="HUD"]
 script = ExtResource("Pengumuman")
 layout_mode = 1
@@ -200,6 +222,16 @@ anchor_right = 1.0
 offset_top = 316.0
 offset_bottom = 460.0
 grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Tugas" type="Control" parent="."]
+script = ExtResource("LembarTugas")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="PauseMenu" type="Control" parent="."]

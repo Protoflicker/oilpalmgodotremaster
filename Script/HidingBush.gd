@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 
 ## Pemain keluar pada waktunya: ularnya ikut pergi, dan semak ini aman setelahnya.
 func _usir() -> void:
-	if _ular == null or _selesai:
+	if _ular == null or _selesai or not _ular.is_inside_tree():
 		return
 	_selesai = true
 	var ular := _ular

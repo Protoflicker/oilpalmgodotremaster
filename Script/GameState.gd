@@ -20,12 +20,13 @@ const LEVEL_LIST_SCENE := "res://Script/MenuLevel1.tscn"
 
 ## masak/mentah: jumlah tandan per pohon (paling sedikit, paling banyak).
 ## penjaga: rute jalan kaki (x, z) tiap penjaga; mereka berputar di jalur itu selama tidak ada apa-apa.
+## pohon_besar: letak pohon berpita merah yang menggantung tandan 45 kg.
 ## tujuan: tujuan tambahan [nama, nilai]. acara: kejadian di tengah level. Keduanya lihat Misi.gd.
 const LEVEL_CONFIG := {
 	1: {
-		"quota_kg": 60,
+		"quota_kg": 120,
 		"round_duration": 420.0,
-		"masak": Vector2i(3, 4),
+		"masak": Vector2i(2, 3),
 		"mentah": Vector2i(1, 2),
 		"penjaga": [],
 		"penjaga_acara": [[Vector2(-2, -36), Vector2(-2, 1), Vector2(76.33, 1), Vector2(76.33, -29), Vector2(-2, -29)]],
@@ -33,13 +34,13 @@ const LEVEL_CONFIG := {
 		"babi": [],
 		"snake_chance": 0.0,
 		"acara": "ronda",
-		"tujuan": [["muat", 120], ["bersih", 0], ["sisa_waktu", 120]],
+		"tujuan": [["muat", 180], ["bersih", 0], ["sisa_waktu", 120]],
 		"latihan": true,
 	},
 	2: {
-		"quota_kg": 120,
-		"round_duration": 380.0,
-		"masak": Vector2i(2, 4),
+		"quota_kg": 160,
+		"round_duration": 420.0,
+		"masak": Vector2i(1, 3),
 		"mentah": Vector2i(1, 2),
 		"penjaga": [[Vector2(76.33, -29), Vector2(-2, -29), Vector2(-2, 1), Vector2(76.33, 1)]],
 		"mata_penjaga": {"detection_fill_time": 0.75, "chase_speed": 6.2, "sight_range": 22.0},
@@ -47,31 +48,33 @@ const LEVEL_CONFIG := {
 		"snake_chance": 0.12,
 		"acara": "badai",
 		"tujuan": [["tandan_besar", 0], ["genset", 0], ["tak_terlihat", 0]],
+		"pohon_besar": Vector2(14.7, -43.3),
 	},
 	3: {
-		"quota_kg": 160,
-		"round_duration": 420.0,
-		"masak": Vector2i(2, 3),
+		"quota_kg": 200,
+		"round_duration": 480.0,
+		"masak": Vector2i(1, 2),
 		"mentah": Vector2i(1, 3),
 		"penjaga": [
 			[Vector2(-2, 1), Vector2(106.33, 1), Vector2(106.33, 11), Vector2(-2, 11)],
-			[Vector2(-2, -31), Vector2(76.33, -31), Vector2(76.33, -57.3), Vector2(9.67, -57.3), Vector2(9.67, -36)],
+			[Vector2(9.67, -48), Vector2(76.33, -48), Vector2(76.33, -76), Vector2(9.67, -76)],
 		],
 		"mata_penjaga": {"detection_fill_time": 0.62, "chase_speed": 6.5, "sight_range": 23.0},
-		"babi": [Vector2(43, -68), Vector2(73, -2)],
+		"babi": [Vector2(43, -66), Vector2(98, -40)],
 		"snake_chance": 0.2,
 		"has_river": true,
 		"acara": "truk_pindah",
 		"tujuan": [["tandan_besar", 0], ["matang", 0], ["tak_terlihat", 0]],
+		"pohon_besar": Vector2(48.0, -62.0),
 	},
 	4: {
-		"quota_kg": 200,
-		"round_duration": 480.0,
-		"masak": Vector2i(2, 3),
+		"quota_kg": 240,
+		"round_duration": 540.0,
+		"masak": Vector2i(1, 2),
 		"mentah": Vector2i(1, 3),
 		"penjaga": [
 			[Vector2(106.33, 1), Vector2(-2, 1), Vector2(-2, 11), Vector2(106.33, 11)],
-			[Vector2(76.33, -31), Vector2(-2, -31), Vector2(9.67, -36), Vector2(9.67, -57.3), Vector2(76.33, -57.3)],
+			[Vector2(76.33, -48), Vector2(9.67, -48), Vector2(9.67, -76), Vector2(76.33, -76)],
 		],
 		"mata_penjaga": {"detection_fill_time": 0.5, "chase_speed": 6.8, "sight_range": 24.0},
 		"orang_tidur": true,
@@ -80,7 +83,7 @@ const LEVEL_CONFIG := {
 		"snake_chance": 0.25,
 		"has_river": true,
 		"acara": "gerbang",
-		"tujuan": [["genset", 0], ["muat", 260], ["tak_terlihat", 0]],
+		"tujuan": [["genset", 0], ["muat", 320], ["tak_terlihat", 0]],
 	},
 }
 
@@ -89,7 +92,7 @@ const HARGA_KG := 2000
 const HARGA_DETIK := 300               # bonus tiap detik yang tersisa
 const HARGA_TUJUAN := 60000            # bonus tiap tujuan tambahan
 const DAFTAR_ALAT: Array[String] = ["keranjang", "sepatu", "baterai", "kantong", "mata_egrek"]
-const HARGA_ALAT := {"keranjang": 240000, "sepatu": 280000, "baterai": 140000, "kantong": 140000, "mata_egrek": 200000}
+const HARGA_ALAT := {"keranjang": 360000, "sepatu": 420000, "baterai": 200000, "kantong": 200000, "mata_egrek": 300000}
 
 var current_level: int = 1
 var total_money: int = 0

@@ -10,12 +10,13 @@ class_name GameModeManager
 
 # Peta di adegan level dibuat separuh ukuran; di sini diperbesar.
 @export var world_scale: float = 2.0
-@export var hiding_bush_count: int = 26
+@export var hiding_bush_count: int = 38
 @export var hiding_bush_area: Vector3 = Vector3(110, 0, 110)
 # Pohon panen tambahan selain yang sudah ada di adegan.
 @export var extra_tree_count: int = 35
 
 const LEBAR_SUNGAI: float = 16.0
+const TENGAH_SUNGAI := -19.0          # di antara dua blok; penyeberangan keringnya hanya jembatan
 const LAMA_TERTANGKAP := 0.62          # dunia masih bergerak selama ini, lalu berhenti pada wajahnya
 const GENTING := 30.0                  # detik terakhir
 
@@ -31,6 +32,7 @@ var inventory_system: InventorySystem
 var npc_manager: NPCManager
 var ui_manager: UIManager
 var player: Player = null
+var misi: Misi = null
 
 var quota_kg: int = 0
 var round_duration: float = 300.0
@@ -41,6 +43,7 @@ var quota_met: bool = false
 ## Berapa kali penjaga mengejar pemain di ronde ini.
 var kali_terlihat: int = 0
 var _cfg: Dictionary = {}
+var _pohon_besar: PalmTree = null
 var _terkirim := -1
 var _detik := -1
 
@@ -84,7 +87,17 @@ func _mulai() -> void:
 	truk.pemain_naik.connect(_win)
 	truk.sopir_kabur.connect(_lose.bind("sopir", {}))
 	player.player_caught.connect(_lose)
+	misi = Misi.new()
+	add_child(misi)
+	misi.pohon_besar = _pohon_besar
+	misi.siapkan(self)
+	if bool(_cfg.get("latihan", false)):
+		var latihan := Latihan.new()
+		add_child(latihan)
+		latihan.siapkan(self)
 	start_round()
+	if not GameState.lewati_pengarahan:
+		ui_manager.tampilkan_pengarahan()
 
 # ===================== RONDE =====================
 func start_round() -> void:
@@ -142,6 +155,7 @@ func _periksa_kuota() -> void:
 ## Dipanggil penjaga saat ia mulai mengejar.
 func pemain_terlihat() -> void:
 	kali_terlihat += 1
+	misi.terlihat()
 
 func _win() -> void:
 	if has_ended:
@@ -159,11 +173,12 @@ func _win() -> void:
 func _hitung_hasil() -> Dictionary:
 	var kg := inventory_system.get_delivered_ripe_kg()
 	var detik := int(remaining_time)
-	var tercapai: Array[String] = []
+	var tercapai := misi.tutup()
+	var daftar := misi.daftar().map(func(d: Array) -> Array: return [d[0], d[2] == Misi.Status.TERCAPAI])
 	return {
 		"kg": kg, "uang_buah": kg * GameState.HARGA_KG,
 		"detik": detik, "uang_waktu": detik * GameState.HARGA_DETIK,
-		"tujuan": tercapai, "daftar_tujuan": [], "uang_tujuan": tercapai.size() * GameState.HARGA_TUJUAN,
+		"tujuan": tercapai, "daftar_tujuan": daftar, "uang_tujuan": tercapai.size() * GameState.HARGA_TUJUAN,
 		"total": kg * GameState.HARGA_KG + detik * GameState.HARGA_DETIK + tercapai.size() * GameState.HARGA_TUJUAN,
 		"nilai": 1 + (1 if tercapai.size() >= 2 else 0) + (1 if tercapai.size() >= 3 else 0),
 	}
@@ -288,23 +303,32 @@ func _scatter_hiding_bushes() -> void:
 func _fill_plantation() -> void:
 	var jauhi: Array[Vector3] = [player.global_position, pondok.global_position, truk.global_position]
 	for pos in kebun.ambil_petak(extra_tree_count, _batas_ambil(), jauhi):
-		var t := tree_scene.instantiate() as Node3D
-		get_tree().current_scene.add_child(t)
-		t.global_position = pos
-		t.rotation.y = randf() * TAU
+		_tanam(pos)
+	if _cfg.has("pohon_besar"):
+		_pohon_besar = _tanam(kebun.ambil_petak_di(_cfg["pohon_besar"]))
+
+func _tanam(pos: Vector3) -> PalmTree:
+	var t := tree_scene.instantiate() as PalmTree
+	get_tree().current_scene.add_child(t)
+	t.global_position = pos
+	t.rotation.y = randf() * TAU
+	return t
 
 func _isi_pohon() -> void:
 	var masak: Vector2i = _cfg["masak"]
 	var mentah: Vector2i = _cfg["mentah"]
-	for p in get_tree().get_nodes_in_group("tree"):
-		(p as PalmTree).isi_ulang(masak, mentah)
+	for p: PalmTree in get_tree().get_nodes_in_group("tree"):
+		var isi := masak
+		if bool(_cfg.get("has_river", false)):
+			# seberang sungai lebih lebat, supaya menyeberang ada gunanya
+			isi += Vector2i.ONE if p.global_position.z < TENGAH_SUNGAI else Vector2i(-1, 0)
+		p.isi_ulang(isi, mentah, p == _pohon_besar)
 
 ## Rentang z sungai (utara, selatan), atau nol bila level ini tidak punya sungai.
 func _rentang_sungai() -> Vector2:
 	if not bool(_cfg.get("has_river", false)):
 		return Vector2.ZERO
-	var z := global_position.z + hiding_bush_area.z * 0.22
-	return Vector2(z - LEBAR_SUNGAI * 0.5, z + LEBAR_SUNGAI * 0.5)
+	return Vector2(TENGAH_SUNGAI - LEBAR_SUNGAI * 0.5, TENGAH_SUNGAI + LEBAR_SUNGAI * 0.5)
 
 func _spawn_river() -> void:
 	var rentang := _rentang_sungai()
@@ -315,7 +339,7 @@ func _spawn_river() -> void:
 	rb.length = 620.0        # dari ujung ke ujung peta
 	rb.width = LEBAR_SUNGAI
 	get_tree().current_scene.add_child(rb)
-	rb.global_position = Vector3(global_position.x, kebun.tanah_y, (rentang.x + rentang.y) * 0.5)
+	rb.global_position = Vector3(Kebun.JALAN_X, kebun.tanah_y, TENGAH_SUNGAI)
 
 # ===================== PENGHUNI =====================
 func _taruh_pemain() -> void:

@@ -16,6 +16,9 @@ class_name UIManager
 @onready var alert_label: LabelPapan = $HUD/AlertLabel
 @onready var notification_label: LabelPapan = $HUD/NotificationLabel
 @onready var pengumuman: Pengumuman = $HUD/Pengumuman
+@onready var petunjuk: KartuPetunjuk = $HUD/Petunjuk
+@onready var tempat: PenandaTempat = $HUD/Tempat
+@onready var tugas: LembarTugas = $Tugas
 
 @onready var pause_menu: Control = $PauseMenu
 @onready var options_panel: Control = $OptionsPanel
@@ -54,6 +57,7 @@ func _ready() -> void:
 	(%ReplayButton as Button).pressed.connect(GameState.restart_level)
 	(%EndMenuButton as Button).pressed.connect(GameState.go_to_level_list)
 	(%RetryButton as Button).pressed.connect(GameState.restart_level)
+	tugas.mulai.connect(_mulai_bermain)
 	(%MenuButton as Button).pressed.connect(GameState.go_to_level_list)
 
 	Loc.language_changed.connect(_apply_localization)
@@ -94,6 +98,7 @@ func _process(delta: float) -> void:
 	var pc := player.player_controller
 	alat.atur(int(pc.current_tool), pc.get_stamina_ratio(), pc.is_stamina_exhausted(), pc.get_battery_ratio(), pc.is_flashlight_on(), pc.batu, pc.kapasitas_batu())
 	crosshair.ketapel = pc.is_ketapel_active()
+	petunjuk.modulate.a = 0.0 if pengumuman.sedang_tampil() else 1.0     # papannya menutupi kartu itu
 	_perbarui_ancaman()
 	_perbarui_penunjuk()
 	_perbarui_peringatan(delta)
@@ -103,7 +108,7 @@ func _process(delta: float) -> void:
 
 ## Permainan sedang berjalan: tidak dijeda dan belum berakhir.
 func bermain() -> bool:
-	return not (is_paused or round_end_panel.visible or game_over_panel.visible or player == null or player.tertangkap)
+	return not (is_paused or (tugas.visible and tugas.pengarahan) or round_end_panel.visible or game_over_panel.visible or player == null or player.tertangkap)
 
 ## Sudut ke sebuah titik dilihat dari pemain: 0 lurus ke depan, positif ke kanan.
 func _sudut_ke(titik: Vector3) -> float:
@@ -204,7 +209,22 @@ func _notification(apa: int) -> void:
 		pause_game()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
+	if tugas.visible and tugas.pengarahan:
+		if event.is_action_pressed("harvest") or event.is_action_pressed("shoot") or event.is_action_pressed("ui_accept"):
+			get_viewport().set_input_as_handled()
+			_mulai_bermain()
+		elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+			get_viewport().set_input_as_handled()
+			GameState.go_to_level_list()
+		return
+	if event.is_action_pressed("task_list") and bermain():
+		get_viewport().set_input_as_handled()
+		if tugas.visible:
+			tugas.tutup()
+		else:
+			pengumuman.visible = false
+			tugas.buka(_misi(), false)
+	elif event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		if is_paused or bermain():
 			toggle_pause()
@@ -214,6 +234,26 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and (game_over_panel.visible or round_end_panel.visible):
 		get_viewport().set_input_as_handled()
 		GameState.go_to_level_list()
+
+# ===================== LEMBAR TUGAS =====================
+func _misi() -> Misi:
+	return (get_tree().get_first_node_in_group("game_mode_manager") as GameModeManager).misi
+
+## Sebelum mulai: apa yang harus dikerjakan dan siapa yang ada di kebun. Permainan menunggu.
+func tampilkan_pengarahan() -> void:
+	get_tree().paused = true
+	hud.visible = false
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	tugas.buka(_misi(), true)
+
+func _mulai_bermain() -> void:
+	if not tugas.pengarahan or not tugas.visible:
+		return
+	tugas.tutup()
+	hud.visible = true
+	get_tree().paused = false
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	Bunyi.ui("stempel", -4.0, 1.1)
 
 func toggle_pause() -> void:
 	if options_panel.visible:
@@ -227,6 +267,7 @@ func pause_game() -> void:
 	if is_paused:
 		return
 	is_paused = true
+	tugas.tutup()
 	get_tree().paused = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	hud.visible = false
@@ -258,6 +299,7 @@ func _on_options_back() -> void:
 
 # ===================== LAYAR AKHIR =====================
 func _on_menang(hasil: Dictionary) -> void:
+	tugas.tutup()
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	hud.visible = false
 	round_end_panel.visible = true
@@ -284,6 +326,7 @@ func _on_menang(hasil: Dictionary) -> void:
 	(%SelesaiSemua as Label).visible = not lanjut.visible
 
 func _on_kalah(sebab: String, data: Dictionary) -> void:
+	tugas.tutup()
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	hud.visible = false
 	(%OverTitle as Label).text = Loc.t("lose_" + sebab)

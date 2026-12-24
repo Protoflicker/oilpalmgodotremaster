@@ -106,6 +106,43 @@ theme_override_font_sizes/font_size = 38
 text = "Kembali"
 alignment = 0
 
+[node name="ShopButton" type="Button" parent="."]
+unique_name_in_owner = true
+script = ExtResource("TombolCukil")
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -294.0
+offset_top = -98.0
+offset_right = -54.0
+offset_bottom = -36.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 38
+text = "Alat"
+alignment = 2
+grow_horizontal = 0
+
+[node name="Uang" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -394.0
+offset_top = -164.0
+offset_right = -66.0
+offset_bottom = -120.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 30
+text = "Rp0"
+horizontal_alignment = 2
+
 [node name="PrevButton" type="Button" parent="."]
 unique_name_in_owner = true
 script = ExtResource("TombolPanah")

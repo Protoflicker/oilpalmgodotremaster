@@ -2,7 +2,8 @@ extends Node3D
 class_name RiverBridge
 ## Sungai + jembatan (level 3 & 4). Airnya memakai Art/cukil_air.gdshader; mengarungi air di luar
 ## jembatan memperlambat (zona Genangan di kiri/kanan), sedangkan menyeberang lewat jembatan
-## batang sawit tidak melambat. Tebingnya dibuat Kebun.gd supaya menyatu dengan tanah.
+## batang sawit tidak melambat. Jembatannya di titik asal node ini, pada jalan kontrol.
+## Tebingnya dibuat Kebun.gd supaya menyatu dengan tanah.
 
 @export var length: float = 200.0   # panjang sungai (sepanjang sumbu X)
 @export var width: float = 16.0     # lebar sungai (sepanjang sumbu Z)

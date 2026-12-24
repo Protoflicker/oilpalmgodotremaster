@@ -36,6 +36,8 @@ Ada dua bahan, papan tinta dan kertas nota. Papan hitam dipakai untuk hal yang b
 - Bunyi pemain digambar sebagai jejak seismograf. Mata topeng terbuka mengikuti seberapa jelas pemain terlihat.
 - Semua bentuk UI digambar lewat `Script/Cetak.gd`. Pakai fungsi di sana, jangan menggambar kotak polos.
 - Setiap kalimat baru harus ada di `Script/Loc.gd` dalam dua bahasa.
+- Lembar tugas dibuka sebelum mulai dan dengan Tab. Kertasnya memakai warna level. Kejadian di tengah level diumumkan di papan sendiri: merah untuk masalah, kertas untuk yang menguntungkan.
+- Layar kalah menampilkan wajah yang menangkap pemain, sebabnya, dan satu saran. Layar menang adalah nota timbang dengan nilai satu sampai tiga tandan.
 
 ## Letak berkas
 
@@ -46,6 +48,9 @@ Ada dua bahan, papan tinta dan kertas nota. Papan hitam dipakai untuk hal yang b
 | Huruf jadi, tema UI | `Art/huruf/`, `Art/tema.tres` |
 | Gambar pilih level | `Art/cetakan/` |
 | Komponen HUD dan menu | `Script/ui/` |
+| Isi tiap level: kuota, waktu, penjaga, tujuan, kejadian | `LEVEL_CONFIG` di `Script/GameState.gd` |
+| Jalannya tujuan dan kejadian | `Script/Misi.gd` |
+| Lembar tugas, toko alat, petunjuk level 1 | `Script/ui/LembarTugas.gd`, `TokoAlat.gd`, `KartuPetunjuk.gd` |
 | Penata kebun: barisan sawit, jalan, parit, papan, pagar | `Script/Kebun.gd` |
 | Pergantian layar | `Script/Transisi.gd` |
 | Sumber model Blender, huruf, dan ikon | `art_src/` (tidak dibaca Godot karena ada `.gdignore`) |

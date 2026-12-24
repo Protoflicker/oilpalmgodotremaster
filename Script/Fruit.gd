@@ -8,6 +8,7 @@ const MENTAH_DEKAT: PackedScene = preload("res://3D Asset/Buah_Sawit_Mentah.gltf
 const MASAK_JAUH: PackedScene = preload("res://3D Asset/Buah_Sawit_Masak_LowMesh.gltf")
 const MENTAH_JAUH: PackedScene = preload("res://3D Asset/Buah_Sawit_Mentah_LowMesh.gltf")
 
+const BERAT_BESAR := 45                # tandan pesanan
 const LAPIS_BUAH := 16                 # lapisan tabrak 5: tidak pernah menghalangi pemain
 
 var fruit_type: String = "Masak"

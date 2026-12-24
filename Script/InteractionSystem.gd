@@ -18,7 +18,8 @@ const JANGKAU_SEMAK := 2.7
 const KERUCUT_POTONG := deg_to_rad(20.0)
 const KERUCUT_AMBIL := deg_to_rad(38.0)
 const KERUCUT_BENDA := deg_to_rad(28.0)
-const LENGKET := deg_to_rad(7.0)       # sasaran yang sekarang dianggap sedekat ini lebih dekat
+const LENGKET := 0.72                  # sasaran yang sekarang dianggap lebih dekat sebanyak ini
+const LEPAS := deg_to_rad(7.0)         # dan baru dilepas sejauh ini di luar kerucutnya
 const JARAK_POHON := 7.5
 
 const LAMA := {Aksi.POTONG: 0.75, Aksi.AMBIL: 0.2, Aksi.MUAT: 0.15, Aksi.NAIK: 0.7, Aksi.BENDA: 1.2}
@@ -103,8 +104,8 @@ func _cari() -> void:
 				var sudut := arah.angle_to(ke)
 				var nilai := sudut + (0.0 if b.masak() else deg_to_rad(4.0))
 				if b == sasaran_lalu:
-					nilai -= LENGKET
-				if sudut > KERUCUT_POTONG + (LENGKET if b == sasaran_lalu else 0.0) or nilai >= terbaik:
+					nilai *= LENGKET
+				if sudut > KERUCUT_POTONG + (LEPAS if b == sasaran_lalu else 0.0) or nilai >= terbaik:
 					continue
 				if _terhalang(asal, b):
 					continue
@@ -125,7 +126,7 @@ func _cari() -> void:
 			var sudut := arah.angle_to(ke)
 			var nilai := sudut * 0.6 + d * 0.05
 			if b == sasaran_lalu:
-				nilai -= LENGKET
+				nilai *= LENGKET
 			if (sudut > KERUCUT_AMBIL and not (d < 1.7 and arah.y < -0.25)) or nilai >= terbaik:
 				continue
 			terbaik = nilai
@@ -281,6 +282,7 @@ func _selesai() -> void:
 			if berat > 0:
 				(sasaran as DeliveryZone).terima(berat, camera.global_position)
 				player_controller.hentak_tusuk()
+				player_controller.isi_batu()
 				NoiseManager.emit_noise(_pemain.global_position, NoiseManager.LOUDNESS_LOAD, "muat")
 				dimuat.emit(berat)
 			_baru_ditekan = false          # naik truk butuh tekanan tersendiri

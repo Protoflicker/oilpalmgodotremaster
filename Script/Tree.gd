@@ -44,7 +44,7 @@ func _tumbuh(titik: Marker3D, jenis: String, besar: bool) -> Fruit:
 	add_child(buah)
 	buah.transform = global_transform.affine_inverse() * titik.global_transform
 	buah.besar = besar
-	buah.berat = 45 if besar else randi_range(15, 24)
+	buah.berat = Fruit.BERAT_BESAR if besar else randi_range(15, 24)
 	buah.set_fruit_type(jenis)
 	all_fruits.append(buah)
 	return buah

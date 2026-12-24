@@ -59,5 +59,5 @@ func _kotak(c: Vector2, ya: bool) -> void:
 	Cetak.isi(self, Cetak.tepi(Rect2(c - Vector2(14, 14), Vector2(28, 28)), 4, 1.4), Color(terang, 1.0) if ya else terang.lerp(Cetak.tinta(), 0.5))
 	Cetak.isi(self, Cetak.tepi(Rect2(c - Vector2(10, 10), Vector2(20, 20)), 9, 1.2), Cetak.tinta())
 	if ya:
-		Cetak.gores(self, c + Vector2(-9, -1), c + Vector2(-1, 9), 7.0, Cetak.PANAS_TERANG)
-		Cetak.gores(self, c + Vector2(-4, 9), c + Vector2(15, -17), 7.0, Cetak.PANAS_TERANG)
+		Cetak.gores(self, c + Vector2(-9, -1), c + Vector2(-1, 9), 7.0, terang)
+		Cetak.gores(self, c + Vector2(-4, 9), c + Vector2(15, -17), 7.0, terang)

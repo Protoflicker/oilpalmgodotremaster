@@ -115,13 +115,14 @@ func _bebas(x: float, z: float, tambahan: float) -> bool:
 	return true
 
 
-## Ambil n petak pohon secara acak untuk dijadikan pohon panen.
+## Ambil n petak pohon secara acak untuk dijadikan pohon panen. Hanya di utara jalan utama: di selatan
+## tidak ada yang berjaga, jadi buah di sana terlalu gampang.
 func ambil_petak(n: int, batas: Vector2, jauhi: Array[Vector3]) -> Array[Vector3]:
 	var calon: Array[int] = []
 	for i in range(_petak_pohon.size()):
 		var d := _petak_pohon[i]
 		var p: Vector3 = d["pos"]
-		if d["luar"] or absf(p.x) > batas.x or absf(p.z) > batas.y:
+		if d["luar"] or absf(p.x) > batas.x or absf(p.z) > batas.y or p.z > JALAN_Z:
 			continue
 		var ok := true
 		for j in jauhi:
@@ -142,13 +143,29 @@ func ambil_petak(n: int, batas: Vector2, jauhi: Array[Vector3]) -> Array[Vector3
 	return hasil
 
 
+## Petak pohon baris yang terdekat dari sebuah titik (x, z), dijadikan pohon panen.
+func ambil_petak_di(titik: Vector2) -> Vector3:
+	var pilih := 0
+	var jarak := INF
+	for i in _petak_pohon.size():
+		var p: Vector3 = _petak_pohon[i]["pos"]
+		var d := Vector2(p.x, p.z).distance_to(titik)
+		if d < jarak:
+			jarak = d
+			pilih = i
+	var hasil: Vector3 = _petak_pohon[pilih]["pos"]
+	_petak_pohon.remove_at(pilih)
+	_pohon_panen.append(hasil)
+	return hasil
+
+
 ## Ambil n titik kosong di antara baris untuk semak persembunyian. Jaraknya diratakan, supaya di mana
 ## pun pemain berada selalu ada semak yang bisa dicapai.
 func ambil_sela(n: int, batas: Vector2) -> Array[Vector3]:
 	var calon := _sela.filter(func(p: Vector3) -> bool: return absf(p.x) <= batas.x and absf(p.z) <= batas.y)
 	calon.shuffle()
 	var hasil: Array[Vector3] = []
-	var renggang := 26.0
+	var renggang := 21.0
 	while hasil.size() < n and renggang > 6.0:
 		for p: Vector3 in calon:
 			if hasil.size() >= n:
@@ -231,8 +248,7 @@ func _lukis_peta() -> void:
 	_kotak(-BATAS_X + 1.6, BATAS_UTARA + 1.6, BATAS_X - 1.6, BATAS_UTARA + 3.4, AIR)
 	_kotak(-BATAS_X + 1.6, BATAS_UTARA + 1.6, -BATAS_X + 3.4, BATAS_SELATAN - 1.6, AIR)
 	_kotak(BATAS_X - 3.4, BATAS_UTARA + 1.6, BATAS_X - 1.6, BATAS_SELATAN - 1.6, AIR)
-	if sungai == Vector2.ZERO:
-		_kotak(-BATAS_X + 1.6, BATAS_SELATAN - 3.4, BATAS_X - 1.6, BATAS_SELATAN - 1.6, AIR)
+	_kotak(-BATAS_X + 1.6, BATAS_SELATAN - 3.4, BATAS_X - 1.6, BATAS_SELATAN - 1.6, AIR)
 
 	# tepi sungai: tanah yang tergerus, lebarnya berubah-ubah
 	if sungai != Vector2.ZERO:
@@ -514,12 +530,12 @@ func _batas_dan_papan() -> void:
 	while x < BATAS_X:
 		if absf(x - JALAN_X) > 6.0:
 			pagar.append(Transform3D(Basis(), Vector3(x, tanah_y, BATAS_UTARA)))
-			if sungai == Vector2.ZERO:
-				pagar.append(Transform3D(Basis(), Vector3(x, tanah_y, BATAS_SELATAN)))
+			pagar.append(Transform3D(Basis(), Vector3(x, tanah_y, BATAS_SELATAN)))
 		x += 5.0
 	var z := BATAS_UTARA + 2.5
-	while z < (sungai.x - 2.0 if sungai != Vector2.ZERO else BATAS_SELATAN):
-		if absf(z - JALAN_Z) > 6.0:
+	while z < BATAS_SELATAN:
+		# pagar samping berhenti di tepi sungai
+		if absf(z - JALAN_Z) > 6.0 and (sungai == Vector2.ZERO or z < sungai.x - 2.0 or z > sungai.y + 2.0):
 			pagar.append(Transform3D(putar, Vector3(-BATAS_X, tanah_y, z)))
 			pagar.append(Transform3D(putar, Vector3(BATAS_X, tanah_y, z)))
 		z += 5.0
@@ -529,7 +545,7 @@ func _batas_dan_papan() -> void:
 	var portal: Array[Transform3D] = [
 		Transform3D(putar, Vector3(-BATAS_X, tanah_y, JALAN_Z)), Transform3D(putar, Vector3(BATAS_X, tanah_y, JALAN_Z)),
 		Transform3D(Basis(), Vector3(JALAN_X, tanah_y, BATAS_UTARA)),
-		Transform3D(Basis(), Vector3(JALAN_X if sungai == Vector2.ZERO else 0.0, tanah_y + (0.0 if sungai == Vector2.ZERO else 0.2), BATAS_SELATAN - 0.5))]
+		Transform3D(Basis(), Vector3(JALAN_X, tanah_y, BATAS_SELATAN - 0.5))]
 	_sebar("Portal", ambil_mesh("Portal.gltf"), portal, 0.0, jauh, true)
 
 	# papan blok di empat sudut persimpangan, menghadap ke jalan

@@ -63,6 +63,35 @@ func _cetakan() -> void:
 	var kanan := "%s, %s" % [Loc.t("lv_quota") % kuota if kuota > 0 else Loc.t("lv_free"), (Loc.t("lv_time") % ("%d:%02d" % [lama / 60, lama % 60])).to_lower()]
 	Cetak.tulis(self, Cetak.TEKS, Vector2(g.position.x, y - 4), kanan, 30, tinta, HORIZONTAL_ALIGNMENT_RIGHT, g.size.x - 92)
 	Cetak.tulis(self, Cetak.TEKS, Vector2(g.position.x, y - 4), "%d/%d" % [level, GameState.TOTAL_LEVELS], 30, Cetak.MERAH, HORIZONTAL_ALIGNMENT_RIGHT, g.size.x)
+	_catatan(tinta, kertas)
+
+## Papan kecil di sudut gambar: nilai terbaik dan tujuan tambahan yang sudah pernah tercapai.
+func _catatan(tinta: Color, kertas: Color) -> void:
+	var hasil := GameState.get_hasil(level)
+	var sudah: Array = hasil.get("tujuan", [])
+	var daftar: Array = GameState.get_config(level)["tujuan"]
+	var u := 25
+	var w := 212.0
+	for t: Array in daftar:
+		w = maxf(w, Cetak.lebar_teks(Cetak.TEKS, Misi.teks(t[0], t[1]), u) + 78.0)
+	var h := 84.0 + daftar.size() * 36.0
+	var r := Rect2(GAMBAR.position.x + 18.0, GAMBAR.end.y - h - 18.0, w, h)
+	Cetak.papan(self, r, tinta, level + 30, 3.0, 0.5)
+	var nilai := int(hasil.get("nilai", 0))
+	for i in 3:
+		Cetak.tandan(self, r.position + Vector2(38 + i * 48.0, 38), 44.0, Cetak.PANAS if i < nilai else tinta.lerp(kertas, 0.28), tinta)
+	if nilai > 0:
+		Cetak.tulis(self, Cetak.TEKS, r.position + Vector2(168, 46), "Rp" + Cetak.ribuan(int(hasil["uang"])), 24, kertas)
+	for i in daftar.size():
+		var t: Array = daftar[i]
+		var ya := sudah.has(t[0])
+		var c := r.position + Vector2(34, 90 + i * 36.0)
+		Cetak.isi(self, Cetak.tepi(Rect2(c - Vector2(10, 10), Vector2(20, 20)), 4, 1.0), kertas if ya else tinta.lerp(kertas, 0.5))
+		Cetak.isi(self, Cetak.tepi(Rect2(c - Vector2(7, 7), Vector2(14, 14)), 9, 0.9), tinta)
+		if ya:
+			Cetak.gores(self, c + Vector2(-7, -2), c + Vector2(-1, 6), 5.5, kertas)
+			Cetak.gores(self, c + Vector2(-3, 6), c + Vector2(12, -13), 5.5, kertas)
+		Cetak.tulis(self, Cetak.TEKS, c + Vector2(24, 9), Misi.teks(t[0], t[1]), u, kertas if ya else Color(kertas, 0.7))
 
 func _balok() -> void:
 	var kayu: Color = (_warna["tengah"] as Color).lerp(Color(0.36, 0.23, 0.14), 0.72)

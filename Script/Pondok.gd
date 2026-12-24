@@ -11,6 +11,7 @@ const TERANG_LUAR := 1.7               # bohlam di atas pintu
 var lampu: OmniLight3D = null
 var luar: OmniLight3D = null
 var _sinar: Array[MeshInstance3D] = []
+var menyala: bool = true
 var _waktu := 0.0
 
 func _ready() -> void:
@@ -19,7 +20,23 @@ func _ready() -> void:
 	collision_mask = 0
 	_build()
 
+## Mati bersama gensetnya: halaman dan ruangannya gelap.
+func padamkan() -> void:
+	menyala = false
+	lampu.visible = false
+	luar.visible = false
+
+## 0..1: seberapa terang lampu pondok mengenai sebuah titik di halaman atau di dalamnya.
+func cahaya_di(titik: Vector3) -> float:
+	if not menyala:
+		return 0.0
+	var ke := Vector2(titik.x - luar.global_position.x, titik.z - luar.global_position.z)
+	var ke_dalam := Vector2(titik.x - global_position.x, titik.z - global_position.z)
+	return clampf(1.25 - minf(ke.length() / 8.0, ke_dalam.length() / 5.0), 0.0, 1.0)
+
 func _process(delta: float) -> void:
+	if not menyala:
+		return
 	# Listrik dari genset tua: bohlam berkedip kecil dan sesekali nyaris padam.
 	_waktu += delta
 	var kedip := 0.94 + 0.06 * sin(_waktu * 23.0) * sin(_waktu * 3.1)

@@ -1,5 +1,6 @@
 extends Control
 ## Pilih level: empat cetakan tergantung di satu tali. Panah kiri dan kanan menggesernya.
+## Uang dari level yang selesai dibelanjakan di toko alat (lihat ui/TokoAlat.gd).
 ## Level yang belum terbuka masih berupa balok kayu (lihat LembarCetakan.gd).
 ## Layar ini menggantikan MenuLevel1 sampai MenuLevel4 yang dulu terpisah.
 
@@ -11,6 +12,7 @@ const JARAK := 1180.0
 @onready var catatan: Label = %Catatan
 
 var pilih: int = 1
+var toko: TokoAlat
 var _letak: float = 1.0
 var _laju: float = 0.0
 var _lembar: Array[LembarCetakan] = []
@@ -30,6 +32,12 @@ func _ready() -> void:
 	(%PrevButton as Button).pressed.connect(_geser.bind(-1))
 	(%NextButton as Button).pressed.connect(_geser.bind(1))
 	(%BackButton as Button).pressed.connect(_on_backmenu_pressed)
+	toko = TokoAlat.new()
+	add_child(toko)
+	(%ShopButton as Button).pressed.connect(toko.buka)
+	toko.ditutup.connect(func() -> void:
+		_perbarui()
+		(%ShopButton as Button).grab_focus())
 	_perbarui()
 	tombol_masuk.grab_focus()
 
@@ -53,6 +61,11 @@ func _process(delta: float) -> void:
 ## Kiri dan kanan selalu menggeser cetakan. Ditangkap di sini, sebelum tombol yang sedang
 ## terpilih sempat memakainya untuk memindahkan fokus.
 func _input(event: InputEvent) -> void:
+	if toko.visible:
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			toko.tutup()
+		return
 	if event.is_action_pressed("ui_left") or event.is_action_pressed("move_left"):
 		_geser(-1)
 	elif event.is_action_pressed("ui_right") or event.is_action_pressed("move_right"):
@@ -85,9 +98,12 @@ func _perbarui() -> void:
 	catatan.text = Loc.t("lv_%d_note" % pilih) if terbuka else Loc.t("locked_hint") % Loc.t("lv_%d" % (pilih - 1))
 	catatan.add_theme_color_override("font_color", Cetak.terang())
 	(%BackButton as Button).text = Loc.t("back")
+	(%ShopButton as Button).text = Loc.t("shop_open")
+	(%Uang as Label).text = "Rp" + Cetak.ribuan(GameState.total_money)
+	(%Uang as Label).add_theme_color_override("font_color", Cetak.terang())
 	(%PrevButton as Button).disabled = pilih == 1
 	(%NextButton as Button).disabled = pilih == GameState.TOTAL_LEVELS
-	for t in [tombol_masuk, %BackButton, %PrevButton, %NextButton]:
+	for t in [tombol_masuk, %BackButton, %ShopButton, %PrevButton, %NextButton]:
 		(t as Button).queue_redraw()
 		if t is TombolCukil:
 			(t as TombolCukil).perbarui()

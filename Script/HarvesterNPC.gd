@@ -240,7 +240,7 @@ func _lihat(delta: float) -> void:
 	_puncak_curiga = maxf(_puncak_curiga, detection_level)
 
 func _jangkau_pandang() -> float:
-	return sight_range * (0.30 + 0.70 * player_node.get_visibility())
+	return sight_range * (0.20 + 0.80 * player_node.get_visibility())
 
 func can_see_player() -> bool:
 	if player_node == null or player_node.is_hidden() or player_node.tertangkap:
@@ -322,6 +322,14 @@ func _on_noise_emitted(titik: Vector3, keras: float) -> void:
 			Bunyi.di(global_position, "curiga", 3.0, 60.0)
 		_ganti(NPCState.INVESTIGATE)
 	_tunggu = 0.0
+
+## Ada yang janggal di sebuah tempat (gensetnya mati): datang memeriksa.
+func periksa(titik: Vector3) -> void:
+	if current_state in [NPCState.PATROL, NPCState.CURIGA, NPCState.SEARCH]:
+		_terakhir = titik + Vector3(randf_range(-2.0, 2.0), 0.0, randf_range(2.0, 4.0))
+		_tunggu = 0.0
+		Bunyi.di(global_position, "curiga", 3.0, 60.0)
+		_ganti(NPCState.INVESTIGATE)
 
 ## Penjaga lain memukul kentongan: datang ke tempatnya.
 func dengar_kentongan(titik: Vector3, dari: Node) -> void:
@@ -417,7 +425,7 @@ func _menuju(titik: Vector3, laju: float, belok: float, delta: float) -> Vector3
 		arah = (arah.cross(Vector3.UP) * _sisi + arah * 0.25).normalized()
 	_hadap(arah, belok, delta)
 	_arah_awal = rotation.y
-	if sungai != Vector2.ZERO and global_position.z > sungai.x and global_position.z < sungai.y and absf(global_position.x) > 4.5:
+	if sungai != Vector2.ZERO and global_position.z > sungai.x and global_position.z < sungai.y and absf(global_position.x - Kebun.JALAN_X) > RiverBridge.BRIDGE_GAP:
 		laju *= 0.6
 	# berbelok dulu baru melaju, supaya tidak meluncur menyamping
 	var lurus := clampf((-global_basis.z).dot(arah) * 1.25, 0.25, 1.0)

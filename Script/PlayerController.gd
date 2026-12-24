@@ -150,6 +150,7 @@ func _ready() -> void:
 	for n: Node3D in [egrek_node, tojok_node, ketapel_node]:
 		if n:
 			n.visible = n == _alat(current_tool)
+	batu = kapasitas_batu()
 	Settings.berubah.connect(_ikuti_pengaturan)
 	_ikuti_pengaturan()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -643,6 +644,12 @@ func _atur_baterai(delta: float) -> void:
 func kapasitas_batu() -> int:
 	return 6 if GameState.punya_alat("kantong") else 3
 
+## Di samping truk ada kerikil: tiap kali memuat, kantongnya penuh lagi.
+func isi_batu() -> void:
+	if batu < kapasitas_batu():
+		batu = kapasitas_batu()
+		_kabar("stones_full", false)
+
 func throw_stone() -> void:
 	if stone_timer > 0.0 or camera_node == null or semak != null:
 		return
@@ -711,11 +718,12 @@ func _sapuan_ketapel() -> Dictionary:
 		return {"musuh": terbaik}
 	return {"titik": dinding["position"]} if dinding else {}
 
-func _kabar(kunci: String) -> void:
+func _kabar(kunci: String, gagal: bool = true) -> void:
 	var ui := get_tree().get_first_node_in_group("ui_manager")
 	if ui:
 		ui.show_notification(Loc.t(kunci))
-	Bunyi.ui("saklar", -8.0, 0.7)
+	if gagal:
+		Bunyi.ui("saklar", -8.0, 0.7)
 
 # ===================== SEMBUNYI =====================
 var _dari := Vector3.ZERO
@@ -823,6 +831,10 @@ func get_visibility() -> float:
 		vis *= 0.8
 	if in_bush:
 		vis *= 0.5
+	# di bawah lampu pondok, jongkok pun kelihatan
+	var pondok := get_tree().get_first_node_in_group("madman_home") as Pondok
+	if pondok:
+		vis = maxf(vis, 0.7 * pondok.cahaya_di(player_body.global_position))
 	return 1.0 if flashlight_on else vis
 
 func get_stamina_ratio() -> float:
