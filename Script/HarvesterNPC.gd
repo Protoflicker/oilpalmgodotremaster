@@ -24,6 +24,7 @@ const TAHAN_KEJAR := 2.0               # masih mengejar selama ini setelah pemai
 const NAPAS := 11.0                    # setelah mengejar selama ini ia mulai kehabisan napas
 const GRAVITASI := 25.0
 const PERCEPATAN := 16.0
+const LAMA_JAGA := 30.0                # orang pondok tidur lagi setelah selama ini tidak ada apa-apa
 
 ## Rentang z sungai (utara, selatan) dan setengah lebar jembatan; mengarungi air juga memperlambat penjaga.
 static var sungai := Vector2.ZERO
@@ -46,10 +47,15 @@ var _jeda_curiga := 0.0
 var _macet := 0.0
 var _samping := 0.0                    # sisa waktu menghindar ke samping setelah macet
 var _sisi := 1.0
+var _gagal := 0                        # berapa kali macet di jalan ke tempat yang sama
+var _pondok: Pondok = null
 var _langkah := 0.0
 var _arah_awal := 0.0
 var _bangun := 0.0
 var _dengkur := 0.0
+var _ranjang := Vector3.INF            # tempat tidurnya; INF berarti penjaga biasa
+var _ranjang_arah := 0.0
+var _jaga := 0.0
 var _sebab: Dictionary = {}
 var _bunyi_terakhir := ""
 var _umur_bunyi := 99.0
@@ -173,6 +179,13 @@ func _patroli(delta: float) -> Vector3:
 	if rute.is_empty():
 		_tengok(delta, 0.8)
 		return Vector3.ZERO
+	if _ranjang != Vector3.INF:
+		_jaga += delta
+		if _jaga > LAMA_JAGA:
+			if _datar(_ranjang) > 0.4:
+				return _menuju(_ranjang, patrol_speed, 2.6, delta)
+			_tidur_lagi()
+			return Vector3.ZERO
 	if _tunggu > 0.0:
 		_tunggu -= delta
 		_tengok(delta, 1.1)
@@ -346,6 +359,8 @@ func dengar_kentongan(titik: Vector3, dari: Node) -> void:
 # ===================== TIDUR (orang di pondok) =====================
 ## Tidur telentang di lantai pondok. Bangun kalau ada suara di dekatnya atau wajahnya disenter.
 func tidurkan() -> void:
+	_ranjang = global_position
+	_ranjang_arah = rotation.y
 	current_state = NPCState.TIDUR
 	_sebab = {"pondok": true}
 	_tampilkan_senter(false)
@@ -373,6 +388,16 @@ func _tidur(delta: float) -> void:
 	_bangun = maxf(_bangun - delta * 0.12, 0.0)
 	if _bangun >= 1.0:
 		bangunkan()
+
+## Lama tidak ada apa-apa: ia masuk lagi lewat pintunya dan berbaring di tempat semula.
+func _tidur_lagi() -> void:
+	velocity = Vector3.ZERO
+	global_position = Vector3(_ranjang.x, global_position.y, _ranjang.z)
+	rotation.y = _ranjang_arah
+	reset_physics_interpolation()
+	detection_level = 0.0
+	_bangun = 0.0
+	tidurkan()
 
 func bangunkan() -> void:
 	if current_state != NPCState.TIDUR:
@@ -415,6 +440,10 @@ func _tengok(delta: float, laju: float) -> void:
 	rotation.y = rotate_toward(rotation.y, tuju, 2.6 * delta)
 
 func _menuju(titik: Vector3, laju: float, belok: float, delta: float) -> Vector3:
+	if _pondok == null:
+		_pondok = get_tree().get_first_node_in_group("madman_home") as Pondok
+	if _pondok:
+		titik = _pondok.jalan_ke(global_position, titik)
 	var ke := titik - global_position
 	ke.y = 0.0
 	if ke.length() < 0.1:
@@ -454,9 +483,13 @@ func _periksa_macet(tuju: Vector3, delta: float) -> void:
 	_macet = 0.0
 	_sisi = -_sisi
 	_samping = 0.6
+	_gagal += 1
 	match current_state:
 		NPCState.PATROL:
 			_rute_ke = (_rute_ke + 1) % maxi(rute.size(), 1)
+		NPCState.INVESTIGATE:
+			if _gagal >= 3:
+				_terakhir = global_position      # tidak bisa sampai ke sana: memeriksa dari sini saja
 		NPCState.SEARCH:
 			_cari.pop_front()
 
@@ -467,6 +500,8 @@ func _ganti(baru: NPCState) -> void:
 	_waktu = 0.0
 	_tunggu = 0.0
 	_macet = 0.0
+	_gagal = 0
+	_jaga = 0.0
 	_arah_awal = rotation.y
 	if baru == NPCState.PATROL:
 		_puncak_curiga = 0.0

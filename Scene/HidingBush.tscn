@@ -3,8 +3,9 @@
 [ext_resource type="Script" path="res://Script/HidingBush.gd" id="1_bush"]
 [ext_resource type="PackedScene" path="res://3D Asset/Semak.gltf" id="2_semak"]
 
-[sub_resource type="BoxShape3D" id="Box_bush"]
-size = Vector3(3.2, 2.4, 3.2)
+[sub_resource type="CylinderShape3D" id="Bulat_bush"]
+height = 2.4
+radius = 1.6
 
 [node name="HidingBush" type="Area3D"]
 script = ExtResource("1_bush")
@@ -13,4 +14,4 @@ script = ExtResource("1_bush")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
-shape = SubResource("Box_bush")
+shape = SubResource("Bulat_bush")

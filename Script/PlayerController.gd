@@ -787,6 +787,7 @@ func _ikut_semak(delta: float) -> void:
 		_waktu_pindah = minf(_waktu_pindah + delta / LAMA_PINDAH, 1.0)
 		player_body.global_position = _dari.lerp(_ke, smoothstep(0.0, 1.0, _waktu_pindah))
 		if _waktu_pindah >= 1.0 and _keluar:
+			(semak as HidingBush).ditinggalkan()
 			semak = null
 			in_bush = false
 			_tadi_di_lantai = true

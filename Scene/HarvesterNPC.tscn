@@ -4,12 +4,14 @@
 [ext_resource type="PackedScene" uid="uid://cop12piknp46n" path="res://3D Asset/Maling.gltf" id="2_eyq3o"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g7xgt"]
+radius = 0.25
+height = 2.0
 
 [node name="HarvesterNPC" type="CharacterBody3D"]
 script = ExtResource("1_g7xgt")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, 1.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 shape = SubResource("CapsuleShape3D_g7xgt")
 
 [node name="Maling" parent="." instance=ExtResource("2_eyq3o")]

@@ -56,6 +56,11 @@ func _process(delta: float) -> void:
 		_sambar_muka(_ular, korban)
 		korban.catch("ular", {})
 
+## Pemain keluar dengan tombolnya. Itu sudah cukup, juga kalau ia berdiri di samping semaknya.
+func ditinggalkan() -> void:
+	_diam = 0.0
+	_usir()
+
 ## Pemain keluar pada waktunya: ularnya ikut pergi, dan semak ini aman setelahnya.
 func _usir() -> void:
 	if _ular == null or _selesai or not _ular.is_inside_tree():

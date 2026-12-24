@@ -14,7 +14,7 @@ const HARIMAU: PackedScene = preload("res://3D Asset/Harimau.gltf")
 ## badannya sudah tertahan sebelum sempat menyerang.
 const SIFAT := {
 	false: {"laju": 9.5, "ancang": 1.3, "jauh": 17.0, "belok": 0.25, "kena": 1.55, "pulih": 2.4},
-	true: {"laju": 12.0, "ancang": 1.25, "jauh": 14.0, "belok": 0.5, "kena": 1.85, "pulih": 2.8},
+	true: {"laju": 12.0, "ancang": 1.9, "jauh": 14.0, "belok": 0.5, "kena": 1.85, "pulih": 2.8},
 }
 const BAU_KG := 40                     # muatan seberat ini tercium harimau
 const JARAK_BAU := 65.0
@@ -226,6 +226,12 @@ func _terjang(delta: float) -> Vector3:
 	var s := _sifat()
 	var ke := player_node.global_position - global_position
 	ke.y = 0.0
+	# senter yang terlambat sedikit masih menghentikan harimaunya selama ia belum sampai
+	if is_tiger:
+		_disenter = _disenter + delta if _kena_senter() else 0.0
+		if _disenter > 0.12:
+			_mundur()
+			return Vector3.ZERO
 	if ke.length() < float(s["kena"]) and not player_node.is_hidden() and not player_node.tertangkap:
 		_serang()
 		return Vector3.ZERO
