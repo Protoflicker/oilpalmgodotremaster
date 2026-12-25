@@ -51,7 +51,10 @@ func _draw() -> void:
 			y += 42.0
 	if terbuka != "" and _umur > 1.5:
 		var s := 1.0 + 1.1 * (1.0 - smoothstep(1.5, 1.66, _umur))
-		Cetak.stempel(self, Vector2(size.x - 190.0, -96.0), Loc.t("stamp_open") % terbuka, 40, tinta, -0.10, 12, s)
+		var cap := Loc.t("stamp_open") % terbuka
+		# di sela antara judul dan nilai, rata kanan: judul "You got away" hampir selebar halaman
+		var lebar := Cetak.lebar_teks(Cetak.TEBAL, cap, 32) + 29.0
+		Cetak.stempel(self, Vector2(size.x - lebar * 0.5, -40.0), cap, 32, tinta, -0.05, 12, s)
 
 ## Kotak centang yang disayat.
 func _kotak(c: Vector2, ya: bool) -> void:

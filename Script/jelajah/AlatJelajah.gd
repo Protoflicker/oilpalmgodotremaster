@@ -14,6 +14,8 @@ var habis := false
 var baterai := 1.0
 var senter := false
 
+var _kunci_batu := ""
+var _kunci_ketapel := ""
 var _t_tenaga := 0.0
 var _t_baterai := 0.0
 
@@ -23,7 +25,7 @@ func _init() -> void:
 
 
 func atur(p: PemainJelajah, delta: float) -> void:
-	var lama := [batu, punya_ketapel, dipegang, roundi(tenaga * 80.0), habis, roundi(baterai * 80.0), senter, roundi(_t_tenaga * 12.0), roundi(_t_baterai * 12.0)]
+	var lama := _keadaan()
 	batu = p.batu
 	kantong = p.kapasitas_batu()
 	punya_ketapel = Jelajah.ini.punya("ketapel")
@@ -32,10 +34,17 @@ func atur(p: PemainJelajah, delta: float) -> void:
 	habis = p.is_stamina_exhausted()
 	baterai = p.get_battery_ratio()
 	senter = p.is_flashlight_on()
+	_kunci_batu = Settings.nama_tombol("throw_stone")
+	_kunci_ketapel = Settings.nama_tombol("tool_1")
 	_t_tenaga = 1.8 if tenaga < 0.995 else maxf(_t_tenaga - delta * 1.6, 0.0)
 	_t_baterai = 1.8 if senter or baterai < 0.2 else maxf(_t_baterai - delta * 1.6, 0.0)
-	if lama != [batu, punya_ketapel, dipegang, roundi(tenaga * 80.0), habis, roundi(baterai * 80.0), senter, roundi(_t_tenaga * 12.0), roundi(_t_baterai * 12.0)]:
+	if lama != _keadaan():
 		queue_redraw()
+
+
+## Semua yang tergambar; papannya hanya dicetak ulang kalau salah satunya berubah.
+func _keadaan() -> Array:
+	return [batu, punya_ketapel, dipegang, roundi(tenaga * 80.0), habis, roundi(baterai * 80.0), senter, _kunci_batu, _kunci_ketapel, roundi(_t_tenaga * 12.0), roundi(_t_baterai * 12.0)]
 
 
 func _draw() -> void:
@@ -44,12 +53,11 @@ func _draw() -> void:
 	var y := size.y - TINGGI
 	var x := 0.0
 	# kerikil
-	var kunci := Settings.nama_tombol("throw_stone")
-	var wk := maxf(Cetak.lebar_teks(Cetak.TEBAL, kunci, 24) + 20.0, 38.0)
+	var wk := maxf(Cetak.lebar_teks(Cetak.TEBAL, _kunci_batu, 24) + 20.0, 38.0)
 	var lebar := wk + 30.0 + kantong * 23.0
 	Cetak.papan(self, Rect2(x, y, lebar, TINGGI), tinta, 71, 2.6, 0.4)
 	Cetak.isi(self, Cetak.tepi(Rect2(x + 10, y + 11, wk, 36), 5, 1.6), Cetak.kertas())
-	Cetak.tulis(self, Cetak.TEBAL, Vector2(x + 10, y + 38), kunci, 24, tinta, HORIZONTAL_ALIGNMENT_CENTER, wk)
+	Cetak.tulis(self, Cetak.TEBAL, Vector2(x + 10, y + 38), _kunci_batu, 24, tinta, HORIZONTAL_ALIGNMENT_CENTER, wk)
 	for i in kantong:
 		var c := Vector2(x + wk + 32.0 + i * 23.0, y + TINGGI * 0.5)
 		var s := 8.0 if i < batu else 2.6
@@ -59,7 +67,7 @@ func _draw() -> void:
 		var r := Rect2(x, y - 6.0, TINGGI + 6.0, TINGGI + 6.0)
 		Cetak.papan(self, r, Cetak.kertas() if dipegang else tinta, 53, 2.6, 0.0 if dipegang else 0.4)
 		Cetak.ikon_ketapel(self, r.get_center() + Vector2(4, 3), 46.0, tinta if dipegang else terang)
-		Cetak.tulis(self, Cetak.TEKS, r.position + Vector2(7, 19), Settings.nama_tombol("tool_1"), 18, tinta if dipegang else Color(terang, 0.8))
+		Cetak.tulis(self, Cetak.TEKS, r.position + Vector2(7, 19), _kunci_ketapel, 18, tinta if dipegang else Color(terang, 0.8))
 		x += r.size.x + 14.0
 	var naik := y
 	for d: Array in [[_t_tenaga, tenaga, Cetak.MERAH if habis else terang, true], [_t_baterai, baterai, Cetak.MERAH if baterai < 0.2 else Cetak.KUNING, false]]:

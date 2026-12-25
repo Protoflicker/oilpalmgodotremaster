@@ -35,7 +35,7 @@ var _kembali_ke_buku := false
 var _dijeda := false
 var _kartu_naik := false
 var _tertangkap := false
-var _antre_petunjuk: Array = []        # [kunci, nama tombol, aksi]
+var _antre_petunjuk: Array = []        # [kunci, aksi yang tombolnya disebut]
 var _petunjuk_kini := ""
 var _petunjuk_aksi: Array = []
 var _sisa_petunjuk := 0.0
@@ -238,29 +238,39 @@ func peringatan_selesai(_kunci: String) -> void:
 
 
 # ===================== PETUNJUK SEKALI SEUMUR SIMPANAN =====================
-func _beri_petunjuk(kunci: String, tombol: String, aksi: Array) -> void:
+func _beri_petunjuk(kunci: String, aksi: Array) -> void:
 	var sudah: Dictionary = Jelajah.ini.data["petunjuk"]
 	if sudah.has(kunci):
 		return
 	sudah[kunci] = true
-	_antre_petunjuk.append([kunci, tombol, aksi])
+	_antre_petunjuk.append([kunci, aksi])
+
+
+## Ditulis ulang selama tampil: bahasa, tombol, atau gamepad bisa berganti di tengahnya.
+func _tulis_petunjuk() -> void:
+	var nama := PackedStringArray()
+	for a: String in _petunjuk_aksi:
+		var n := Settings.nama_tombol(a)
+		if not nama.has(n):
+			nama.append(n)
+	_hint.atur(Cerita.t(_petunjuk_kini), " ".join(nama))
 
 
 func _atur_petunjuk(delta: float) -> void:
 	if _petunjuk_kini != "":
 		_sisa_petunjuk -= delta
-		for a: String in _petunjuk_aksi:
-			if Input.is_action_just_pressed(a):
-				_sisa_petunjuk = minf(_sisa_petunjuk, 0.7)
+		_tulis_petunjuk()
+		if _petunjuk_aksi.size() == 1 and Input.is_action_just_pressed(_petunjuk_aksi[0]):
+			_sisa_petunjuk = minf(_sisa_petunjuk, 0.7)
 		if _sisa_petunjuk <= 0.0:
 			_petunjuk_kini = ""
 			_hint.visible = false
 	elif not _antre_petunjuk.is_empty() and not _kartu_naik:
 		var h: Array = _antre_petunjuk.pop_front()
 		_petunjuk_kini = h[0]
-		_petunjuk_aksi = h[2]
+		_petunjuk_aksi = h[1]
 		_sisa_petunjuk = 7.0
-		_hint.atur(Cerita.t(h[0]), h[1])
+		_tulis_petunjuk()
 		_hint.visible = true
 	_waktu_cek -= delta
 	if _waktu_cek > 0.0 or _kartu_naik:
@@ -268,24 +278,23 @@ func _atur_petunjuk(delta: float) -> void:
 	_waktu_cek = 0.3
 	var j := Jelajah.ini
 	var p := j.badan.global_position
-	var gerak := "%s %s %s %s" % [Settings.nama_tombol("move_forward"), Settings.nama_tombol("move_left"), Settings.nama_tombol("move_back"), Settings.nama_tombol("move_right")]
 	if _awal == Vector3.ZERO:
 		_awal = p
-		_beri_petunjuk("p_gerak", gerak, [])
-		_beri_petunjuk("p_tas", Settings.nama_tombol("task_list"), ["task_list"])
+		_beri_petunjuk("p_gerak", ["move_forward", "move_left", "move_back", "move_right"])
+		_beri_petunjuk("p_tas", ["task_list"])
 	if p.z < 2.0:
-		_beri_petunjuk("p_lari", Settings.nama_tombol("sprint"), ["sprint"])
+		_beri_petunjuk("p_lari", ["sprint"])
 	var ke_rumah := Vector2(p.x - Jelajah.RUMAH.x, p.z - Jelajah.RUMAH.z).length()
 	if ke_rumah < 27.0:
-		_beri_petunjuk("p_jongkok", Settings.nama_tombol("crouch"), ["crouch"])
-		_beri_petunjuk("p_panjat", Settings.nama_tombol("jump"), ["jump"])
+		_beri_petunjuk("p_jongkok", ["crouch"])
+		_beri_petunjuk("p_panjat", ["jump"])
 	if ke_rumah < 19.0:
-		_beri_petunjuk("p_batu", Settings.nama_tombol("throw_stone"), ["throw_stone"])
+		_beri_petunjuk("p_batu", ["throw_stone"])
 	if j.mandor.is_chasing():
-		_beri_petunjuk("p_sembunyi", "", [])
+		_beri_petunjuk("p_sembunyi", [])
 	var r := j.ruang_di(p)
 	if not r.is_empty() and j.pemain.terang < 0.05:
-		_beri_petunjuk("p_senter", Settings.nama_tombol("flashlight"), ["flashlight"])
+		_beri_petunjuk("p_senter", ["flashlight"])
 
 
 # ===================== KERTAS DAN TAS =====================
