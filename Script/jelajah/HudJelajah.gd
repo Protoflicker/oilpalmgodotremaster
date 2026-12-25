@@ -371,7 +371,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("task_list"):
 		get_viewport().set_input_as_handled()
 		_buka_tas()
-	elif event.is_action_pressed("pause"):
+	elif Settings.minta_jeda(event):
 		get_viewport().set_input_as_handled()
 		jeda()
 

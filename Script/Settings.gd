@@ -38,6 +38,15 @@ func _ready() -> void:
 	load_settings()
 	apply_all()
 	apply_keybinds()
+	_gamepad_di_menu()
+
+## Godot tidak memasang tombol gamepad pada ui_accept dan ui_cancel; tanpa ini menu hanya bisa dijelajahi, tidak ditekan.
+func _gamepad_di_menu() -> void:
+	for d: Array in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var ev := InputEventJoypadButton.new()
+		ev.device = -1
+		ev.button_index = d[1]
+		InputMap.action_add_event(d[0], ev)
 
 func _input(event: InputEvent) -> void:
 	var pad := pakai_gamepad
@@ -85,6 +94,10 @@ func key_name_for(action: String) -> String:
 	if kc == 0:
 		return "-"
 	return OS.get_keycode_string(kc)
+
+## Esc di papan tombol sama dengan tombol jeda. Di gamepad ui_cancel adalah B, dan B untuk jongkok.
+func minta_jeda(event: InputEvent) -> bool:
+	return event.is_action_pressed("pause") or event is InputEventKey and event.is_action_pressed("ui_cancel")
 
 func nama_tombol(action: String) -> String:
 	if not pakai_gamepad:

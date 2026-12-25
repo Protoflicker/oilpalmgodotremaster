@@ -224,9 +224,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			pengumuman.visible = false
 			tugas.buka(_misi(), false)
-	elif event.is_action_pressed("pause"):
+	elif Settings.minta_jeda(event):
 		get_viewport().set_input_as_handled()
-		if is_paused or bermain():
+		if tugas.visible and not is_paused:
+			tugas.tutup()
+		elif is_paused or bermain():
 			toggle_pause()
 	elif event.is_action_pressed("ui_cancel") and is_paused:
 		get_viewport().set_input_as_handled()
