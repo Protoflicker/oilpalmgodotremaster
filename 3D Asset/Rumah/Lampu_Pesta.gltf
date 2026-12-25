@@ -1,0 +1,269 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "3c41b3d4e35a2832e717ade17cbc8a58"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0,
+				1
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Badan"
+		},
+		{
+			"mesh": 1,
+			"name": "Nyala"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		},
+		{
+			"doubleSided": true,
+			"name": "CukilNyala",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Badan",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		},
+		{
+			"name": "Nyala",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 6,
+						"NORMAL": 7,
+						"TEXCOORD_0": 8,
+						"TEXCOORD_1": 9,
+						"COLOR_0": 10
+					},
+					"indices": 11,
+					"material": 1
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 288,
+			"max": [
+				2.001616954803467,
+				0.006736897397786379,
+				0.017999999225139618
+			],
+			"min": [
+				-2.001616954803467,
+				-0.375,
+				-0.014562305063009262
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 288,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 288,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 288,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 288,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 456,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5126,
+			"count": 480,
+			"max": [
+				1.7902491092681885,
+				-0.12999999523162842,
+				0.03827880322933197
+			],
+			"min": [
+				-1.7902491092681885,
+				-0.4599999785423279,
+				-0.03827880322933197
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5126,
+			"count": 480,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 8,
+			"componentType": 5126,
+			"count": 480,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 9,
+			"componentType": 5126,
+			"count": 480,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 10,
+			"componentType": 5123,
+			"count": 480,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 11,
+			"componentType": 5123,
+			"count": 480,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 3456,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3456,
+			"byteOffset": 3456,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 2304,
+			"byteOffset": 6912,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 2304,
+			"byteOffset": 9216,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 2304,
+			"byteOffset": 11520,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 912,
+			"byteOffset": 13824,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 5760,
+			"byteOffset": 14736,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 5760,
+			"byteOffset": 20496,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3840,
+			"byteOffset": 26256,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3840,
+			"byteOffset": 30096,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3840,
+			"byteOffset": 33936,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 960,
+			"byteOffset": 37776,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 38736,
+			"uri": "Lampu_Pesta.bin"
+		}
+	]
+}

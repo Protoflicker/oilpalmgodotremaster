@@ -4,43 +4,71 @@ extends RefCounted
 ## tempat sembunyi, dan benda yang hanya ada satu. Dipanggil sekali oleh Jelajah.
 
 const BATAS := Rect2(-64, -94, 128, 145)
+## Lantai tanah tiap bangunan; tingginya sama dengan bidang datarnya di Medan.DATAR.
 const LETAK := {
-	"rumah": Vector3(-2, 0, -42), "barak": Vector3(-42, 0, -20), "gudang": Vector3(42, 0, -34),
-	"pabrik": Vector3(-38, 0, -72), "kantor": Vector3(31, 0, 15), "genset": Vector3(17, 0, -47),
+	"rumah": Vector3(-2, 7.0, -42), "barak": Vector3(-42, 2.4, -20), "gudang": Vector3(42, 3.6, -34),
+	"pabrik": Vector3(-42, -1.5, -72), "kantor": Vector3(31, 0.1, 15), "genset": Vector3(17, 7.0, -47),
+	"surau": Vector3(-18, 3.1, -13),
 }
-const MENARA := Vector3(10, 0, -74)
+const MENARA := Vector3(10, 12.6, -74)
 ## Nama di peta -> titik tengahnya di dunia.
 const TEMPAT := {
-	"gardu": Vector2(5.5, 13), "kantor": Vector2(31, 15), "gudang": Vector2(42, -34), "barak": Vector2(-42, -20),
-	"pabrik": Vector2(-38, -72), "genset": Vector2(17, -47), "menara": Vector2(10, -74), "rumah": Vector2(-2, -42),
+	"gardu": Vector2(5.5, 13), "kantor": Vector2(31, 15), "gudang": Vector2(42, -34), "barak": Vector2(-40.4, -20),
+	"pabrik": Vector2(-42, -72), "genset": Vector2(17, -47), "menara": Vector2(10, -74), "rumah": Vector2(-2, -42),
+	"lapangan": Vector2(-39, 4.5), "surau": Vector2(-18, -13), "beringin": Vector2(19, -13), "makam": Vector2(0.5, -60),
+	"rumah_lama": Vector2(51.5, -13), "garapan": Vector2(51, 6),
 }
 const UKURAN_PETA := {
-	"gardu": Vector2(3, 3), "kantor": Vector2(4, 3.4), "gudang": Vector2(12, 8), "barak": Vector2(20, 5),
+	"gardu": Vector2(3, 3), "kantor": Vector2(4, 3.4), "gudang": Vector2(12, 8), "barak": Vector2(26, 9),
 	"pabrik": Vector2(18, 12), "genset": Vector2(3.4, 3.2), "menara": Vector2(4, 4), "rumah": Vector2(15, 13.6),
+	"lapangan": Vector2(33, 20), "surau": Vector2(5, 5), "beringin": Vector2(6, 6), "makam": Vector2(18, 7),
+	"rumah_lama": Vector2(9, 9), "garapan": Vector2(20, 17),
 }
+## Tanah yang gundul karena diinjak orang.
 const HALAMAN: Array[Rect2] = [
-	Rect2(-24, -63, 50, 37), Rect2(-55, -27, 28, 15), Rect2(33, -43, 20, 20), Rect2(-52, -84, 32, 30),
-	Rect2(4, -80, 12, 12), Rect2(26, 8, 13, 14), Rect2(2, 9, 8, 8),
+	Rect2(-8, -34.4, 13, 4.6), Rect2(-13, -42, 3.6, 8), Rect2(-11, -51.6, 21, 2.6), Rect2(7.2, -48, 5, 8.5),
+	Rect2(34, -29.4, 16, 4.0), Rect2(-54, -14.6, 27, 2.4), Rect2(-54, -27.4, 27, 2.2), Rect2(-54, -65.4, 27, 4.0), Rect2(-32.4, -79, 6.6, 14),
+	Rect2(27, 17.4, 8, 2.4), Rect2(3.6, 9.2, 4.2, 2.4), Rect2(6.4, -77.6, 7.2, 7.2), Rect2(41.5, -2.5, 19, 16),
+	Rect2(-17.6, 17.8, 7.2, 3.0), Rect2(16.0, -16.0, 6.0, 5.6), Rect2(-16.2, -15.0, 3.2, 4.0),
 ]
-## Jalan setapak: titik-titik (x, z) dan lebarnya. Dipakai peta tanah, peta di tas, dan ronde Mandor.
+## Tanpa sawit: bangunan, halaman, lapangan, dan lorong pandang dari pertigaan ke rumah.
+const LAPANG: Array[Rect2] = [
+	Rect2(-18, -53.5, 40, 27), Rect2(-59, -8.5, 38.5, 26), Rect2(-56, -28, 30, 16), Rect2(32, -42.5, 20.5, 18), Rect2(-60, -84, 38, 32),
+	Rect2(25, 9.5, 12, 9), Rect2(3, -81, 13.5, 13.5), Rect2(-11, -66.5, 22.5, 13), Rect2(-24, -19, 12, 12), Rect2(11.5, -20.5, 15, 15),
+	Rect2(45, -20, 13, 14), Rect2(40, -5, 24, 22), Rect2(-6.5, -27, 11, 39), Rect2(7, 16.5, 11, 6), Rect2(-44.5, -46, 7.5, 16),
+	Rect2(-19.5, 13.5, 10, 8),
+]
+
+
+## Jalan setapak: titik-titik (x, z) dan lebarnya. Dipakai peta tanah, peta di tas, dan sawitnya.
+## Yang menanjak sudah dipahat ke lereng di Medan.SETAPAK.
 static func setapak() -> Array:
-	return [
-		[PackedVector2Array([Vector2(5.5, 10.5), Vector2(3, 8), Vector2(-2, 6)]), 1.6],
+	var naik := PackedVector2Array()
+	for p: Vector3 in Medan.JALAN_NAIK:
+		naik.append(Vector2(p.x, p.z))
+	var hasil := [[naik, Medan.LEBAR_JALAN * 2.0]]
+	for s: Array in Medan.SETAPAK:
+		var titik := PackedVector2Array()
+		for i in range(1, s.size()):
+			titik.append(Vector2((s[i] as Vector3).x, (s[i] as Vector3).z))
+		hasil.append([titik, s[0]])
+	hasil.append_array([
+		[PackedVector2Array([Vector2(5.5, 10.4), Vector2(2.4, 7.6), Vector2(-2.4, 5.4)]), 1.6],
 		[PackedVector2Array([Vector2(30, 17), Vector2(30, 24)]), 1.8],
-		[PackedVector2Array([Vector2(31, 9), Vector2(34, -2), Vector2(39, -16), Vector2(41, -28)]), 1.4],
-		[PackedVector2Array([Vector2(36, -36), Vector2(27, -42), Vector2(18, -43.6), Vector2(8, -43)]), 1.4],
-		[PackedVector2Array([Vector2(-12, -36), Vector2(-25, -35), Vector2(-32, -24), Vector2(-35, -17), Vector2(-48, -16)]), 1.4],
-		[PackedVector2Array([Vector2(-44, -24), Vector2(-47, -40), Vector2(-44, -56), Vector2(-41, -65)]), 1.2],
-		[PackedVector2Array([Vector2(-13, -49), Vector2(-24, -56), Vector2(-25, -64), Vector2(-22, -68)]), 1.2],
-		[PackedVector2Array([Vector2(4, -50), Vector2(8, -58), Vector2(9.5, -71)]), 1.2],
-		[PackedVector2Array([Vector2(6, -75), Vector2(-8, -77), Vector2(-20, -73)]), 1.2],
-		[PackedVector2Array([Vector2(40, -39), Vector2(30, -58), Vector2(15, -73)]), 1.2],
-	]
+		[PackedVector2Array([Vector2(34.6, 17), Vector2(42, 11.5)]), 1.4],
+		[PackedVector2Array([Vector2(-40.8, -26.4), Vector2(-40.8, -33.0)]), 1.6],
+		[PackedVector2Array([Vector2(13, -59.8), Vector2(9.6, -60)]), 1.2],
+		[PackedVector2Array([Vector2(-25.4, -65.4), Vector2(-28.4, -65.0), Vector2(-33, -63.6)]), 1.4],
+		[PackedVector2Array([Vector2(-21.8, -77.9), Vector2(-26.0, -76.6)]), 1.2],
+		[PackedVector2Array([Vector2(-53, -63.4), Vector2(-59.6, -60.5), Vector2(-61, -52)]), 1.2],
+	])
+	return hasil
 
 const SEMAK := [
-	Vector2(-15, -29.5), Vector2(8.5, -29.5), Vector2(-20.5, -40), Vector2(22, -33), Vector2(-20, -50.5), Vector2(21.5, -56), Vector2(-13.5, -61), Vector2(13, -60.5),
-	Vector2(-51, -24.5), Vector2(-30, -25.5), Vector2(-33.5, -13.5), Vector2(35.5, -25), Vector2(50.5, -41), Vector2(34.5, -41.5), Vector2(-27, -58.5), Vector2(-50, -60),
-	Vector2(-23, -80), Vector2(5.5, -78.5), Vector2(15, -70), Vector2(37.5, 10.5), Vector2(27.5, 10), Vector2(-7.5, -17), Vector2(3.6, -12), Vector2(-7.5, 1.5), Vector2(28, -50),
+	Vector2(-14.6, -30.6), Vector2(9.6, -30.2), Vector2(-16.6, -41.6), Vector2(20, -37), Vector2(-15.6, -49.4), Vector2(21.4, -53), Vector2(-6.4, -54.2), Vector2(14.8, -52),
+	Vector2(-12.4, -19), Vector2(-3.2, -14.5), Vector2(-11.6, -2.6), Vector2(1.0, 1.4), Vector2(-56.4, -10.6), Vector2(-25.6, -20.6), Vector2(-29.6, -9.6), Vector2(-57, -23.6),
+	Vector2(-23.6, -8.2), Vector2(-29.0, -61.0), Vector2(-57.4, -69), Vector2(-27.4, -81), Vector2(-46.4, -57.6), Vector2(4.4, -79.4), Vector2(15.8, -70), Vector2(-10.8, -56.6),
+	Vector2(32.6, -27.6), Vector2(51.8, -28.4), Vector2(33.6, -42.6), Vector2(37.4, 10.6), Vector2(25.4, 12), Vector2(14, -6.6), Vector2(45.6, -21), Vector2(58, -8.4),
 ]
 
 static var _navigasi: NavigationMesh = null
@@ -48,34 +76,39 @@ static var _navigasi: NavigationMesh = null
 
 static func bangun(j: Jelajah) -> void:
 	_kebun(j)
-	_tanah(j)
+	_batas(j)
 	for nama: String in LETAK:
 		_bangunan(j, nama)
 	_isi_rumah(j)
 	_gardu(j)
 	_menara(j)
-	_pagar(j)
+	pagar(j)
 	_halaman_rumah(j)
+	Tempat.bangun(j)
 	_semak(j)
 	_titik_jebak(j)
 	pasang_navigasi(j)
 
 
 # ===================== TANAH =====================
+static func opsi_kebun() -> Dictionary:
+	var l := Denah.LUBANG_TANAH
+	# dari gardu pandangan ke rumah di atas bukit tidak boleh terhalang
+	var kosong: Array[Vector3] = [Vector3(5.2, 7.0, 2.6), Vector3(4.2, 1.0, 3.0), Vector3(2.6, -6.0, 3.0), Vector3(1.2, -13.0, 3.0), Vector3(0.0, -20.0, 3.0)]
+	for s: Vector2 in SEMAK:
+		kosong.append(Vector3(s.x, s.y, 2.4))
+	return {
+		"jarak_kabut": Cukil.WAKTU["rumah"]["haze_to"], "kosong": kosong, "benih": 1998, "batas": BATAS, "lapang": LAPANG, "halaman": HALAMAN, "setapak": setapak(),
+		"lubang": Rect2(l.position + Vector2(LETAK["rumah"].x, LETAK["rumah"].z), l.size),
+	}
+
+
 static func _kebun(j: Jelajah) -> void:
 	var k := Kebun.new()
 	k.name = "Kebun"
 	j.add_child(k)
 	j.kebun = k
-	var l := Denah.LUBANG_TANAH
-	var kosong: Array[Vector3] = []
-	for s: Vector2 in SEMAK:
-		kosong.append(Vector3(s.x, s.y, 2.6))
-	k.siapkan({
-		"tanah_y": 0.0, "jarak_kabut": Cukil.WAKTU["rumah"]["haze_to"], "pondok": LETAK["rumah"], "kosong": kosong, "benih": 1998,
-		"batas": BATAS, "petak_tanah": Vector2(20, 20), "halaman": HALAMAN, "setapak": setapak(),
-		"lubang": Rect2(l.position + Vector2(LETAK["rumah"].x, LETAK["rumah"].z), l.size),
-	})
+	k.siapkan(opsi_kebun())
 	k.bangun()
 
 
@@ -89,17 +122,13 @@ static func _badan(induk: Node3D, nama: String = "Badan") -> StaticBody3D:
 	return b
 
 
-static func _tanah(j: Jelajah) -> void:
-	var b := _badan(j, "Tanah")
-	var l := Denah.LUBANG_TANAH
-	var lubang := Rect2(l.position + Vector2(LETAK["rumah"].x, LETAK["rumah"].z), l.size)
-	for q in Tukang.kurangi(BATAS.grow(6.0), [lubang]):
-		Rakit.badan(b, Vector3(q.size.x, 1.0, q.size.y), Vector3(q.get_center().x, -0.5, q.get_center().y))
-	# parit dan pagar di tepi kebun: tidak ada yang melewatinya
-	var t := BATAS.grow(-1.2)
+## Pagar di tepi kebun: tidak ada yang melewatinya. Tanahnya sendiri dibuat Kebun.gd.
+static func _batas(j: Jelajah) -> void:
+	var b := _badan(j, "Batas")
+	var t := BATAS.grow(-1.0)
 	var c := t.get_center()
-	for d: Array in [[Vector3(t.size.x, 6, 0.5), Vector3(c.x, 3, t.position.y)], [Vector3(t.size.x, 6, 0.5), Vector3(c.x, 3, t.end.y)],
-			[Vector3(0.5, 6, t.size.y), Vector3(t.position.x, 3, c.y)], [Vector3(0.5, 6, t.size.y), Vector3(t.end.x, 3, c.y)]]:
+	for d: Array in [[Vector3(t.size.x, 40, 0.5), Vector3(c.x, 6, t.position.y)], [Vector3(t.size.x, 40, 0.5), Vector3(c.x, 6, t.end.y)],
+			[Vector3(0.5, 40, t.size.y), Vector3(t.position.x, 6, c.y)], [Vector3(0.5, 40, t.size.y), Vector3(t.end.x, 6, c.y)]]:
 		Rakit.badan(b, d[0], d[1])
 
 
@@ -112,10 +141,14 @@ static func _bangunan(j: Jelajah, nama: String) -> void:
 	j.bangunan[nama] = t.akar
 	for r in ruang:
 		var k: Rect2 = r["kotak"]
-		j.ruang.append({"bangunan": nama, "nama": r["nama"], "gaya": r["gaya"], "kotak": Rect2(k.position + Vector2(asal.x, asal.z), k.size), "y": r["y"], "tinggi": r["tinggi"]})
+		j.ruang.append({"bangunan": nama, "nama": r["nama"], "gaya": r["gaya"], "kotak": Rect2(k.position + Vector2(asal.x, asal.z), k.size), "y": asal.y + float(r["y"]), "tinggi": r["tinggi"]})
 	if nama == "rumah":                   # lampu dulu: gorden jendela mengikuti lampu kamarnya
 		for r in ruang:
 			_lampu(j, t, r)
+	elif nama == "barak":
+		for n in range(1, 15):
+			var satu: Array[LampuRumah] = [LampuMinyak.pasang(t.akar, Perabot.lampu_kamar(n), "kamar_%d" % n)]
+			j.lampu["kamar_%d" % n] = satu
 	for d in t.lubang:
 		_bukaan(j, t, nama, d)
 	var isi: Dictionary = Callable(Perabot, nama).call()
@@ -205,7 +238,7 @@ static func _perabot(j: Jelajah, t: Tukang, nama: String, y: float, baris: Array
 	var jenis: String = o.get("jenis", "padat")
 	var pos := Vector3(baris[1], y + float(o.get("y", 0.0)), baris[2])
 	var putar := deg_to_rad(float(baris[3]))
-	var dalam := y != 0.0 and not (nama == "rumah" and pos.z > 5.5)
+	var dalam := y != 0.0 and not (nama == "rumah" and pos.z > 5.5) and not (nama == "barak" and (absf(pos.z) > 3.0 or pos.x > 13.0))
 	var isi: String = o.get("isi", "")
 	var n: Node3D = null
 	match jenis:
@@ -262,6 +295,11 @@ static func _perabot(j: Jelajah, t: Tukang, nama: String, y: float, baris: Array
 			if jj and jm:                       # 02.17
 				jj.rotation.z = -TAU * (2.0 + 17.0 / 60.0) / 12.0
 				jm.rotation.z = -TAU * 17.0 / 60.0
+		"bedug":
+			n = model(m, false)
+			Aset.padat(n, m)
+			Perangkat.baru(n, Vector3(0, 0.95, 0.62), func(_p: PemainJelajah) -> String: return Cerita.t("bedug"),
+				func(_p: PemainJelajah) -> void: j.pukul_bedug(n))
 		"kandang":
 			n = KandangAyam.new()
 			n.add_child(model(m, dalam))
@@ -285,6 +323,8 @@ static func _perabot(j: Jelajah, t: Tukang, nama: String, y: float, baris: Array
 	var u: Vector3 = Aset.UKURAN.get(m, Vector3.ONE)
 	var kecil := maxf(u.x, maxf(u.y, u.z)) < 0.45 or m == "Karpet"
 	_jauh(n, (18.0 if kecil else 30.0) if dalam else (30.0 if kecil else 70.0), kecil)
+	if nama == "barak" and dalam:
+		LampuMinyak.sinari(n)
 
 
 ## Kertas yang ditempel di dinding: modelnya telentang, jadi ditegakkan menghadap +z.
@@ -478,7 +518,7 @@ static func _gardu(j: Jelajah) -> void:
 	var g := Node3D.new()
 	g.name = "Gardu"
 	j.add_child(g)
-	g.position = Vector3(TEMPAT["gardu"].x, 0, TEMPAT["gardu"].y)
+	g.position = Medan.di(TEMPAT["gardu"].x, TEMPAT["gardu"].y)
 	g.rotation.y = PI
 	g.add_child(model("Gardu", false))
 	var b := _badan(g)
@@ -500,7 +540,7 @@ static func _gardu(j: Jelajah) -> void:
 			n.position = d[2]
 	var papan := model("Papan_Tulis_Tangan", false)
 	j.add_child(papan)
-	papan.position = Vector3(3.1, 0, 10.6)
+	papan.position = Medan.di(3.0, 10.4)
 	papan.rotation_degrees.y = 118.0
 	var baca := Perangkat.baru(papan, Vector3(0, 0.9, 0.05), func(_p: PemainJelajah) -> String: return Cerita.t("papan_gardu"),
 		func(_p: PemainJelajah) -> void: j.hud.baca_papan(Cerita.t("papan_%d" % clampi(int(j.data["malam"]), 1, 6))))
@@ -564,7 +604,7 @@ static func _banyak(induk: Node3D, nama: String, daftar: Array[Transform3D], jau
 
 
 ## Pagar halaman. Pemain melompatinya; Mandor harus memutar lewat celahnya.
-static func _pagar(j: Jelajah) -> void:
+static func pagar(j: Node3D) -> void:
 	var acak := RandomNumberGenerator.new()
 	acak.seed = 12
 	var n := Node3D.new()
@@ -572,9 +612,9 @@ static func _pagar(j: Jelajah) -> void:
 	j.add_child(n)
 	var b := _badan(n)
 	for s: Array in [
-			[Vector2(-24, -27), Vector2(26, -27), [Vector2(19.0, 25.5)]],                       # depan, celah di jalan (jarak dari ujung)
-			[Vector2(-24, -27), Vector2(-24, -61), [Vector2(6, 11), Vector2(26, 31.5)]],        # barat
-			[Vector2(26, -27), Vector2(26, -61), [Vector2(12.5, 17.5)]]]:                       # timur
+			[Vector2(-18, -27.4), Vector2(23, -27.4), [Vector2(12.4, 18.8)]],                   # depan, celah di jalan (jarak dari ujung)
+			[Vector2(-18, -27.4), Vector2(-18, -51.4), [Vector2(4.4, 8.6)]],                    # barat
+			[Vector2(23, -27.4), Vector2(23, -55.4), [Vector2(13.6, 17.8)]]]:                   # timur
 		var a: Vector2 = s[0]
 		var c: Vector2 = s[1]
 		var arah := (c - a).normalized()
@@ -588,10 +628,10 @@ static func _pagar(j: Jelajah) -> void:
 					buka = true
 			if not buka and acak.randf() > 0.05:
 				var p := a + arah * i
-				var putar := atan2(-arah.y, arah.x)
-				letak.append(Transform3D(Basis(Vector3.UP, putar) * Basis(Vector3.RIGHT, acak.randf_range(-0.05, 0.05)), Vector3(p.x, 0, p.y)))
-				var cs := Rakit.badan(b, Vector3(2.0, 1.12, 0.14), Vector3(p.x, 0.56, p.y))
-				cs.rotation.y = putar
+				var t := Medan.membentang(p - arah, p + arah)
+				letak.append(Transform3D(t.basis * Basis(Vector3.RIGHT, acak.randf_range(-0.05, 0.05)), t.origin))
+				var cs := Rakit.badan(b, Vector3(2.0, 1.12, 0.14), Vector3.ZERO)
+				cs.transform = Transform3D(t.basis, t.origin + Vector3.UP * 0.56)
 			i += 2.0
 		_banyak(n, "Pagar_Halaman", letak, 80.0)
 
@@ -599,7 +639,7 @@ static func _pagar(j: Jelajah) -> void:
 static func _halaman_rumah(j: Jelajah) -> void:
 	var asal: Vector3 = LETAK["rumah"]
 	var tiang: Array[LampuRumah] = []
-	for d: Array in [[Vector3(-9.5, 0, -30.0), 0.0], [Vector3(13.5, 0, -30.5), 180.0], [Vector3(12.0, 0, -45.4), 90.0]]:
+	for d: Array in [[Medan.di(-9.5, -29.4), 0.0], [Medan.di(13.5, -30.5), 180.0], [Medan.di(12.0, -45.4), 90.0]]:
 		var l := LampuRumah.buat("Tiang_Lampu", Vector3(0.55, 2.90, 0), false)
 		j.add_child(l)
 		l.position = d[0]
@@ -617,7 +657,7 @@ static func _halaman_rumah(j: Jelajah) -> void:
 	for i in 14:
 		var s := model("Sawit_Muda", false)
 		j.add_child(s)
-		s.position = Vector3(-13.0 + (i % 7) * 2.7, 0, -56.6 - 3.1 * (i / 7))
+		s.position = letak_makam(i)
 		s.rotation_degrees.y = -4.0 + (i * 37 % 11)
 		var t := Label3D.new()
 		t.text = Cerita.t("n_" + Cerita.ORANG[i])
@@ -630,9 +670,15 @@ static func _halaman_rumah(j: Jelajah) -> void:
 		t.double_sided = false
 		s.add_child(t)
 		t.position = Vector3(0.45, 0.5, 0.458)
-	j.titik_amatan.append({"pos": Vector3(-5.0, 0, -56.5), "jari": 4.5, "kunci": "sawit_nama"})
+	j.titik_amatan.append({"pos": Medan.di(0.5, -58.6), "jari": 5.0, "kunci": "sawit_nama"})
 	j.titik_amatan.append({"pos": asal + Vector3(4.9, Denah.L1, 2.0), "jari": 3.0, "kunci": "meja_makan"})
 	j.titik_amatan.append({"pos": asal + Vector3(0.2, Denah.L1, 1.0), "jari": 1.7, "kunci": "besi"})
+
+
+## Empat belas sawit muda di puncak bukit, dua baris yang agak melengkung.
+static func letak_makam(i: int) -> Vector3:
+	var x := -7.6 + (i % 7) * 2.7
+	return Medan.di(x, (-58.4 if i < 7 else -61.8) + 0.022 * (x - 0.5) * (x - 0.5))
 
 
 static func _semak(j: Jelajah) -> void:
@@ -641,8 +687,7 @@ static func _semak(j: Jelajah) -> void:
 	for s: Vector2 in SEMAK:
 		var b := adegan.instantiate() as HidingBush
 		j.add_child(b)
-		b.berular = false
-		b.position = Vector3(s.x, 0, s.y)
+		b.position = Medan.di(s.x, s.y, -0.05)
 		b.rotation.y = i * 1.3
 		b.set_meta("id", "semak_%d" % i)
 		i += 1
@@ -651,9 +696,9 @@ static func _semak(j: Jelajah) -> void:
 static func _titik_jebak(j: Jelajah) -> void:
 	var a: Vector3 = LETAK["rumah"]
 	for d: Array in [
-			["belakang", a + Vector3(4.4, 0, -8.0), 0.0, "kaleng"], ["kolong", a + Vector3(9.0, 0, 1.05), 0.0, "jerat"], ["kayu", a + Vector3(-12.2, 0, 5.4), 0.0, "jerat"],
-			["gerbang", a + Vector3(0.0, 0, 13.0), 0.0, "kaleng"], ["barat", a + Vector3(-11.4, 0, -4.0), 0.0, "kaleng"], ["genset", Vector3(13.4, 0, -43.4), 0.0, "jerat"],
-			["barak", Vector3(-28.5, 0, -29.5), 0.0, "jerat"], ["balkon", a + Vector3(-6.6, Denah.L2, 6.85), 90.0, "kaleng"], ["dapur", a + Vector3(11.8, 0, -3.4), 90.0, "kaleng"]]:
+			["belakang", Medan.di(2.4, -50.0), 0.0, "kaleng"], ["kolong", Medan.di(7.0, -40.95), 0.0, "jerat"], ["kayu", Medan.di(-14.2, -36.6), 0.0, "jerat"],
+			["gerbang", Medan.di(-2.4, -28.6), 0.0, "kaleng"], ["barat", Medan.di(-13.4, -46.0), 0.0, "kaleng"], ["genset", Medan.di(13.4, -43.4), 0.0, "jerat"],
+			["barak", Medan.di(-26.6, -28.2), 0.0, "jerat"], ["balkon", a + Vector3(-6.6, Denah.L2, 6.85), 90.0, "kaleng"], ["dapur", Medan.di(9.8, -45.4), 90.0, "kaleng"]]:
 		j.titik_jebak.append({"id": d[0], "pos": d[1], "putar": deg_to_rad(d[2]), "jenis": d[3]})
 
 
@@ -706,7 +751,7 @@ static func hitung_navigasi(j: Jelajah) -> NavigationMesh:
 	n.region_min_size = 12.0             # permukaan meja dan ranjang bukan lantai
 	n.edge_max_length = 12.0
 	n.edge_max_error = 1.1
-	n.filter_baking_aabb = AABB(Vector3(BATAS.position.x, -3.0, BATAS.position.y), Vector3(BATAS.size.x, 9.2, BATAS.size.y))
+	n.filter_baking_aabb = AABB(Vector3(BATAS.position.x, -4.0, BATAS.position.y), Vector3(BATAS.size.x, 19.4, BATAS.size.y))
 	var g := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(n, g, j)
 	# kursi dan peti di tempat asalnya: ia berjalan memutar, tidak menendang perabotnya sendiri

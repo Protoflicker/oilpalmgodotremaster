@@ -33,5 +33,5 @@ visible = false
 transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 0.35, -0.4, -0.65)
 visible = false
 
-[node name="InteractionSystem" type="Node3D" parent="."]
+[node name="Tangan" type="Node3D" parent="."]
 script = ExtResource("3_tangan")

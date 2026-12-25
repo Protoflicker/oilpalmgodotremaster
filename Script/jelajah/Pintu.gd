@@ -90,6 +90,9 @@ func ajakan(p: PemainJelajah) -> String:
 			return Cerita.t("angkat_palang" if di_dalam(p.player_body.global_position) else "dipalang")
 		"rantai", "gembok":
 			return Cerita.t("potong_" + kunci if Jelajah.ini.punya("gunting") else kunci)
+		"kunci_kamar":
+			if di_dalam(p.player_body.global_position):
+				return Cerita.t("buka")
 	return Cerita.t("buka_kunci" if Jelajah.ini.punya(kunci) else "terkunci")
 
 func tahan(p: PemainJelajah) -> float:
@@ -100,6 +103,9 @@ func tahan(p: PemainJelajah) -> float:
 			return 0.7 if di_dalam(p.player_body.global_position) else -1.0
 		"rantai", "gembok":
 			return 1.6 if Jelajah.ini.punya("gunting") else -1.0
+		"kunci_kamar":                 # kunci kamar barak: dari dalam cukup diputar kenopnya
+			if di_dalam(p.player_body.global_position):
+				return 0.0
 	return 0.6 if Jelajah.ini.punya(kunci) else -1.0
 
 func pakai(p: PemainJelajah) -> void:

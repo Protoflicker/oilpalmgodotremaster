@@ -1,0 +1,260 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "a65e667dd8c1ceb3597a6e068f38bdb8"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0,
+				1
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Badan"
+		},
+		{
+			"mesh": 1,
+			"name": "Pemukul",
+			"translation": [
+				0.5199999809265137,
+				0.6600000262260437,
+				0.4399999976158142
+			]
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Badan",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		},
+		{
+			"name": "Pemukul",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 6,
+						"NORMAL": 7,
+						"TEXCOORD_0": 8,
+						"TEXCOORD_1": 9,
+						"COLOR_0": 10
+					},
+					"indices": 11,
+					"material": 0
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1552,
+			"max": [
+				0.538715124130249,
+				1.3676629066467285,
+				0.593500018119812
+			],
+			"min": [
+				-0.5387356281280518,
+				-0.017986658960580826,
+				-0.593500018119812
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1552,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1552,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 1552,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1552,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 2376,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5126,
+			"count": 122,
+			"max": [
+				0.03311336413025856,
+				0,
+				0.03400000184774399
+			],
+			"min": [
+				-0.03311336413025856,
+				-0.41999998688697815,
+				-0.03063294291496277
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5126,
+			"count": 122,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 8,
+			"componentType": 5126,
+			"count": 122,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 9,
+			"componentType": 5126,
+			"count": 122,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 10,
+			"componentType": 5123,
+			"count": 122,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 11,
+			"componentType": 5123,
+			"count": 192,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 18624,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 18624,
+			"byteOffset": 18624,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 12416,
+			"byteOffset": 37248,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 12416,
+			"byteOffset": 49664,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 12416,
+			"byteOffset": 62080,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 4752,
+			"byteOffset": 74496,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1464,
+			"byteOffset": 79248,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1464,
+			"byteOffset": 80712,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 976,
+			"byteOffset": 82176,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 976,
+			"byteOffset": 83152,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 976,
+			"byteOffset": 84128,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 384,
+			"byteOffset": 85104,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 85488,
+			"uri": "Bedug.bin"
+		}
+	]
+}

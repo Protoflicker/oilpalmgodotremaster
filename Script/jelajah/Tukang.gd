@@ -31,11 +31,15 @@ const GAYA := {
 	"gudang": {"lis": 0.0, "bawah": Color("#8f6a45"), "atas": Color("#8f6a45"), "lantai": Color("#6a4c36"), "langit": Color("#6a5238"), "jenis": "mentah"},
 	"loteng": {"lis": 0.0, "bawah": Color("#7d5f41"), "atas": Color("#7d5f41"), "lantai": Color("#6a4c36"), "langit": Color("#5e4532"), "jenis": "mentah"},
 	"beton": {"lis": 0.0, "bawah": Color("#8b857a"), "atas": Color("#8b857a"), "lantai": Color("#6f6a62"), "langit": Color("#66615a"), "jenis": "semen", "jenis_lantai": "semen"},
-	"barak": {"lis": 1.05, "bawah": Color("#4c6a66"), "atas": Color("#cfc6ac"), "lantai": Color("#8b857a"), "langit": Color("#8f8468"), "jenis_lantai": "semen"},
+	"kamar_a": {"lis": 1.05, "bawah": Color("#4c6a66"), "atas": Color("#cfc6ac"), "lantai": Color("#7a5236"), "langit": Color("#8f8468")},
+	"kamar_b": {"lis": 1.05, "bawah": Color("#7d6a3c"), "atas": Color("#d3c99e"), "lantai": Color("#7a5236"), "langit": Color("#8f8468")},
+	"kamar_c": {"lis": 1.05, "bawah": Color("#5f6f8a"), "atas": Color("#c9c8bb"), "lantai": Color("#7a5236"), "langit": Color("#8f8468")},
+	"kamar_d": {"lis": 1.05, "bawah": Color("#8a5a48"), "atas": Color("#d2bf9c"), "lantai": Color("#7a5236"), "langit": Color("#8f8468")},
+	"surau": {"lis": 1.05, "bawah": Color("#3f6652"), "atas": Color("#ddd3b0"), "lantai": Color("#80573a"), "langit": Color("#a99a74")},
 	"kantor": {"lis": 1.05, "bawah": Color("#7d6a3c"), "atas": Color("#d0c496"), "lantai": Color("#8b857a"), "langit": Color("#8f8468"), "jenis_lantai": "semen"},
 	"pabrik": {"lis": 0.0, "bawah": Color("#7f8688"), "atas": Color("#7f8688"), "lantai": Color("#6f6a62"), "langit": Color("#4b5357"), "jenis": "seng", "jenis_lantai": "semen"},
 }
-const HITAM := Color("#17131a")
+const GELAP := Color("#2b2839")          # campuran untuk sisi teduh dan celah, bukan hitam
 const KAYU := Color("#8f6a45")
 const KAYU_TUA := Color("#5e4532")
 const KARAT := Color("#9c5230")
@@ -204,11 +208,12 @@ func persegi(p: Potong, m: Muka, r: Rect2, warna: Color, arah: Vector3, maju: fl
 	kuad(p, m.titik(s0, r.position.y, maju + condong), m.titik(s1, r.position.y, maju + condong), m.titik(s1, r.end.y, maju), m.titik(s0, r.end.y, maju), warna, arah)
 
 
-## Deretan papan di sebidang dinding, dengan celah tipis yang tetap hitam di antaranya.
-func papan(p: Potong, m: Muka, r: Rect2, bolong: Array, lebar: float, tegak: bool, warna: Color, ragam: float = 0.09, condong: float = 0.0) -> void:
+## Deretan papan di sebidang dinding. Celahnya hanya sedikit lebih gelap daripada papannya, supaya
+## dinding terbaca sebagai satu bidang.
+func papan(p: Potong, m: Muka, r: Rect2, bolong: Array, lebar: float, tegak: bool, warna: Color, ragam: float = 0.05, condong: float = 0.0) -> void:
 	var arah := Vector3.UP if tegak else m.sepanjang()
 	for q in kurangi(r, bolong):
-		persegi(p, m, q, HITAM, arah, -0.006)
+		persegi(p, m, q, warna.lerp(GELAP, 0.38), arah, -0.006)
 	var a := r.position.x if tegak else r.position.y
 	var akhir := r.end.x if tegak else r.end.y
 	while a < akhir - 0.01:
@@ -225,7 +230,7 @@ func papan(p: Potong, m: Muka, r: Rect2, bolong: Array, lebar: float, tegak: boo
 
 func _ubin(p: Potong, m: Muka, r: Rect2, bolong: Array, sisi: float, warna: Color) -> void:
 	for q in kurangi(r, bolong):
-		persegi(p, m, q, HITAM.lerp(warna, 0.35), Vector3.UP, -0.004)
+		persegi(p, m, q, warna.lerp(GELAP, 0.26), Vector3.UP, -0.004)
 	var y := r.position.y
 	while y < r.end.y - 0.02:
 		var h := minf(sisi, r.end.y - y)
@@ -234,7 +239,7 @@ func _ubin(p: Potong, m: Muka, r: Rect2, bolong: Array, sisi: float, warna: Colo
 			var w := minf(sisi, r.end.x - s)
 			_acak_geser()
 			for q in kurangi(Rect2(s, y, w - 0.012, h - 0.012), bolong):
-				persegi(p, m, q, beda(warna, 0.12 if acak.randf() < 0.9 else 0.4), m.sepanjang())
+				persegi(p, m, q, beda(warna, 0.05 if acak.randf() < 0.94 else 0.22), m.sepanjang())
 			s += w
 		y += h
 
@@ -245,15 +250,15 @@ func seng_tegak(p: Potong, m: Muka, r: Rect2, bolong: Array, warna: Color = SENG
 	var i := 0
 	var lembar := 0.0
 	while s < r.end.x - 0.01:
-		var w := minf(0.115, r.end.x - s)
+		var w := minf(0.16, r.end.x - s)
 		if i % 7 == 0:
 			lembar = acak.randf()
-		var c := warna if i % 2 == 0 else warna * Color(0.62, 0.62, 0.64)
-		c = beda(c, 0.05).lerp(KARAT, 0.10 + 0.35 * maxf(lembar - 0.55, 0.0))
-		var batas := r.position.y + r.size.y * acak.randf_range(0.06, 0.34) * (1.6 if lembar > 0.7 else 0.8)
+		var c := warna if i % 2 == 0 else warna * Color(0.86, 0.86, 0.88)
+		c = beda(c, 0.025).lerp(KARAT, 0.08 + 0.30 * maxf(lembar - 0.55, 0.0))
+		var batas := r.position.y + r.size.y * (0.10 + 0.05 * sin(s * 1.7) + 0.02 * acak.randf()) * (1.8 if lembar > 0.7 else 0.9)
 		_acak_geser()
 		for q in kurangi(Rect2(s, r.position.y, w, batas - r.position.y), bolong):
-			persegi(p, m, q, c.lerp(KARAT * Color(0.8, 0.8, 0.8), 0.7), Vector3.UP, 0.012 if i % 2 == 0 else 0.0)
+			persegi(p, m, q, c.lerp(KARAT, 0.45), Vector3.UP, 0.012 if i % 2 == 0 else 0.0)
 		for q in kurangi(Rect2(s, batas, w, r.end.y - batas), bolong):
 			persegi(p, m, q, c, Vector3.UP, 0.012 if i % 2 == 0 else 0.0)
 		s += w
@@ -269,7 +274,7 @@ func _semen(p: Potong, m: Muka, r: Rect2, bolong: Array, warna: Color) -> void:
 			var w := minf(acak.randf_range(1.1, 2.4), r.end.x - s)
 			_acak_geser()
 			for q in kurangi(Rect2(s, y, w, h), bolong):
-				persegi(p, m, q, beda(warna, 0.07), m.sepanjang())
+				persegi(p, m, q, beda(warna, 0.03), m.sepanjang())
 			s += w
 		y += h
 
@@ -283,7 +288,7 @@ func _muka_gaya(p: Potong, m: Muka, r: Rect2, bolong: Array, g: Dictionary) -> v
 		seng_tegak(p, m, r, bolong, g["atas"])
 		return
 	if jenis == "mentah":
-		papan(p, m, r, bolong, 0.24, true, g["atas"], 0.16)
+		papan(p, m, r, bolong, 0.34, true, g["atas"], 0.07)
 		return
 	var lis: float = minf(g["lis"], r.size.y)
 	if lis > 0.0:
@@ -291,12 +296,12 @@ func _muka_gaya(p: Potong, m: Muka, r: Rect2, bolong: Array, g: Dictionary) -> v
 		if g.get("jenis_bawah", "") == "ubin":
 			_ubin(p, m, bawah, bolong, 0.2, g["bawah"])
 		else:
-			papan(p, m, bawah, bolong, 0.17, true, g["bawah"], 0.08)
+			papan(p, m, bawah, bolong, 0.30, true, g["bawah"], 0.035)
 		# palang di atas papan bawah, dan alas di lantai
 		for d: Array in [[lis - 0.02, 0.06, 0.035], [0.0, 0.13, 0.025]]:
 			for q in kurangi(Rect2(r.position.x, r.position.y + d[0], r.size.x, d[1]), bolong):
-				_pita(p, m, q, d[2], (g["bawah"] as Color).lerp(HITAM, 0.28))
-	papan(p, m, Rect2(r.position.x, r.position.y + lis, r.size.x, r.size.y - lis), bolong, 0.33, false, g["atas"], 0.045)
+				_pita(p, m, q, d[2], (g["bawah"] as Color).lerp(GELAP, 0.24))
+	papan(p, m, Rect2(r.position.x, r.position.y + lis, r.size.x, r.size.y - lis), bolong, 0.62, false, g["atas"], 0.022)
 
 
 ## Pita kayu yang menonjol dari dinding: palang, alas, bingkai.
@@ -365,7 +370,7 @@ func _kusen_lapang(p: Potong, mx: bool, c: float, y: float, hadap: float, g: Dic
 		var w: float = l["lebar"]
 		var h: float = l["atas"]
 		var m := Muka.new(mx, c + hadap * TEBAL * 0.5, hadap)
-		var cc := (g["bawah"] as Color).lerp(HITAM, 0.25)
+		var cc := (g["bawah"] as Color).lerp(GELAP, 0.22)
 		for d: Array in [[s - w * 0.5 - 0.09, y, 0.11, h + 0.09], [s + w * 0.5 - 0.02, y, 0.11, h + 0.09], [s - w * 0.5 - 0.09, y + h - 0.02, w + 0.18, 0.11]]:
 			_pita(p, m, Rect2(d[0], d[1], d[2], d[3]), 0.03, cc)
 		if hadap > 0.0:
@@ -405,9 +410,9 @@ func kulit(kunci: String, k: Rect2, y0: float, y1: float, jenis: String, warna: 
 		var bolong := bolong_di(mx, d[2], y0, y1)
 		match jenis:
 			"sirih":
-				papan(p, m, r, bolong, 0.21, false, warna, 0.07, 0.02)
+				papan(p, m, r, bolong, 0.30, false, warna, 0.035, 0.02)
 			"papan":
-				papan(p, m, r, bolong, 0.23, true, warna, 0.16)
+				papan(p, m, r, bolong, 0.34, true, warna, 0.07)
 			"seng":
 				seng_tegak(p, m, r, bolong, warna)
 			_:
@@ -418,7 +423,7 @@ func kulit(kunci: String, k: Rect2, y0: float, y1: float, jenis: String, warna: 
 	if jenis in ["sirih", "papan"]:
 		for x: float in [k.position.x, k.end.x]:
 			for z: float in [k.position.y, k.end.y]:
-				kotak(potong(kunci + "_u", "luar"), Vector3(0.22, y1 - y0, 0.22), Vector3(x, (y0 + y1) * 0.5, z), warna.lerp(HITAM, 0.35), Vector3.UP)
+				kotak(potong(kunci + "_u", "luar"), Vector3(0.22, y1 - y0, 0.22), Vector3(x, (y0 + y1) * 0.5, z), warna.lerp(GELAP, 0.28), Vector3.UP)
 
 
 # ===================== LANTAI DAN LANGIT-LANGIT =====================
@@ -426,7 +431,7 @@ func lantai(p: Potong, r: Rect2, y: float, bolong: Array, warna: Color, jenis: S
 	if jenis == "ubin" or jenis == "semen":
 		var sisi := 0.32 if jenis == "ubin" else 1.5
 		for q in kurangi(r, bolong):
-			_datar(p, q, y - 0.004, HITAM.lerp(warna, 0.3), Vector3.RIGHT)
+			_datar(p, q, y - 0.004, warna.lerp(GELAP, 0.30), Vector3.RIGHT)
 		var x := r.position.x
 		var i := 0
 		while x < r.end.x - 0.01:
@@ -435,7 +440,7 @@ func lantai(p: Potong, r: Rect2, y: float, bolong: Array, warna: Color, jenis: S
 			var j := 0
 			while z < r.end.y - 0.01:
 				var d := minf(sisi, r.end.y - z)
-				var c := beda(warna if (i + j) % 2 == 0 or jenis == "semen" else warna * Color(0.72, 0.72, 0.72), 0.07)
+				var c := beda(warna if (i + j) % 2 == 0 or jenis == "semen" else warna * Color(0.88, 0.88, 0.88), 0.03)
 				_acak_geser()
 				for q in kurangi(Rect2(x, z, w - 0.012, d - 0.012), bolong):
 					_datar(p, q, y, c, Vector3.RIGHT if (i + j) % 2 == 0 else Vector3.BACK)
@@ -446,17 +451,17 @@ func lantai(p: Potong, r: Rect2, y: float, bolong: Array, warna: Color, jenis: S
 		return
 	var arah_x := r.size.x >= r.size.y
 	for q in kurangi(r, bolong):
-		_datar(p, q, y - 0.006, HITAM, Vector3.RIGHT)
+		_datar(p, q, y - 0.006, warna.lerp(GELAP, 0.42), Vector3.RIGHT)
 	var a := r.position.y if arah_x else r.position.x
 	var akhir := r.end.y if arah_x else r.end.x
 	while a < akhir - 0.01:
-		var w := minf(acak.randf_range(0.17, 0.25), akhir - a)
+		var w := minf(acak.randf_range(0.25, 0.33), akhir - a)
 		# papan disambung di tempat acak supaya tidak seperti garis lurus tanpa putus
 		var s := r.position.x if arah_x else r.position.y
 		var ujung := r.end.x if arah_x else r.end.y
 		while s < ujung - 0.01:
-			var l := minf(acak.randf_range(1.4, 3.6), ujung - s)
-			var c := beda(warna, 0.14)
+			var l := minf(acak.randf_range(2.2, 4.8), ujung - s)
+			var c := beda(warna, 0.055)
 			var satu := Rect2(s, a, l - 0.01, w - 0.012) if arah_x else Rect2(a, s, w - 0.012, l - 0.01)
 			_acak_geser()
 			for q in kurangi(satu, bolong):
@@ -481,10 +486,10 @@ func langit(p: Potong, r: Rect2, y: float, bolong: Array, warna: Color, polos: b
 	var a := r.position.y if arah_x else r.position.x
 	var akhir := r.end.y if arah_x else r.end.x
 	while a < akhir - 0.01:
-		var w := minf(0.42 if not polos else 1.6, akhir - a)
+		var w := minf(0.60 if not polos else 1.6, akhir - a)
 		var satu := Rect2(r.position.x, a, r.size.x, w - 0.015) if arah_x else Rect2(a, r.position.y, w - 0.015, r.size.y)
 		_acak_geser()
-		var c := beda(warna, 0.08)
+		var c := beda(warna, 0.03)
 		for q in kurangi(satu, bolong):
 			_datar(p, q, y, c, Vector3.RIGHT if arah_x else Vector3.BACK, true)
 		a += w
@@ -496,7 +501,7 @@ func langit(p: Potong, r: Rect2, y: float, bolong: Array, warna: Color, polos: b
 	while b < ujung - 0.3:
 		var rr := Rect2(b - 0.05, r.position.y, 0.1, r.size.y) if arah_x else Rect2(r.position.x, b - 0.05, r.size.x, 0.1)
 		for q in kurangi(rr, bolong):
-			kotak(p, Vector3(q.size.x, 0.13, q.size.y), Vector3(q.get_center().x, y - 0.065, q.get_center().y), warna.lerp(HITAM, 0.3), Vector3.BACK if arah_x else Vector3.RIGHT)
+			kotak(p, Vector3(q.size.x, 0.13, q.size.y), Vector3(q.get_center().x, y - 0.065, q.get_center().y), warna.lerp(GELAP, 0.22), Vector3.BACK if arah_x else Vector3.RIGHT)
 		b += 1.45
 
 
@@ -529,12 +534,12 @@ func tangga(kunci: String, dari: Vector3, ke: Vector3, lebar: float, warna: Colo
 		var dalam := panjang / n + 0.03
 		balok(p, Vector3(lebar, 0.045, dalam), Transform3D(b, tengah - Vector3.UP * 0.0225), beda(warna, 0.1), Vector3.RIGHT)
 		var tegak := absf(naik) / n
-		balok(p, Vector3(lebar - 0.02, tegak, 0.03), Transform3D(b, tengah - maju * (dalam * 0.5 - 0.02) - Vector3.UP * (tegak * 0.5 + 0.02)), beda(warna.lerp(HITAM, 0.35), 0.08), Vector3.RIGHT)
+		balok(p, Vector3(lebar - 0.02, tegak, 0.03), Transform3D(b, tengah - maju * (dalam * 0.5 - 0.02) - Vector3.UP * (tegak * 0.5 + 0.02)), beda(warna.lerp(GELAP, 0.28), 0.04), Vector3.RIGHT)
 	for sisi: float in [-1.0, 1.0]:
 		var a0 := dari + samping * (lebar * 0.5 * sisi) - Vector3.UP * 0.04
 		var a1 := ke + samping * (lebar * 0.5 * sisi) - Vector3.UP * 0.04
 		var yy := (a1 - a0).normalized()
-		balok(p, Vector3(0.05, a0.distance_to(a1) + 0.1, 0.26), Transform3D(Basis(samping, yy, samping.cross(yy)), (a0 + a1) * 0.5), warna.lerp(HITAM, 0.2), Vector3.UP)
+		balok(p, Vector3(0.05, a0.distance_to(a1) + 0.1, 0.26), Transform3D(Basis(samping, yy, samping.cross(yy)), (a0 + a1) * 0.5), warna.lerp(GELAP, 0.18), Vector3.UP)
 	# landaian untuk kaki
 	var arah := (ke - dari).normalized()
 	var atas := samping.cross(arah).normalized()
@@ -550,7 +555,7 @@ func tangga(kunci: String, dari: Vector3, ke: Vector3, lebar: float, warna: Colo
 func seng(kunci: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, tabrakan: bool = true, warna: Color = SENG, bahan_bawah: String = "dalam") -> void:
 	var p := potong(kunci, "luar")
 	var q := potong(kunci + "_bawah", bahan_bawah)
-	var n := maxi(int(a.distance_to(b) / 0.19), 2)
+	var n := maxi(int(a.distance_to(b) / 0.30), 2)
 	var nor := (b - a).cross(d - a).normalized()
 	var turun := (a - d).normalized()
 	var lembar := 0.0
@@ -567,13 +572,13 @@ func seng(kunci: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, tabraka
 		var b1 := a.lerp(b, t1) + f + turun * selip
 		var a0 := d.lerp(c, t0) + e
 		var a1 := d.lerp(c, t1) + f
-		var cc := beda(warna if i % 2 == 0 else warna * Color(0.66, 0.66, 0.68), 0.05)
+		var cc := beda(warna if i % 2 == 0 else warna * Color(0.87, 0.87, 0.89), 0.025)
 		var putus := acak.randf_range(0.35, 0.7)
 		var m0 := b0.lerp(a0, putus)
 		var m1 := b1.lerp(a1, putus)
 		_acak_geser()
-		kuad(p, b0, b1, m1, m0, cc.lerp(KARAT, 0.62 if lembar > 0.55 else 0.18), turun)
-		kuad(p, m0, m1, a1, a0, cc.lerp(KARAT, 0.12), turun)
+		kuad(p, b0, b1, m1, m0, cc.lerp(KARAT, 0.42 if lembar > 0.62 else 0.14), turun)
+		kuad(p, m0, m1, a1, a0, cc.lerp(KARAT, 0.09), turun)
 		kuad(q, a0 - nor * 0.05, a1 - nor * 0.05, b1 - nor * 0.05, b0 - nor * 0.05, KAYU_TUA.lerp(SENG, 0.25 if i % 2 == 0 else 0.1), turun)
 	if tabrakan:
 		var x := (b - a).normalized()
@@ -593,7 +598,7 @@ func pelana(kunci: String, k: Rect2, y_tepi: float, y_bubung: float, warna: Colo
 ## Segitiga di ujung atap pelana. x: letaknya, hadap: +1 ke timur. dalam: papan sisi dalamnya juga digambar.
 func segitiga(kunci: String, x: float, z0: float, z1: float, y0: float, y1: float, hadap: float, warna: Color, dalam: bool = true, bolong: Array = []) -> void:
 	var tengah := (z0 + z1) * 0.5
-	var n := maxi(int((z1 - z0) / 0.26), 4)
+	var n := maxi(int((z1 - z0) / 0.36), 4)
 	var p := potong(kunci, "luar")
 	var q := potong(kunci + "_dalam", "dalam")
 	for i in n:
@@ -601,7 +606,7 @@ func segitiga(kunci: String, x: float, z0: float, z1: float, y0: float, y1: floa
 		var b := lerpf(z0, z1, float(i + 1) / n) - 0.014
 		var ha := y1 - (y1 - y0) * absf(a - tengah) / (tengah - z0)
 		var hb := y1 - (y1 - y0) * absf(b - tengah) / (tengah - z0)
-		var c := beda(warna, 0.14)
+		var c := beda(warna, 0.05)
 		_acak_geser()
 		var bawah := y0
 		for l: Rect2 in bolong:
@@ -639,7 +644,7 @@ func langkan(kunci: String, a: Vector3, b: Vector3, warna: Color, tinggi: float 
 		var q := a + d * s
 		if acak.randf() < 0.93:
 			batang(p, q + Vector3.UP * 0.1, q + Vector3.UP * tinggi, 0.035, beda(warna, 0.12))
-		s += 0.17
+		s += 0.23
 	if tabrakan:
 		var x := d
 		var tengah := (a + b) * 0.5 + Vector3.UP * tinggi * 0.5
@@ -680,6 +685,8 @@ func selesai() -> void:
 		mi.name = nama.validate_node_name()
 		mi.mesh = mesh
 		mi.set_meta("badan_rumah", true)      # yang menahan cahaya lampu, lihat LampuRumah
+		if nama.begins_with("r_kamar_"):      # kamar barak diterangi lampu minyaknya sendiri
+			mi.layers |= LampuMinyak.LAPIS_BARAK
 		akar.add_child(mi, true)
 	_isi.clear()
 

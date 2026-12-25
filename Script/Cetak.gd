@@ -16,16 +16,16 @@ const KUNING := Color("f3b63f")           # curiga, lampu senter
 
 
 static func cetakan() -> Dictionary:
-	return Cukil.aktif if not Cukil.aktif.is_empty() else Cukil.WAKTU["malam"]
+	return Cukil.aktif if not Cukil.aktif.is_empty() else Cukil.WAKTU["rumah"]
 
-## Tinta untuk papan: kayu yang tidak disayat pada cetakan ini.
+## Tinta untuk papan: warna tergelap pada cetakan ini, tidak pernah hitam.
 static func tinta(a: float = 1.0) -> Color:
 	var c: Color = cetakan()["ink"]
-	return Color(c.r * 0.7, c.g * 0.7, c.b * 0.7, a)
+	return Color(c.r * 0.92, c.g * 0.92, c.b * 0.92, a)
 
 ## Warna sayatan di atas tinta.
 static func terang(a: float = 1.0) -> Color:
-	var c: Color = (cetakan()["bulan"] as Color).lerp(Color.WHITE, 0.45)
+	var c: Color = (cetakan()["kertas"] as Color).lerp(Color.WHITE, 0.30)
 	return Color(c.r, c.g, c.b, a)
 
 ## Kertas nota rangkap; tiap level memakai lembar dengan warna berbeda.
@@ -36,7 +36,7 @@ static func kertas(a: float = 1.0) -> Color:
 
 # ===================== BENTUK =====================
 ## Persegi yang dipotong tangan: tepinya bergerigi halus dan sudutnya tidak pernah tepat.
-static func tepi(r: Rect2, benih: int = 1, kasar: float = 3.0) -> PackedVector2Array:
+static func tepi(r: Rect2, benih: int = 1, kasar: float = 1.6) -> PackedVector2Array:
 	var acak := RandomNumberGenerator.new()
 	acak.seed = benih * 7919 + 13
 	var sudut := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
@@ -50,7 +50,7 @@ static func tepi(r: Rect2, benih: int = 1, kasar: float = 3.0) -> PackedVector2A
 		var t := acak.randf_range(1.5, 6.0)
 		while t < p - 3.0:
 			hasil.append(a + arah * t + luar * acak.randf_range(-kasar, kasar * 0.4))
-			t += acak.randf_range(9.0, 46.0)
+			t += acak.randf_range(26.0, 90.0)
 	return hasil
 
 ## Isi sebuah bidang. Renderer Compatibility tidak punya MSAA 2D, jadi tepinya dihaluskan dengan
@@ -137,16 +137,16 @@ static func serpihan(ci: CanvasItem, r: Rect2, warna: Color, benih: int = 1, jau
 		selesai()
 
 ## Papan tinta atau kertas lengkap dengan serpihannya.
-static func papan(ci: CanvasItem, r: Rect2, warna: Color, benih: int = 1, kasar: float = 3.0, rapat: float = 0.5) -> void:
+static func papan(ci: CanvasItem, r: Rect2, warna: Color, benih: int = 1, kasar: float = 1.6, rapat: float = 0.0) -> void:
 	if rapat > 0.0:
 		serpihan(ci, r, warna, benih, 11.0, rapat)
 	isi(ci, tepi(r, benih, kasar), warna)
 
-## Lembar kertas: bayangan tinta di bawahnya, lalu sisa sayatan tipis di pinggir.
+## Lembar kertas: bayangan tinta di bawahnya, lalu sedikit sisa sayatan tipis di pinggir.
 static func lembar(ci: CanvasItem, r: Rect2, warna: Color, benih: int = 1, bayangan: Vector2 = Vector2(5, 6)) -> void:
-	isi(ci, tepi(Rect2(r.position + bayangan, r.size), benih + 1, 2.0), tinta(0.62))
-	isi(ci, tepi(r, benih, 2.4), warna)
-	serpihan(ci, r.grow(-15.0), Color(tinta(), 0.16), benih + 5, 7.0, 0.42)
+	isi(ci, tepi(Rect2(r.position + bayangan, r.size), benih + 1, 1.4), tinta(0.42))
+	isi(ci, tepi(r, benih, 1.6), warna)
+	serpihan(ci, r.grow(-15.0), Color(tinta(), 0.09), benih + 5, 7.0, 0.16)
 
 
 # ===================== TULISAN =====================

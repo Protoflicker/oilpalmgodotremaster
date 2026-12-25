@@ -5,8 +5,8 @@ render_mode cull_disabled, ambient_light_disabled, specular_disabled, fog_disabl
 
 uniform vec4 tint = vec4(1.0);
 uniform float mark_aspect : hint_range(1.0, 16.0) = 9.0;
-uniform float mark_width : hint_range(0.3, 4.0) = 0.8;
-uniform float scatter : hint_range(0.0, 1.0) = 0.5;
+uniform float mark_width : hint_range(0.3, 4.0) = 0.9;
+uniform float scatter : hint_range(0.0, 1.0) = 0.4;
 uniform float wind : hint_range(0.0, 3.0) = 1.0;
 uniform float through : hint_range(0.0, 1.0) = 0.45;      // cahaya yang menembus daun
 
@@ -20,12 +20,15 @@ void vertex() {
 }
 
 void fragment() {
-	v_cut = ck_prepare(UV, mark_aspect, mark_width, scatter);
+	float d = length(VERTEX);
+	v_cut = ck_prepare(UV, mark_aspect, mark_width, scatter, d);
+	v_cut.z *= 0.7;
 	vec3 a = ck_lin(COLOR.rgb * tint.rgb);
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	float h = ck_layers(v_cut, length(VERTEX));
-	ALBEDO = a * (1.0 - h);
-	EMISSION = mix(ck_sky_part(v_cut, a, wn), ck_lin(ck_haze.rgb), h);
+	vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec4 h = ck_distance(d, wp - CAMERA_POSITION_WORLD, wp.y);
+	ALBEDO = a * (1.0 - h.a);
+	EMISSION = mix(ck_sky_part(a, wn), h.rgb, h.a);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }
@@ -35,6 +38,5 @@ void light() {
 	vec3 hue = LIGHT_COLOR / max(power * PI, 1e-4);
 	float d = dot(NORMAL, LIGHT);
 	float e = max(clamp(d, 0.0, 1.0), clamp(-d, 0.0, 1.0) * through) * ATTENUATION * power;
-	// dua papan yang dicetak bertumpuk: nada tengah dan nada terang
-	DIFFUSE_LIGHT += hue * (ck_tone(v_cut, e, 0.02, 0.34) * 0.42 + ck_tone(v_cut, e, 0.34, 1.05) * 0.58);
+	DIFFUSE_LIGHT += hue * ck_tone(v_cut, e);
 }

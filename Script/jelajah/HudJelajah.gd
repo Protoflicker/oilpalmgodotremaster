@@ -6,6 +6,8 @@ extends CanvasLayer
 const LEBAR_AJAKAN := 800.0
 const DENGAR := 34.0                   # ucapan mandor terbaca sejauh ini
 
+static var jeda_otomatis := true       # jendela ditinggalkan: permainan berhenti sendiri
+
 var _akar: Control
 var _main: Control
 var _bidik: Bidik
@@ -50,7 +52,7 @@ func _init() -> void:
 
 
 func _enter_tree() -> void:
-	add_to_group("ui_manager")
+	add_to_group("hud")
 
 
 func _ready() -> void:
@@ -460,7 +462,7 @@ func _ke_menu() -> void:
 
 
 func _notification(apa: int) -> void:
-	if apa == NOTIFICATION_APPLICATION_FOCUS_OUT and UIManager.jeda_otomatis and is_node_ready() and Jelajah.ini != null and not get_tree().paused:
+	if apa == NOTIFICATION_APPLICATION_FOCUS_OUT and jeda_otomatis and is_node_ready() and Jelajah.ini != null and not get_tree().paused:
 		jeda()
 
 

@@ -98,20 +98,63 @@ static func rumah() -> Dictionary:
 	}
 
 
+## Kamar-kamar barak, menurut Denah.KAMAR. Letaknya dihitung dari sudut dinding belakang sebelah
+## barat: x menyusur dinding belakang, z ke arah pintunya. Pintunya di x 0.75, jendelanya di x 2.05.
+const ISI_KAMAR := {
+	"giran": [["Kaset", 0.35, 0.45, 80, {"y": 0.6}], ["Peti", 0.4, 0.42, 0], ["Botol", 0.2, 1.3, 0, {"jenis": "angkat"}], ["Botol", 0.32, 1.42, 0, {"jenis": "angkat"}], ["Kursi", 1.3, 0.5, 20, {"jenis": "angkat"}]],
+	"bakri": [["Sajadah", 0.95, 1.05, 12], ["Peti", 0.4, 0.42, 4], ["Pipa", 0.2, 1.9, 0, {"y": 0.05, "kecil": 0.5}], ["Buku", 0.4, 0.42, 30, {"y": 0.6}]],
+	"ngatijo": [["Peti", 0.42, 0.5, 0], ["Kompor_Minyak", 0.42, 0.5, 0, {"y": 0.6}], ["Panci", 0.42, 1.0, 0, {"jenis": "angkat"}], ["Kursi", 1.2, 0.55, 150, {"jenis": "angkat"}], ["Kursi", 0.5, 1.6, 70, {"jenis": "angkat"}]],
+	"dulah": [["Truk_Mainan", 0.32, 0.4, 20], ["Truk_Mainan", 0.62, 0.36, -14], ["Peti", 0.4, 1.0, 0, {"jenis": "angkat"}], ["Sepatu", 1.4, 2.62, 200, {"jenis": "milik", "isi": "dulah"}]],
+	"sarman": [["Peti", 0.42, 0.5, 0], ["Raut_Bambu", 0.9, 1.1, 24], ["Layangan", 1.18, 0.1, 0, {"jenis": "milik", "isi": "sarman", "y": 1.5}], ["Kertas", 0.42, 0.5, 14, {"jenis": "kertas", "isi": "surat_asli", "y": 0.61}],
+		["Kursi", 1.3, 0.45, 160, {"jenis": "angkat"}]],
+	"parlin": [["Peti", 0.42, 0.46, 0], ["Sepatu_Merah", 0.42, 0.46, 12, {"jenis": "milik", "isi": "parlin", "y": 0.6}], ["Tas", 0.35, 1.25, 80]],
+	"usman": [["Kursi", 0.95, 0.75, 180, {"jenis": "angkat"}], ["Peti", 0.95, 0.42, 0], ["Kertas", 0.6, 0.1, 0, {"tegak": true, "y": 1.35}], ["Kertas", 0.9, 0.1, 0, {"tegak": true, "y": 1.42}], ["Kertas", 1.2, 0.1, 0, {"tegak": true, "y": 1.33}],
+		["Kertas", 0.1, 0.6, 90, {"tegak": true, "y": 1.38}], ["Buku", 0.95, 0.4, 8, {"y": 0.6}]],
+	"marsan": [["Bola", 0.35, 0.4, 0, {"jenis": "angkat"}], ["Peti", 0.42, 1.0, 0], ["Sepatu", 0.42, 1.0, 40, {"y": 0.6}]],
+	"tumino": [["Sangkar", 1.0, 0.8, 0, {"y": 1.95}], ["Peti", 0.42, 0.46, 0], ["Botol", 0.42, 0.46, 0, {"jenis": "angkat", "y": 0.6}]],
+	"jumadi": [["Cermin", 0.09, 0.75, 90, {"y": 1.5}], ["Peti", 0.42, 0.75, 0], ["Botol", 0.3, 0.6, 0, {"y": 0.6, "kecil": 0.6}], ["Koper", 0.4, 0.2, 0]],
+	"rusli": [["Topi_Jaga", 0.42, 0.5, 30, {"y": 0.6}], ["Peti", 0.42, 0.5, 0], ["Kursi", 0.5, 1.25, 80, {"jenis": "angkat"}]],
+	"hotman": [["Gitar", 0.3, 0.32, 40], ["Kursi", 1.1, 0.7, 200, {"jenis": "angkat"}], ["Kardus", 0.4, 1.1, 10, {"jenis": "angkat"}]],
+	"paimin": [["Koper", 1.42, 2.62, 90, {"jenis": "milik", "isi": "paimin"}], ["Peti", 0.42, 0.46, 0]],
+	"sahrul": [["Komik", 0.42, 0.5, 20, {"y": 0.6}], ["Komik", 0.55, 0.38, -30, {"y": 0.6}], ["Peti", 0.42, 0.46, 0], ["Tas", 2.28, 1.4, 200, {"jenis": "milik", "isi": "sahrul", "y": 0.5}]],
+}
+
+
+## Baris perabot kamar ke-n, dipindah ke koordinat barak.
+static func kamar(n: int) -> Array:
+	var k := Denah.letak_kamar(n)
+	var nama: String = Denah.KAMAR[n - 1]
+	var isi := [["Ranjang_Barak", 2.28, 1.06, 0, {"jenis": "padat", "tinggi": 0.5, "bawah": n in [1, 3, 5, 8, 10, 12, 14]}], ["Peti", 2.36, 2.6, 0], ["Kalender", 0.09, 1.75, 90, {"y": 1.5}],
+		["Baju_Putih" if nama == "jumadi" else ["Baju_Gantung", "Baju_Kerja", "Baju_Batik"][n % 3], 1.62, 0.09, 0, {"y": 1.95}]]
+	isi.append_array(ISI_KAMAR[nama])
+	var hasil := []
+	for b: Array in isi:
+		var o: Dictionary = (b[4] as Dictionary).duplicate() if b.size() > 4 else {}
+		if not o.has("jenis"):
+			o["jenis"] = "padat" if b[0] == "Peti" and not o.has("y") else H
+		var z: float = b[2]
+		hasil.append([b[0], k.position.x + float(b[1]), z if n <= 7 else -z, float(b[3]) if n <= 7 else 180.0 - float(b[3]), o])
+	return hasil
+
+
+## Letak lampu minyak di kamar ke-n: di atas peti di bawah jendelanya.
+static func lampu_kamar(n: int) -> Vector3:
+	return Vector3(Denah.letak_kamar(n).position.x + 2.36, Denah.LANTAI_BARAK + 0.6, 2.6 if n <= 7 else -2.6)
+
+
 static func barak() -> Dictionary:
 	var d := []
-	var selatan := [-9.35, -7.65, -4.3, -1.45, 0.3, 3.45, 5.3]
-	for i in 7:
-		d.append(["Ranjang_Barak", -9.35 + i * 2.35, -1.42, 0, {"tinggi": 0.5, "bawah": i in [2, 5]}])
-		d.append(["Ranjang_Barak", selatan[i], 1.42, 180, {"tinggi": 0.5, "bawah": i in [1, 4]}])
+	for n in range(1, 15):
+		d.append_array(kamar(n))
 	d.append_array([
-		["Sepatu", -7.0, -0.25, 10, {"jenis": "milik", "isi": "dulah", "y": 0.0}], ["Tas", 3.45, 1.9, 200, {"jenis": "milik", "isi": "sahrul", "y": 0.5}], ["Kertas", -2.3, -1.2, 30, {"jenis": "kertas", "isi": "koran", "y": 0.5}],
-		["Sepatu", -3.5, 0.55, 200, {"jenis": H}], ["Sepatu", 1.1, 0.6, 170, {"jenis": H}], ["Botol", -8.6, 0.8, 0, {"jenis": "angkat"}], ["Ember", 8.7, 1.3, 0, {"jenis": "angkat"}],
-		["Loker", 6.4, -2.15, 0], ["Loker", 6.85, -2.15, 0], ["Loker", 7.3, -2.15, 0, {"jenis": "loker"}], ["Loker", 7.75, -2.15, 0, {"jenis": "sembunyi"}],
-		["Peti", 9.4, -1.9, 0, {"jenis": "angkat"}], ["Peti", 9.35, 1.95, 10, {"jenis": "angkat"}], ["Rak_Gudang", 9.5, 0.1, -90], ["Tojok", 6.7, 2.1, 0, {"jenis": "alat", "isi": "tojok", "y": 0.9}],
-		["Amplop", 6.42, -2.0, 0, {"jenis": "milik", "isi": "parlin", "y": 1.76}],
+		["Loker", 10.15, -2.66, 0], ["Loker", 10.6, -2.66, 0], ["Loker", 11.05, -2.66, 0, {"jenis": "loker"}], ["Loker", 11.5, -2.66, 0, {"jenis": "sembunyi"}], ["Loker", 11.95, -2.66, 0],
+		["Rak_Gudang", 11.4, 2.52, 180], ["Tojok", 10.05, 0.4, 0, {"jenis": "alat", "isi": "tojok", "y": 0.9}], ["Peti", 10.3, 1.2, 0, {"jenis": "angkat"}], ["Peti", 12.5, -1.9, 10, {"jenis": "angkat"}],
+		["Ember", 10.3, -1.4, 0, {"jenis": "angkat"}], ["Karung", 12.4, 1.5, 80, {"jenis": H}],
+		# beranda
+		["Kursi", -8.4, 3.75, 170, {"jenis": "angkat"}], ["Peti", -2.0, 3.6, 8], ["Ember", 6.6, -3.7, 0, {"jenis": "angkat"}], ["Drum", 13.9, 3.6, 0], ["Kursi", 7.4, 3.8, 195, {"jenis": "angkat"}],
+		["Kertas", -2.0, 3.6, 30, {"jenis": "kertas", "isi": "koran", "y": 0.6}],
 	])
-	return {0.15: d, 0.0: [["Jemuran", 3.0, -5.2, 0, {"jenis": H}], ["Drum", -10.9, 1.5, 0], ["Peti", -8.8, 3.2, 14, {"jenis": "angkat"}]]}
+	return {Denah.LANTAI_BARAK: d}
 
 
 static func gudang() -> Dictionary:
@@ -146,3 +189,10 @@ static func kantor() -> Dictionary:
 
 static func genset() -> Dictionary:
 	return {0.12: [["Drum", 1.25, 1.1, 0], ["Kardus", -1.25, 1.15, 0, {"jenis": "angkat"}], ["Buku", 1.25, 1.1, 30, {"jenis": "milik", "isi": "hotman", "y": 0.9}], ["Kaleng", 0.0, -1.48, 0, {"jenis": H, "y": 2.0}]]}
+
+
+static func surau() -> Dictionary:
+	return {0.55: [
+		["Bedug", 1.86, -1.25, 0, {"jenis": "bedug"}], ["Sajadah", -1.35, 0.35, -90, {"jenis": H}], ["Tikar", 0.1, 0.1, 90, {"jenis": H}], ["Peti", -1.85, -1.6, 0], ["Buku", -1.85, -1.6, 20, {"jenis": H, "y": 0.6}],
+		["Sandal", 2.2, 1.6, 190, {"jenis": H}],
+	]}

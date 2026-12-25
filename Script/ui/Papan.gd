@@ -13,8 +13,8 @@ enum Jenis { TINTA, KERTAS, MERAH, KUNING, TINTA_MUDA }
 	set(v):
 		benih = v
 		queue_redraw()
-@export var kasar: float = 3.0
-@export_range(0.0, 1.0) var rapat: float = 0.5
+@export var kasar: float = 1.6
+@export_range(0.0, 1.0) var rapat: float = 0.0
 @export_range(0.0, 1.0) var pekat: float = 1.0
 @export var lembaran: bool = false             # kertas dengan bayangan dan sisa sayatan
 

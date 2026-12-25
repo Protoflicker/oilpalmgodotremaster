@@ -1,0 +1,151 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "78835132847b2df0e680c09ff2ceb7d3"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Badan"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Badan",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1248,
+			"max": [
+				3.759999990463257,
+				2.119999885559082,
+				2.3288724422454834
+			],
+			"min": [
+				-2.5999999046325684,
+				-0.31554025411605835,
+				-2.629631757736206
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1248,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1248,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 1248,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1248,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 1872,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 14976,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 14976,
+			"byteOffset": 14976,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 9984,
+			"byteOffset": 29952,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 9984,
+			"byteOffset": 39936,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 9984,
+			"byteOffset": 49920,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3744,
+			"byteOffset": 59904,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 63648,
+			"uri": "Rumah_Lama_B.bin"
+		}
+	]
+}

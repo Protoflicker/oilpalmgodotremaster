@@ -281,31 +281,67 @@ static func _atap_rumah(t: Tukang) -> void:
 
 
 # ===================== BANGUNAN LAIN =====================
-## Barak buruh: satu ruang tidur panjang dan gudang kecil di ujung timurnya.
+## Barak buruh: empat belas kamar dalam dua baris yang saling membelakangi, beranda keliling, dan
+## gudang alat di ujung timur. Kamar 1 sampai 7 menghadap lapangan, 8 sampai 14 menghadap kali.
+const LEBAR_KAMAR := 2.8
+const LANTAI_BARAK := 0.5
+## Penghuninya menurut nomor kamar.
+const KAMAR := ["giran", "bakri", "ngatijo", "dulah", "sarman", "parlin", "usman", "marsan", "tumino", "jumadi", "rusli", "hotman", "paimin", "sahrul"]
+
+
+## Sudut barat laut kamar ke-n (1..14), koordinat barak.
+static func letak_kamar(n: int) -> Rect2:
+	var selatan := n <= 7
+	return Rect2(-9.8 + LEBAR_KAMAR * (n - 1 if selatan else 14 - n), 0.0 if selatan else -3.0, LEBAR_KAMAR, 3.0)
+
+
 static func barak(t: Tukang) -> Array[Dictionary]:
-	const Y := 0.15
-	t.lubang.append_array([
-		bukaan("barak", "pintu_papan", true, 2.5, -6.0, Y, 1.0),
-		bukaan("barak_gudang", "pintu_papan", false, 6.0, 0.0, Y, 1.0),
-	])
-	for x: float in [-2.9, 1.9]:
-		t.lubang.append(bukaan("barak_s%d" % int(x), "jendela", true, 2.5, x, Y, 1.0, {"terbuka": x > 0.0}))
-	for x: float in [-7.9, -4.1, 2.0]:
-		t.lubang.append(bukaan("barak_u%d" % int(x), "jendela", true, -2.5, x, Y, -1.0, {"palang": x < 0.0}))
-	t.lubang.append(bukaan("barak_t", "angin", false, 10.0, 0.0, Y, 1.0, {"lebar": 0.9, "bawah": 1.7, "atas": 2.2}))
-	var r: Array[Dictionary] = [
-		ruang("barak", "barak", Rect2(-10, -2.5, 16, 5), Y, 2.75),
-		ruang("barak_gudang", "gudang", Rect2(6, -2.5, 4, 5), Y, 2.75),
-	]
+	const Y := LANTAI_BARAK
+	var r: Array[Dictionary] = []
+	for n in range(1, 15):
+		var k := letak_kamar(n)
+		var hadap := 1.0 if n <= 7 else -1.0
+		t.lubang.append(bukaan("kamar_%d" % n, "pintu_papan", true, 3.0 * hadap, k.position.x + 0.75, Y, hadap, {"kunci": "kunci_kamar"}))
+		t.lubang.append(bukaan("jendela_%d" % n, "jendela", true, 3.0 * hadap, k.position.x + 2.05, Y, hadap, {"teralis": true}))
+		r.append(ruang("kamar_%d" % n, "kamar_%s" % "abcd"[(n * 5) % 4], k, Y, 2.4))
+	t.lubang.append(bukaan("barak_gudang", "pintu_papan", false, 13.0, 0.0, Y, 1.0))
+	r.append(ruang("barak_gudang", "gudang", Rect2(9.8, -3.0, 3.2, 6.0), Y, 2.4))
 	for x in r:
 		t.ruangan(x)
-	var k := Rect2(-10, -2.5, 20, 5)
-	t.kulit("dasar", k.grow(0.04), -0.1, Y, "semen", Color("#8b857a"))
-	t.kulit("luar", k, Y, 3.0, "papan", Color("#8d8272"))
-	for x: float in [-10.0, 10.0]:
-		t.segitiga("tepi_%d" % int(x), x, -2.5, 2.5, 3.0, 4.55, signf(x), Color("#8d8272"), false)
-	t.pelana("atap", Rect2(-10.7, -3.4, 21.4, 6.8), 2.72, 4.62)
+	var k := Rect2(-9.8, -3.0, 22.8, 6.0)
+	var cat := Color("#8c9288")
+	t.kulit("luar", k, Y, 3.0, "papan", cat)
+	for x: float in [-9.8, 13.0]:
+		t.segitiga("tepi_%d" % int(x), x, -3.0, 3.0, 3.0, 4.62, signf(x), cat, false)
+	t.pelana("atap", Rect2(-12.0, -5.2, 27.2, 10.4), 2.42, 4.85)
+	# beranda keliling di atas tiang pendek
+	var luar := Rect2(-11.4, -4.6, 26.0, 9.2)
+	var kayu := Color("#80664c")
+	var p := t.potong("beranda", "luar")
+	for q in Tukang.kurangi(luar, [k.grow(0.08)]):
+		t.lantai(p, q, Y, [], kayu)
+		t.tabrak_kotak(Vector3(q.size.x, 0.16, q.size.y), Vector3(q.get_center().x, Y - 0.08, q.get_center().y))
+	for d: Array in [[Vector3(luar.size.x, 0.2, 0.08), Vector3(luar.get_center().x, Y - 0.1, luar.end.y)], [Vector3(luar.size.x, 0.2, 0.08), Vector3(luar.get_center().x, Y - 0.1, luar.position.y)],
+			[Vector3(0.08, 0.2, luar.size.y), Vector3(luar.position.x, Y - 0.1, 0.0)], [Vector3(0.08, 0.2, luar.size.y), Vector3(luar.end.x, Y - 0.1, 0.0)]]:
+		t.kotak(p, d[0], d[1], Tukang.KAYU_TUA)
+	t.kolong("kolong", luar, Y - 0.16, [])
+	var x := -11.3
+	while x < 14.6:
+		for z: float in [-4.5, 4.5]:
+			t.kotak(p, Vector3(0.13, 2.75, 0.13), Vector3(x, 1.38, z), beda_kayu(kayu, x), Vector3.UP)
+			t.tabrak_kotak(Vector3(0.13, 2.75, 0.13), Vector3(x, 1.38, z))
+		for z: float in [-3.0, 0.0, 3.0]:
+			t.kotak(p, Vector3(0.2, Y - 0.1, 0.2), Vector3(x, (Y - 0.1) * 0.5, z), Color("#7d776d"), Vector3.UP)
+		x += 2.58
+	for d: Array in [[Vector3(-7.0, 0.0, 5.7), Vector3(-7.0, Y, 4.6)], [Vector3(4.2, 0.0, 5.7), Vector3(4.2, Y, 4.6)], [Vector3(0.0, 0.0, -5.7), Vector3(0.0, Y, -4.6)], [Vector3(15.7, 0.0, 0.0), Vector3(14.6, Y, 0.0)]]:
+		t.tangga("beranda", d[0], d[1], 1.4, kayu, "luar")
+	for d: Array in [[-11.3, -7.8], [-6.2, -1.0], [-1.0, 3.4], [5.0, 9.0], [9.0, 14.5]]:
+		t.langkan("langkan_s", Vector3(d[0], Y, 4.5), Vector3(d[1], Y, 4.5), kayu, 0.8)
 	return r
+
+
+static func beda_kayu(warna: Color, x: float) -> Color:
+	return warna.lerp(Tukang.KAYU_TUA, 0.25 + 0.25 * sin(x * 3.7))
 
 
 ## Gudang: rak, tumpukan pupuk, dan para-para tinggi yang tangganya sudah dibawa pergi.
@@ -342,7 +378,7 @@ static func pabrik(t: Tukang) -> Array[Dictionary]:
 	const Y := 0.10
 	const YA := 3.0                       # lantai kendali dan jalan besi
 	t.lubang.append_array([
-		bukaan("pabrik", "pintu_gudang", true, 6.0, -3.0, Y, 1.0, {"kunci": "rantai"}),
+		bukaan("pabrik", "pintu_gudang", true, 6.0, 1.2, Y, 1.0, {"kunci": "rantai"}),
 		bukaan("corong", "angin", false, 9.0, 3.2, YA, 1.0, {"lebar": 1.15, "bawah": 0.0, "atas": 1.5}),
 		bukaan("kendali", "pintu_papan", true, -2.5, 8.2, YA, 1.0),
 		bukaan("kaca_kendali", "angin", false, 4.0, -4.3, YA, -1.0, {"lebar": 2.2, "bawah": 0.95, "atas": 1.95}),
@@ -423,3 +459,55 @@ static func genset(t: Tukang) -> Array[Dictionary]:
 	t.kulit("luar", k, Y, 2.6, "seng", Tukang.SENG)
 	t.seng("atap", Vector3(-2.2, 2.5, 2.3), Vector3(2.2, 2.5, 2.3), Vector3(2.2, 3.05, -2.2), Vector3(-2.2, 3.05, -2.2))
 	return r
+
+
+## Surau di lereng, menghadap ke jalan setapak di timurnya. Pintunya tidak pernah dipasang.
+static func surau(t: Tukang) -> Array[Dictionary]:
+	const Y := 0.55
+	var cat := Color("#d6cba8")
+	t.lubang.append_array([
+		bukaan("surau", "lapang", false, 1.2, 0.35, Y, 1.0, {"lebar": 1.15, "atas": 2.05}),
+		bukaan("surau_1", "jendela", true, 2.0, -0.6, Y, 1.0, {"terbuka": true}),
+		bukaan("surau_2", "jendela", true, -2.0, -0.6, Y, -1.0, {"terbuka": true}),
+	])
+	var k := Rect2(-2.2, -2.0, 3.4, 4.0)
+	var r: Array[Dictionary] = [ruang("surau", "surau", k, Y, 2.35)]
+	t.ruangan(r[0])
+	t.kulit("luar", k, Y, 2.95, "papan", cat)
+	var p := t.potong("beranda", "luar")
+	var kayu := Color("#80664c")
+	var luar := Rect2(-2.3, -2.1, 4.9, 4.2)
+	var depan := Rect2(1.28, -2.1, 1.32, 4.2)
+	t.lantai(p, depan, Y, [], kayu)
+	t.tabrak_kotak(Vector3(depan.size.x, 0.16, depan.size.y), Vector3(depan.get_center().x, Y - 0.08, depan.get_center().y))
+	for d: Array in [[Vector3(luar.size.x, 0.16, 0.07), Vector3(luar.get_center().x, Y - 0.08, luar.end.y)], [Vector3(luar.size.x, 0.16, 0.07), Vector3(luar.get_center().x, Y - 0.08, luar.position.y)],
+			[Vector3(0.07, 0.16, luar.size.y), Vector3(luar.end.x, Y - 0.08, 0.0)], [Vector3(0.07, 0.16, luar.size.y), Vector3(luar.position.x, Y - 0.08, 0.0)]]:
+		t.kotak(p, d[0], d[1], Tukang.KAYU_TUA)
+	t.kolong("kolong", luar, Y - 0.16, [])
+	for x: float in [-2.1, 0.0, 2.45]:
+		for z: float in [-1.95, 1.95]:
+			t.kotak(p, Vector3(0.26, Y - 0.1, 0.26), Vector3(x, (Y - 0.1) * 0.5, z), Color("#7d776d"), Vector3.UP)
+	for z: float in [-1.98, 1.98]:
+		t.kotak(p, Vector3(0.12, 2.45, 0.12), Vector3(2.48, Y + 1.2, z), HIJAU, Vector3.UP)
+		t.tabrak_kotak(Vector3(0.12, 2.45, 0.12), Vector3(2.48, Y + 1.2, z))
+	t.kotak(p, Vector3(0.12, 0.12, 4.2), Vector3(2.48, 2.95, 0.0), HIJAU)
+	t.langkan("langkan", Vector3(1.3, Y, 1.98), Vector3(2.48, Y, 1.98), HIJAU, 0.72)
+	t.langkan("langkan", Vector3(1.3, Y, -1.98), Vector3(2.48, Y, -1.98), HIJAU, 0.72)
+	t.langkan("langkan", Vector3(2.48, Y, -1.98), Vector3(2.48, Y, -0.35), HIJAU, 0.72)
+	t.tangga("beranda", Vector3(3.55, 0.0, 0.75), Vector3(2.6, Y, 0.75), 1.5, kayu, "luar")
+	# atap limas bertumpuk dua dengan kubah seng kecil
+	_limas(t, "atap", Rect2(-3.1, -2.95, 6.6, 5.9), 2.62, Rect2(-0.75, -0.95, 1.9, 1.9), 4.15)
+	t.kulit("leher", Rect2(-0.7, -0.9, 1.8, 1.8), 3.95, 4.6, "papan", cat)
+	_limas(t, "atap_atas", Rect2(-1.2, -1.4, 2.8, 2.8), 4.45, Rect2(0.15, -0.05, 0.1, 0.1), 5.6)
+	for d: Array in [[0.30, 5.66], [0.34, 5.80], [0.24, 5.97], [0.10, 6.12], [0.04, 6.38]]:
+		t.kotak(p, Vector3(d[0], 0.16, d[0]), Vector3(0.2, d[1], 0.0), Tukang.SENG)
+	return r
+
+
+## Empat bidang seng dari tepi bawah k ke persegi kecil di atasnya.
+static func _limas(t: Tukang, kunci: String, k: Rect2, y0: float, atas: Rect2, y1: float) -> void:
+	var a := [Vector3(k.position.x, y0, k.end.y), Vector3(k.end.x, y0, k.end.y), Vector3(k.end.x, y0, k.position.y), Vector3(k.position.x, y0, k.position.y)]
+	var b := [Vector3(atas.position.x, y1, atas.end.y), Vector3(atas.end.x, y1, atas.end.y), Vector3(atas.end.x, y1, atas.position.y), Vector3(atas.position.x, y1, atas.position.y)]
+	for i in 4:
+		var j := (i + 1) % 4
+		t.seng(kunci, a[i], a[j], b[j], b[i], false)

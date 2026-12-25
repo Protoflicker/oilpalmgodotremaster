@@ -265,3 +265,15 @@ ck_haze_range={
 "type": "vec4",
 "value": Vector4(14, 95, 6, 1)
 }
+ck_moon={
+"type": "vec4",
+"value": Vector4(0.42, 0.46, 0.55, 0.6)
+}
+ck_moon_dir={
+"type": "vec4",
+"value": Vector4(0.4, 0.5, -0.77, 0)
+}
+ck_valley={
+"type": "vec4",
+"value": Vector4(-100, 2, 0, 0)
+}

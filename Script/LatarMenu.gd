@@ -1,22 +1,19 @@
 class_name LatarMenu
 extends Node3D
-## Adegan di balik menu utama: rumah mandor di ujung jalan kontrol, satu kamar masih terang, dan
-## Mandor sendiri yang berdiri menunggu di depan bulan dengan lenteranya. Kebunnya dibangun oleh
-## Kebun.gd dan rumahnya oleh Denah.gd, sama persis dengan yang dijelajahi pemain.
+## Adegan di balik menu utama: jalan naik ke rumah mandor, satu kamar masih terang, dan Mandor
+## berdiri di tengah jalan dengan lenteranya. Tanah, kebun, dan rumahnya sama persis dengan yang
+## dijelajahi pemain; hanya bangunan yang tidak kelihatan dari sini yang tidak ikut dibuat.
 
-const SAWIT: PackedScene = preload("res://3D Asset/Pohon_Sawit.gltf")
-const MASAK: PackedScene = preload("res://3D Asset/Buah_Sawit_Masak.gltf")
 const NYALA := Color(1.0, 0.80, 0.42)
 const TERANG := "tidur"                  # kamar yang lampunya menyala
 
-@export var letak_kamera := Vector3(-3.2, 0.62, -17.0)
-@export var arah_kamera := Vector3(5.2, 6.5, 0.0)          # derajat
-@export var letak_mandor := Vector3(-1.62, 0.0, -22.0)
-@export var letak_rumah := Vector3(-4.6, 0.0, -52.0)
-@export var putar_rumah := -24.0                            # derajat: sudut depannya mengarah ke bulan
+@export var letak_kamera := Vector3(-3.4, 0.75, -2.0)       # y dihitung dari tanah
+@export var arah_kamera := Vector3(7.0, 1.5, 0.0)          # derajat
+@export var letak_mandor := Vector2(-7.0, -11.0)
 
 var kamera: Camera3D
 var lentera: OmniLight3D
+var _titik := Vector3.ZERO
 var _waktu := 0.0
 
 func _ready() -> void:
@@ -27,16 +24,14 @@ func _ready() -> void:
 	add_child(bulan)
 	Cukil.pasang(Cukil.WAKTU["menu"], dunia.environment, bulan)
 
-	var panen: Array[Vector3] = [Vector3(7.4, 0.0, -30.0), Vector3(-9.2, 0.0, -29.0)]
+	var opsi := Halaman.opsi_kebun()
+	opsi["jarak_kabut"] = Cukil.WAKTU["menu"]["haze_to"]
+	opsi["lubang"] = Rect2()
 	var kebun := Kebun.new()
 	add_child(kebun)
-	kebun.siapkan({
-		"tanah_y": 0.0, "jarak_kabut": Cukil.WAKTU["menu"]["haze_to"], "pondok": letak_rumah,
-		"pohon": panen, "kosong": [Vector3(letak_kamera.x, letak_kamera.z, 3.0)], "benih": 41,
-	})
+	kebun.siapkan(opsi)
 	kebun.bangun()
-	for p in panen:
-		_pohon_berbuah(p)
+	Halaman.pagar(self)
 	_rumah()
 	_mandor()
 
@@ -45,11 +40,12 @@ func _ready() -> void:
 	kamera.far = 600.0
 	add_child(kamera)
 	kamera.current = true
+	_titik = Medan.di(letak_kamera.x, letak_kamera.z, letak_kamera.y)
 	_process(0.0)
 
 ## Hanya kulitnya: dinding, atap, beranda, pintu, dan jendela yang menghadap penonton.
 func _rumah() -> void:
-	var t := Tukang.new(self, "Rumah", Transform3D(Basis(Vector3.UP, deg_to_rad(putar_rumah)), letak_rumah), 12)
+	var t := Tukang.new(self, "Rumah", Transform3D(Basis(), Halaman.LETAK["rumah"]), 11)
 	Denah.rumah(t)
 	t.selesai()
 	t.badan.queue_free()
@@ -81,28 +77,17 @@ func _rumah() -> void:
 func _mandor() -> void:
 	var m := Aset.buat("Mandor")
 	add_child(m)
-	m.position = letak_mandor
-	m.rotation_degrees.y = -14.0
+	m.position = Medan.di(letak_mandor.x, letak_mandor.y)
+	m.rotation_degrees.y = 22.0
 	var gerak := m.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if gerak and gerak.has_animation("Celingak"):
 		gerak.get_animation("Celingak").loop_mode = Animation.LOOP_LINEAR
 		gerak.play("Celingak", -1, 0.55)
 	lentera = Mandor.lentera_di(m, 2.2, 1.0)
 
-func _pohon_berbuah(p: Vector3) -> void:
-	var pohon := SAWIT.instantiate() as Node3D
-	add_child(pohon)
-	pohon.position = p
-	for i in 5:
-		var a := TAU * i / 5.0 + 0.4
-		var buah := MASAK.instantiate() as Node3D
-		add_child(buah)
-		buah.position = p + Vector3(cos(a) * 0.62, 4.55, sin(a) * 0.62)
-		buah.rotation.y = -a
-
 func _process(delta: float) -> void:
 	_waktu += delta
 	# kamera bernapas pelan; api lentera tidak pernah diam
-	kamera.position = letak_kamera + Vector3(sin(_waktu * 0.21) * 0.05, sin(_waktu * 0.33) * 0.03, 0.0)
+	kamera.position = _titik + Vector3(sin(_waktu * 0.21) * 0.05, sin(_waktu * 0.33) * 0.03, 0.0)
 	kamera.rotation_degrees = arah_kamera + Vector3(sin(_waktu * 0.27) * 0.25, sin(_waktu * 0.19) * 0.45, 0.0)
 	lentera.light_energy = 2.2 + 0.22 * sin(_waktu * 7.3) * sin(_waktu * 3.1)

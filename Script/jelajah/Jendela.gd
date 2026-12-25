@@ -52,9 +52,9 @@ func _ready() -> void:
 	if Jelajah.ini.lampu.has(_ruang()):
 		_pasang_gorden()
 
-## "makan_2" menghadap ruang "makan".
+## "makan_2" menghadap ruang "makan"; "jendela_5" adalah jendela kamar 5 di barak.
 func _ruang() -> String:
-	return id.get_slice("_", 0)
+	return "kamar_" + id.get_slice("_", 1) if id.begins_with("jendela_") else id.get_slice("_", 0)
 
 ## Gorden tipis dengan celah di tengah. Dari luar ia menyala selama lampu kamarnya menyala: begitulah
 ## pemain tahu di mana Mandor berada, dan lewat celahnya ia bisa mengintip.

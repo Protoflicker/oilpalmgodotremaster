@@ -12,8 +12,8 @@ static var mulai: String = ""
 
 const SIMPANAN := "user://jelajah.cfg"
 const ADEGAN := "res://Scene/Jelajah.tscn"
-const RUMAH := Vector3(-2, 0, -42)
-const GARDU := Vector3(5.5, 0, 13)
+const RUMAH := Vector3(-2, 7.0, -42)
+const GARDU := Vector3(5.5, 0.1, 13)
 const BANYAK := {"paku": 4, "lonceng": 3}      # paling banyak jendela yang ia paku dan pintu berlonceng
 const BANYAK_JEBAKAN := 4
 
@@ -36,6 +36,10 @@ var titik_amatan: Array[Dictionary] = []  # yang dicatat begitu dilihat dari dek
 var besi: PintuBesi = null
 var genset: GensetRumah = null
 var kunci_kait: Dictionary = {}        # "ranjang"/"mandi" -> Ambil
+
+var bulan: DirectionalLight3D = null
+var detik_malam := 0.0                 # sejak malam ini dimulai; langit mengikutinya, lihat Cukil.malam_pada
+var _warna_lagi := 0.0
 
 var listrik := true
 var selesai := false                   # layar akhir atau pergantian malam sudah berjalan
@@ -115,9 +119,10 @@ func _ready() -> void:
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	add_child(env)
-	var bulan := DirectionalLight3D.new()
+	bulan = DirectionalLight3D.new()
 	add_child(bulan)
-	Cukil.pasang(Cukil.WAKTU["rumah"], env.environment, bulan)
+	Cukil.pasang(Cukil.malam_pada(detik_malam, cuaca()), env.environment, bulan)
+	Cukil.lembah(0.7, 3.8, 0.55)           # kabut mengendap di lembah kali dan di cekungan pabrik
 
 	Halaman.bangun(self)
 	LampuRumah.pisahkan_lapis(self)
@@ -185,6 +190,11 @@ func _process(delta: float) -> void:
 	if selesai or get_tree().paused:
 		return
 	data["waktu"] = float(data["waktu"]) + delta
+	detik_malam += delta
+	_warna_lagi -= delta
+	if _warna_lagi <= 0.0:
+		_warna_lagi = 0.4 if detik_malam < 280.0 else 4.0
+		Cukil.geser(Cukil.malam_pada(detik_malam, cuaca()), bulan)
 	if _simpan_lagi > 0.0:
 		_simpan_lagi -= delta
 		if _simpan_lagi <= 0.0:
@@ -193,6 +203,11 @@ func _process(delta: float) -> void:
 	if _waktu_jejak <= 0.0:
 		_waktu_jejak = 0.25
 		_catat_lewat()
+
+
+## Cetakan utama malam ini: beberapa malam hujan.
+func cuaca() -> String:
+	return "rumah"
 
 
 ## Simpan sebentar lagi; beberapa temuan sekaligus cukup satu kali tulis.
@@ -298,7 +313,7 @@ func _catat_lewat() -> void:
 	for a in titik_amatan:
 		if (a["pos"] as Vector3).distance_to(p) < float(a["jari"]):
 			amati(a["kunci"])
-	if p.y > 6.2 and Vector2(p.x - Halaman.MENARA.x, p.z - Halaman.MENARA.z).length() < 3.0 and not data["peta"].has("semua"):
+	if p.y > Halaman.MENARA.y + 6.2 and Vector2(p.x - Halaman.MENARA.x, p.z - Halaman.MENARA.z).length() < 3.0 and not data["peta"].has("semua"):
 		data["peta"]["semua"] = true
 		hud.kabar(Cerita.t("k_peta"), 5.0)
 		_nanti_simpan()
@@ -324,7 +339,7 @@ func ruang_rumah(p: Vector3) -> String:
 
 ## Di dalam gardu pemain aman: ke situlah mandor ingin ia pulang.
 func di_gardu(p: Vector3) -> bool:
-	return absf(p.x - GARDU.x) < 1.6 and absf(p.z - GARDU.z) < 1.6 and p.y < 2.4
+	return absf(p.x - GARDU.x) < 1.6 and absf(p.z - GARDU.z) < 1.6 and p.y < GARDU.y + 2.4
 
 
 # ===================== LISTRIK =====================
@@ -339,6 +354,18 @@ func atur_listrik(hidup: bool, oleh_pemain: bool) -> void:
 		amati("genset")
 	hud.kabar(Cerita.t("k_listrik_hidup" if hidup else "k_listrik_mati"), 2.6)
 	mandor.listrik_berubah(hidup)
+
+
+## Bedug di surau: kedengaran sampai ke rumah, dan Mandor tahu tidak ada orang lain yang memukulnya.
+func pukul_bedug(b: Node3D) -> void:
+	Bunyi.di(b.global_position + Vector3.UP, "bedug", 4.0, 160.0)
+	NoiseManager.emit_noise(b.global_position, 90.0, "bedug")
+	catat_jejak("bedug", "surau")
+
+
+## Lampu kamar barak yang ditiup atau dinyalakan pemain.
+func lampu_barak(_l: LampuMinyak) -> void:
+	pass
 
 
 # ===================== KUNCI BESAR =====================

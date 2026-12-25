@@ -8,6 +8,10 @@ const PANJAT_LAMA := 0.34
 const KANTONG := 5
 const KERIKIL_BARU := 4.0              # detik di tanah luar sampai satu kerikil lagi terpungut
 const JANGKAU_TARUH := 2.3
+const EGREK_POSISI := Vector3(0.45, -0.25, -1.4)
+const EGREK_PUTAR := Vector3(-45.5, -70, 80)
+const TOJOK_POSISI := Vector3(0.215, -0.15, -0.735)
+const TOJOK_PUTAR := Vector3(51.5, 90.0, 82.0)
 
 var bawaan: Angkat = null
 var terang := 0.0                      # cahaya lampu yang mengenai badan, 0..1
@@ -37,7 +41,8 @@ var _waktu_kerja := 0.0
 func _ready() -> void:
 	super()
 	player_body.collision_mask = Benda.LAPIS_PADAT
-	current_tool = Tool.KETAPEL
+	var egrek_node := camera_node.get_node("Egrek") as Node3D
+	var tojok_node := camera_node.get_node("Tojok") as Node3D
 	for n: Node3D in [egrek_node, tojok_node, ketapel_node]:
 		n.visible = false
 	var g := Aset.buat("Gunting_Besi", true)
@@ -235,18 +240,30 @@ func _coba_panjat() -> bool:
 # ===================== LANGKAH DAN KERIKIL =====================
 func _jenis_lantai() -> String:
 	var p := player_body.global_position
+	var naik := p.y - Medan.tinggi(p.x, p.z)
 	var r := Jelajah.ini.ruang_di(p)
 	if not r.is_empty():
 		match r["gaya"]:
-			"beton", "barak", "kantor", "dapur", "mandi":
+			"beton", "kantor", "dapur", "mandi":
 				return "semen"
 			"pabrik":
-				return "besi" if p.y > 1.4 else "semen"
-		return "semen" if r["bangunan"] in ["gudang", "genset"] and p.y < 1.0 else "kayu"
-	if p.y < 0.3:
+				return "besi" if naik > 1.4 else "semen"
+		return "semen" if r["bangunan"] in ["gudang", "genset"] and naik < 1.0 else "kayu"
+	if naik < 0.3:
 		return "tanah"
 	var a := p - Jelajah.RUMAH
-	return "besi" if (a.x < -7.6 and p.y > 2.0) or p.y > 6.0 or a.length() > 20.0 else "kayu"
+	return "besi" if (a.x < -7.6 and a.x > -11.0 and naik > 2.0) or naik > 6.0 else "kayu"
+
+
+## Di dalam kali langkahnya berat, dan berbunyi.
+func _atur_air() -> void:
+	var p := player_body.global_position
+	var basah := p.y < Medan.AIR_KALI - 0.12 and Medan.jarak_kali(p.x, p.z) < 5.0
+	if basah != player_body.is_in_water:
+		if basah:
+			player_body.apply_water_slowdown(0.42)
+		else:
+			player_body.remove_water_slowdown()
 
 
 func _bunyi_langkah() -> String:
@@ -263,6 +280,7 @@ func kapasitas_batu() -> int:
 
 func _atur_kantong(delta: float) -> void:
 	lantai = _jenis_lantai()
+	_atur_air()
 	if batu >= KANTONG or lantai != "tanah" or not player_body.is_on_floor():
 		return
 	_waktu_batu -= delta
@@ -490,8 +508,8 @@ func _gerak_alat(delta: float) -> void:
 			n.position = TOJOK_POSISI + bawa + Vector3(-0.06, 0.03, -0.16 + goyang)
 			n.rotation_degrees = TOJOK_PUTAR + Vector3(0, 0, goyang * 160.0)
 		"egrek":
-			n.position = EGREK_UP_POSITION + bawa + Vector3(0, 0.05 + goyang, 0.3)
-			n.rotation_degrees = EGREK_UP_ROTATION
+			n.position = EGREK_POSISI + bawa + Vector3(0, 0.05 + goyang, 0.3)
+			n.rotation_degrees = EGREK_PUTAR
 		"gunting":
 			n.position = Vector3(0.16, -0.20, -0.62) + bawa + Vector3(0, goyang * 0.6, 0)
 			n.rotation_degrees = Vector3(12.0, 96.0, goyang * 300.0)

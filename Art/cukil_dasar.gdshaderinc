@@ -1,18 +1,21 @@
 // Rupa seluruh game berasal dari berkas ini.
 //
-// Papan cukil mulai dari hitam pekat, lalu gambarnya disayat keluar. Jadi gelap adalah keadaan
-// awal dan cahaya adalah bagian yang disayat. Berkas ini bekerja sama: permukaan tetap tinta
-// sampai ada yang meneranginya, dan tepi cahayanya pecah menjadi bekas pahat yang mengikuti
-// bentuk benda. Lebar sayatan di layar selalu sama pada jarak berapa pun, seperti di kertas
-// cetak, dan tetap menempel di permukaan ketika kamera bergerak.
+// Game ini digambar sebagai cukil warna: satu papan kayu dicetak berkali-kali, dan setiap cetakan
+// menambah satu warna rata. Jadi yang terlihat terutama bidang-bidang tenang berwarna rata. Bekas
+// pahatnya hanya muncul di tempat dua warna bertemu, yaitu di peralihan terang ke gelap, dan
+// menghilang bersama jarak supaya pemandangan jauh tetap bersih. Tidak ada hitam pekat: bagian
+// yang paling gelap adalah biru tua.
 //
-// Nilai global di bawah diatur sekali per level oleh Script/Cukil.gd, sehingga semua bahan di
-// satu adegan selalu berasal dari cetakan yang sama.
+// Nilai global di bawah diatur oleh Script/Cukil.gd, sehingga semua bahan di satu adegan selalu
+// berasal dari cetakan yang sama.
 
-global uniform vec4 ck_ink;        // rgb: warna kayu yang tidak disayat (angka sRGB)
+global uniform vec4 ck_ink;        // rgb: warna paling gelap (angka sRGB)
 global uniform vec4 ck_sky;        // rgb: warna cahaya dari langit, a: banyaknya
 global uniform vec4 ck_haze;       // rgb: warna tempat benda jauh larut, a: batas terkuatnya
 global uniform vec4 ck_haze_range; // x: mulai, y: habis (meter), z: lebar sayatan dalam piksel, w: laju waktu
+global uniform vec4 ck_moon;       // rgb: warna kabut ke arah bulan atau matahari, a: kuatnya
+global uniform vec4 ck_moon_dir;   // xyz: arah bulan atau matahari
+global uniform vec4 ck_valley;     // x: tinggi permukaan kabut lembah, y: tebalnya (meter), z: pekatnya
 
 // Warna palet adalah angka sRGB biasa. Renderer Compatibility menghitung cahaya di ruang itu juga,
 // jadi angkanya langsung dipakai; Forward+ dan Mobile meminta angka linear.
@@ -41,9 +44,14 @@ float ck_noise(vec2 p) {
 	return mix(mix(ck_h2(i), ck_h2(i + vec2(1.0, 0.0)), f.x), mix(ck_h2(i + vec2(0.0, 1.0)), ck_h2(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// Warna kabut ke arah ini. Langit di cakrawala memakai fungsi yang sama, jadi keduanya menyatu.
+vec3 ck_haze_color(vec3 dir) {
+	float m = pow(max(dot(normalize(vec3(dir.x, max(dir.y, 0.0), dir.z)), ck_moon_dir.xyz), 0.0), 3.0);
+	return mix(ck_haze.rgb, ck_moon.rgb, m * ck_moon.a);
+}
+
 // Satu set bekas pahat: bentuk lensa panjang, berselang-seling antarbaris, runcing di kedua ujung.
-// scatter: 0 menyayat semua torehan pada terang yang sama; makin besar, makin banyak kayu yang
-// tersisa di cahaya redup.
+// scatter: 0 menyayat semua torehan pada terang yang sama; makin besar, makin tidak serempak.
 float ck_marks_s(vec2 p, float f, float aspect, float scatter) {
 	float x = p.x * f;
 	float row = floor(x);

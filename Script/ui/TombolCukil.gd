@@ -1,14 +1,13 @@
 class_name TombolCukil
 extends Button
 ## Tombol menu. Diam: huruf saja. Disorot atau dipilih dengan keyboard: terang dan gelapnya
-## bertukar, seperti cetakan yang dibalik. Tepi papannya bergerak pelan selama disorot.
+## bertukar, seperti cetakan yang dibalik.
 ## Huruf dan jarak dasarnya ada di Art/tema.tres.
 
 @export var di_kertas: bool = false            # true: tombol berada di atas kertas (huruf tinta)
 @export var berpapan: bool = false             # true: papannya selalu terlihat
 
 var _alas: Papan = null
-var _waktu := 0.0
 
 func _ready() -> void:
 	_alas = Papan.new()
@@ -40,18 +39,9 @@ func perbarui() -> void:
 		_alas.jenis = Papan.Jenis.TINTA if sorot else Papan.Jenis.TINTA_MUDA
 	else:
 		_alas.jenis = Papan.Jenis.KERTAS
-	_alas.rapat = 0.55 if sorot else 0.0
 	_alas.queue_redraw()
 	# huruf selalu berlawanan dengan apa yang ada di belakangnya
 	var huruf := Cetak.terang() if di_kertas == _alas.visible else Cetak.tinta()
 	for w in ["font_color", "font_hover_color", "font_focus_color", "font_hover_pressed_color", "font_pressed_color"]:
 		add_theme_color_override(w, huruf)
 	add_theme_color_override("font_disabled_color", Color(huruf, 0.4))
-
-func _process(delta: float) -> void:
-	if not _disorot() or not is_visible_in_tree():
-		return
-	_waktu += delta
-	if _waktu > 0.16:
-		_waktu = 0.0
-		_alas.benih += 1

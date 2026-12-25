@@ -1,8 +1,9 @@
 extends CanvasLayer
 class_name HorrorOverlay
-## Lapisan di atas gambar 3D dan di bawah HUD (layer -1). Rasa takut digambar sebagai cetakan yang
-## mulai rusak: tinta merayap dari tepi dan papan merahnya meleset ketika penghuni kebun atau
-## satwa mendekat. Saat tertangkap, layar tinggal dua tinta lalu tertutup hitam (lihat tangkap()).
+## Lapisan di atas gambar 3D dan di bawah HUD (layer -1). Tepi layar meredup pelan ketika mandor
+## mendekat, dan warnanya bergeser ke merah hanya selama ia mengejar. Saat tertangkap, gambar menjadi
+## cetakan tiga warna lalu tertutup (lihat tangkap()). Kenangan memakai lapisan yang sama untuk
+## melunturkan warnanya.
 
 var rect: ColorRect
 var mat: ShaderMaterial
@@ -11,6 +12,7 @@ var player: Node3D = null
 const NEAR_DIST: float = 16.0
 
 var cur_intensity: float = 0.0
+var _kejar: float = 0.0
 var _denyut: float = 0.0
 var _tween: Tween = null
 var _sorot: OmniLight3D = null
@@ -64,6 +66,10 @@ func _sorot_wajah() -> void:
 	kamera.add_child(_sorot)
 	_kuat_sorot = 1.0
 
+## Kenangan: 0 warna biasa, 1 setengah luntur dan hangat.
+func luntur(v: float) -> void:
+	mat.set_shader_parameter("abu_abu", v)
+
 func _atur_cap(v: float) -> void:
 	mat.set_shader_parameter("cap", v)
 
@@ -83,25 +89,24 @@ func _process(delta: float) -> void:
 		_find_player()
 
 	var target := 0.0
+	var dikejar := false
 	if player:
 		var nearest := 99999.0
-		var chasing := false
-		for e in get_tree().get_nodes_in_group("harvester_npc"):
-			if is_instance_valid(e):
-				nearest = minf(nearest, player.global_position.distance_to(e.global_position))
+		for e in get_tree().get_nodes_in_group("penjaga"):
+			if is_instance_valid(e) and (e as Node3D).visible:
+				nearest = minf(nearest, player.global_position.distance_to((e as Node3D).global_position))
 				if e.has_method("is_chasing") and e.is_chasing():
-					chasing = true
-		for b in get_tree().get_nodes_in_group("wild_boar"):
-			if is_instance_valid(b):
-				nearest = minf(nearest, player.global_position.distance_to(b.global_position))
+					dikejar = true
 		if nearest < NEAR_DIST:
 			target = clampf(1.0 - nearest / NEAR_DIST, 0.0, 1.0)
-		if chasing:
+		if dikejar:
 			target = maxf(target, 0.8)
 
 	cur_intensity = lerpf(cur_intensity, target, clampf(delta * 3.0, 0.0, 1.0))
+	_kejar = move_toward(_kejar, 1.0 if dikejar else 0.0, delta * (2.5 if dikejar else 0.7))
 	# Detak jantung: dua denyut rapat lalu jeda, makin cepat makin dekat ancamannya.
-	_denyut = fposmod(_denyut + delta * lerpf(0.9, 2.1, cur_intensity), 1.0)
-	var detak := maxf(exp(-_denyut * 14.0), 0.7 * exp(-absf(_denyut - 0.24) * 16.0))
+	_denyut = fposmod(_denyut + delta * lerpf(0.9, 1.8, cur_intensity), 1.0)
+	var detak := maxf(exp(-_denyut * 12.0), 0.7 * exp(-absf(_denyut - 0.24) * 14.0))
 	mat.set_shader_parameter("intensity", cur_intensity)
+	mat.set_shader_parameter("kejar", _kejar)
 	mat.set_shader_parameter("detak", detak)

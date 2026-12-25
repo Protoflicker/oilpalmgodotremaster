@@ -98,7 +98,7 @@ var _berbayang := true
 
 # ===================== MULAI =====================
 func _ready() -> void:
-	add_to_group("harvester_npc")
+	add_to_group("penjaga")
 	_model = Aset.buat("Mandor")
 	add_child(_model)
 	_anim = _model.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -201,7 +201,7 @@ func _susun_acara() -> void:
 		{"id": "duduk", "rute": [r + Vector3(-4.6, Denah.L1, 6.6)], "putar": deg_to_rad(20.0), "anim": "Duduk", "lama": 50.0, "lampu": ["beranda", "aula"], "telinga": 0.75, "mata": 0.9, "suara": "radio"},
 		{"id": "masak", "rute": [r + Vector3(6.35, Denah.L1, -4.42)], "putar": PI, "anim": "Memasak", "lama": 30.0, "lampu": ["dapur"], "telinga": 0.85, "mata": 0.8},
 		{"id": "makan", "rute": [r + Vector3(4.9, Denah.L1, 4.95)], "putar": PI, "anim": "Makan", "lama": 30.0, "lampu": ["makan"], "telinga": 1.0, "mata": 0.8},
-		{"id": "ronde", "rute": [r + Vector3(1.0, 0, 12.6), r + Vector3(-12.6, 0, 9.0), r + Vector3(-13.2, 0, -5.5), r + Vector3(-3.6, 0, -13.6), r + Vector3(9.6, 0, -11.4), r + Vector3(15.4, 0, -4.2), r + Vector3(12.2, 0, 9.2)],
+		{"id": "ronde", "rute": [Medan.di(-1.4, -29.6), Medan.di(-14.0, -33.4), Medan.di(-14.6, -46.4), Medan.di(-3.6, -52.4), Medan.di(7.6, -52.0), Medan.di(13.4, -45.0), Medan.di(10.6, -32.6)],
 			"anim": "Celingak", "lama": 3.0, "lampu": ["aula"], "telinga": 1.0, "mata": 1.0, "lentera": true},
 		{"id": "tulis", "rute": [r + Vector3(-4.9, Denah.L1, -4.25)], "putar": PI, "anim": "Mengetik", "lama": 50.0, "lampu": ["kerja"], "telinga": 0.6, "mata": 0.7, "suara": "ketik"},
 		{"id": "besi", "rute": [r + Vector3(0.42, Denah.L1, 1.05)], "putar": PI * 0.5, "anim": "Pintu_Besi", "lama": 8.0, "lampu": ["aula"], "telinga": 1.0, "mata": 0.8},
@@ -213,7 +213,7 @@ func _susun_acara() -> void:
 
 ## Tempat memanen berganti tiap malam: dekat barak, dekat gudang, atau di jalan ke pabrik.
 func _dekat_sawit() -> Vector3:
-	var pilihan := [Vector3(-20, 0, -14), Vector3(28, 0, -27), Vector3(-29, 0, -54)]
+	var pilihan := [Medan.di(-14, -22), Medan.di(28, -30), Medan.di(27, -48)]
 	var sekitar: Vector3 = pilihan[int(Jelajah.ini.data["malam"] - 1) % pilihan.size()]
 	var pohon := Vector3.INF
 	for b in get_tree().get_nodes_in_group("batang"):
@@ -224,7 +224,8 @@ func _dekat_sawit() -> Vector3:
 		return sekitar
 	var ke := Jelajah.RUMAH - pohon
 	ke.y = 0.0
-	return Vector3(pohon.x, 0.0, pohon.z) + ke.normalized() * 1.5
+	pohon += ke.normalized() * 1.5
+	return Medan.di(pohon.x, pohon.z)
 
 
 # ===================== DIBACA YANG LAIN =====================
@@ -439,7 +440,7 @@ func _langkah_kaki(delta: float) -> void:
 	_siklus -= tempo
 	_hitung_langkah += 1
 	var r := Jelajah.ini.ruang_di(global_position)
-	var kayu: bool = (not r.is_empty() and r["gaya"] not in ["beton", "barak", "kantor", "dapur", "mandi", "pabrik"]) or (r.is_empty() and global_position.y > 0.3)
+	var kayu: bool = (not r.is_empty() and r["gaya"] not in ["beton", "kantor", "dapur", "mandi", "pabrik"]) or (r.is_empty() and global_position.y > Medan.tinggi(global_position.x, global_position.z) + 0.3)
 	Bunyi.di(global_position, "langkah_kayu" if kayu else "langkah", -5.0 if _laju < 3.6 else 0.0, 30.0, 0.82)
 	if _hitung_langkah % 2 == 0 and _mesh_kunci and _mesh_kunci.visible:
 		Bunyi.di(global_position + Vector3.UP, "kunci_gemerincing", -13.0 if _laju < 3.6 else -7.0, 24.0)

@@ -1,5 +1,5 @@
 class_name TanganJelajah
-extends InteractionSystem
+extends Node3D
 ## Satu tombol untuk semua benda di rumah mandor. Tiap benda (grup "benda") menjawab sendiri apa yang
 ## bisa dilakukan dengannya; di sini hanya dicari mana yang sedang ditatap.
 
@@ -8,6 +8,8 @@ const DEKAT := 4.6
 const LUAS := deg_to_rad(8.0)          # toleransi di luar tepi benda
 const SEMAK_JAUH := 2.6
 
+var camera: Camera3D = null
+var maju := 0.0                        # kemajuan pekerjaan yang tombolnya ditahan, 0..1
 var benda: Node3D = null
 var _dekat: Array[Node3D] = []
 var _waktu_cari := 0.0

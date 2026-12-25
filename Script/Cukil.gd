@@ -1,81 +1,94 @@
 @tool
 class_name Cukil
 extends RefCounted
-## Tinta untuk setiap jam malam.
+## Warna untuk setiap jam dan setiap babak.
 ##
-## Game ini digambar sebagai cukil kayu: kayu yang tidak disayat berwarna hitam, dan cahaya adalah
-## bagian yang disayat. Satu level = satu cetakan, dan satu entri di bawah ini adalah seluruh
-## tintanya. Tidak ada tempat lain yang menentukan warna malam: ubah di sini, lalu semua model,
-## langit, tanah, dan menu mengikuti.
+## Game ini digambar sebagai cukil warna: beberapa papan dicetak bertumpuk, masing-masing satu warna
+## rata. Satu entri di bawah ini adalah seluruh tintanya. Tidak ada tempat lain yang menentukan
+## warna: ubah di sini, lalu semua model, langit, tanah, dan layar 2D mengikuti.
+##
+## Aturannya supaya enak dilihat lama-lama: tidak ada hitam pekat, bagian tergelap adalah biru tua,
+## dan yang boleh menyala terang hanya lampu dan bulan.
 
 const WAKTU: Dictionary = {
-	# Menu utama: lembar putih, cetakan pertama. Bulan besar menggantung rendah di ujung jalan kontrol.
+	# Menu: sesaat sesudah gelap, bulan besar di ujung jalan.
 	"menu": {
-		"ink": Color(0.034, 0.036, 0.058), "sky_tint": Color(0.40, 0.47, 0.62), "sky_amount": 0.50,
-		"haze": Color(0.190, 0.225, 0.325), "haze_max": 0.97, "haze_from": 7.0, "haze_to": 64.0,
-		"light": Color(0.94, 0.92, 0.80), "energy": 0.85, "arah": Vector3(-10.0, 166.0, 0.0),
-		"puncak": Color(0.036, 0.044, 0.082), "tengah": Color(0.105, 0.130, 0.205), "awan": Color(0.205, 0.235, 0.330),
-		"bulan": Color(0.965, 0.935, 0.790), "besar": 0.150, "sinar": 0.85, "mega": 0.50, "bintang": 0.35, "lampu": 0.0,
-		"kertas": Color(0.850, 0.865, 0.855),
+		"ink": Color(0.088, 0.106, 0.180), "sky_tint": Color(0.52, 0.58, 0.76), "sky_amount": 0.66,
+		"haze": Color(0.370, 0.405, 0.535), "haze_max": 0.94, "haze_from": 9.0, "haze_to": 96.0,
+		"light": Color(0.98, 0.93, 0.82), "energy": 0.62, "arah": Vector3(-11.0, 166.0, 0.0),
+		"puncak": Color(0.100, 0.135, 0.245), "tengah": Color(0.215, 0.265, 0.410), "awan": Color(0.400, 0.440, 0.570),
+		"bulan": Color(0.985, 0.945, 0.820), "besar": 0.105, "lingkar": 0.62, "mega": 0.52, "bintang": 0.45,
+		"terang": Color(0.560, 0.545, 0.600), "terang_kuat": 0.75, "kertas": Color(0.905, 0.890, 0.835),
 	},
-	# Rumah mandor: malam yang sama setiap kali. Bulan rendah di belakang rumahnya, kabut jauh, dan
-	# jendela yang terang adalah satu-satunya warna hangat.
+	# Awal malam di kebun: matahari baru saja tenggelam di balik pabrik.
+	"petang": {
+		"ink": Color(0.120, 0.112, 0.180), "sky_tint": Color(0.72, 0.62, 0.72), "sky_amount": 0.76,
+		"haze": Color(0.590, 0.505, 0.560), "haze_max": 0.93, "haze_from": 14.0, "haze_to": 170.0,
+		"light": Color(1.0, 0.74, 0.54), "energy": 0.50, "arah": Vector3(-7.0, -98.0, 0.0),
+		"puncak": Color(0.180, 0.205, 0.345), "tengah": Color(0.425, 0.390, 0.500), "awan": Color(0.780, 0.560, 0.520),
+		"bulan": Color(1.0, 0.840, 0.640), "besar": 0.0, "lingkar": 0.55, "mega": 0.58, "bintang": 0.08,
+		"terang": Color(0.950, 0.660, 0.440), "terang_kuat": 0.85, "kertas": Color(0.900, 0.868, 0.800),
+	},
+	# Malam: biru, bulan di belakang rumah mandor. Jendela yang menyala adalah satu-satunya warna hangat.
 	"rumah": {
-		"ink": Color(0.032, 0.036, 0.060), "sky_tint": Color(0.38, 0.47, 0.64), "sky_amount": 0.50,
-		"haze": Color(0.150, 0.188, 0.290), "haze_max": 0.96, "haze_from": 10.0, "haze_to": 112.0,
-		"light": Color(0.90, 0.92, 0.84), "energy": 0.74, "arah": Vector3(-24.0, 142.0, 0.0),
-		"puncak": Color(0.028, 0.036, 0.074), "tengah": Color(0.080, 0.104, 0.178), "awan": Color(0.165, 0.198, 0.298),
-		"bulan": Color(0.945, 0.930, 0.815), "besar": 0.075, "sinar": 0.62, "mega": 0.55, "bintang": 0.60, "lampu": 0.0,
-		"kertas": Color(0.862, 0.846, 0.776),
+		"ink": Color(0.078, 0.098, 0.172), "sky_tint": Color(0.47, 0.57, 0.77), "sky_amount": 0.62,
+		"haze": Color(0.262, 0.330, 0.475), "haze_max": 0.93, "haze_from": 12.0, "haze_to": 165.0,
+		"light": Color(0.82, 0.89, 0.97), "energy": 0.56, "arah": Vector3(-20.0, 140.0, 0.0),
+		"puncak": Color(0.072, 0.098, 0.186), "tengah": Color(0.152, 0.203, 0.335), "awan": Color(0.292, 0.360, 0.500),
+		"bulan": Color(0.965, 0.950, 0.865), "besar": 0.052, "lingkar": 0.52, "mega": 0.50, "bintang": 0.70,
+		"terang": Color(0.440, 0.495, 0.600), "terang_kuat": 0.70, "kertas": Color(0.893, 0.878, 0.822),
 	},
-	# Level 1: matahari hampir hilang, seluruh kebun tersinari dari belakang
-	"sore": {
-		"ink": Color(0.150, 0.070, 0.085), "sky_tint": Color(0.86, 0.55, 0.44), "sky_amount": 0.86,
-		"haze": Color(0.945, 0.640, 0.310), "haze_max": 0.95, "haze_from": 16.0, "haze_to": 150.0,
-		"light": Color(1.0, 0.77, 0.43), "energy": 1.30, "arah": Vector3(-15.0, -118.0, 0.0),
-		"puncak": Color(0.655, 0.270, 0.215), "tengah": Color(0.855, 0.430, 0.225), "awan": Color(0.985, 0.790, 0.470),
-		"bulan": Color(1.0, 0.925, 0.690), "besar": 0.085, "sinar": 0.95, "mega": 0.62, "bintang": 0.0, "lampu": 0.0,
-		"kertas": Color(0.905, 0.765, 0.440),
+	# Malam hujan: abu kebiruan, bulannya di balik awan.
+	"hujan": {
+		"ink": Color(0.088, 0.108, 0.165), "sky_tint": Color(0.50, 0.58, 0.70), "sky_amount": 0.62,
+		"haze": Color(0.270, 0.325, 0.415), "haze_max": 0.95, "haze_from": 8.0, "haze_to": 105.0,
+		"light": Color(0.80, 0.87, 0.92), "energy": 0.30, "arah": Vector3(-30.0, 140.0, 0.0),
+		"puncak": Color(0.120, 0.150, 0.220), "tengah": Color(0.190, 0.235, 0.320), "awan": Color(0.250, 0.300, 0.385),
+		"bulan": Color(0.80, 0.86, 0.90), "besar": 0.0, "lingkar": 0.25, "mega": 0.95, "bintang": 0.0,
+		"terang": Color(0.330, 0.385, 0.470), "terang_kuat": 0.45, "kertas": Color(0.870, 0.872, 0.845), "hujan": 1.0,
 	},
-	# Level 2: hujan, bulan biru yang tenggelam
-	"malam": {
-		"ink": Color(0.035, 0.052, 0.080), "sky_tint": Color(0.36, 0.52, 0.62), "sky_amount": 0.50,
-		"haze": Color(0.150, 0.250, 0.305), "haze_max": 0.97, "haze_from": 9.0, "haze_to": 88.0,
-		"light": Color(0.70, 0.86, 0.93), "energy": 0.62, "arah": Vector3(-27.0, -140.0, 0.0),
-		"puncak": Color(0.035, 0.062, 0.095), "tengah": Color(0.080, 0.145, 0.190), "awan": Color(0.125, 0.205, 0.255),
-		"bulan": Color(0.80, 0.90, 0.88), "besar": 0.060, "sinar": 0.42, "mega": 0.75, "bintang": 0.12, "lampu": 0.8, "hujan": 1.0,
-		"kertas": Color(0.690, 0.785, 0.800),
-	},
-	# Level 3: tengah malam, hijau botol, hampir tanpa bulan
-	"tengah_malam": {
-		"ink": Color(0.022, 0.036, 0.040), "sky_tint": Color(0.33, 0.50, 0.44), "sky_amount": 0.50,
-		"haze": Color(0.085, 0.165, 0.150), "haze_max": 0.98, "haze_from": 7.0, "haze_to": 70.0,
-		"light": Color(0.76, 0.90, 0.70), "energy": 0.46, "arah": Vector3(-38.0, -160.0, 0.0),
-		"puncak": Color(0.018, 0.035, 0.040), "tengah": Color(0.045, 0.090, 0.088), "awan": Color(0.070, 0.135, 0.120),
-		"bulan": Color(0.86, 0.90, 0.66), "besar": 0.040, "sinar": 0.35, "mega": 0.40, "bintang": 0.75, "lampu": 1.0,
-		"kertas": Color(0.700, 0.765, 0.560),
-	},
-	# Level 4: sebelum matahari terbit, ungu abu dengan tepi merah muda
+	# Menjelang matahari terbit.
 	"dini_hari": {
-		"ink": Color(0.070, 0.048, 0.095), "sky_tint": Color(0.60, 0.50, 0.64), "sky_amount": 0.72,
-		"haze": Color(0.720, 0.500, 0.500), "haze_max": 0.95, "haze_from": 10.0, "haze_to": 105.0,
-		"light": Color(1.0, 0.74, 0.66), "energy": 0.72, "arah": Vector3(-11.0, 64.0, 0.0),
-		"puncak": Color(0.150, 0.130, 0.225), "tengah": Color(0.385, 0.280, 0.390), "awan": Color(0.880, 0.590, 0.520),
-		"bulan": Color(1.0, 0.850, 0.720), "besar": 0.050, "sinar": 0.75, "mega": 0.52, "bintang": 0.25, "lampu": 0.5,
-		"kertas": Color(0.880, 0.685, 0.660),
+		"ink": Color(0.150, 0.130, 0.195), "sky_tint": Color(0.80, 0.70, 0.76), "sky_amount": 0.80,
+		"haze": Color(0.800, 0.660, 0.630), "haze_max": 0.93, "haze_from": 14.0, "haze_to": 180.0,
+		"light": Color(1.0, 0.82, 0.66), "energy": 0.80, "arah": Vector3(-9.0, 64.0, 0.0),
+		"puncak": Color(0.330, 0.375, 0.540), "tengah": Color(0.640, 0.560, 0.625), "awan": Color(0.965, 0.780, 0.690),
+		"bulan": Color(1.0, 0.910, 0.770), "besar": 0.045, "lingkar": 0.60, "mega": 0.52, "bintang": 0.05,
+		"terang": Color(1.0, 0.800, 0.620), "terang_kuat": 0.85, "kertas": Color(0.930, 0.890, 0.835),
+	},
+	# 17 Agustus 1998: sore terakhir, seluruh kebun tersinari dari samping.
+	"pesta": {
+		"ink": Color(0.175, 0.120, 0.150), "sky_tint": Color(0.86, 0.70, 0.66), "sky_amount": 0.82,
+		"haze": Color(0.905, 0.690, 0.500), "haze_max": 0.92, "haze_from": 16.0, "haze_to": 190.0,
+		"light": Color(1.0, 0.83, 0.58), "energy": 1.05, "arah": Vector3(-14.0, -104.0, 0.0),
+		"puncak": Color(0.360, 0.390, 0.540), "tengah": Color(0.780, 0.590, 0.530), "awan": Color(1.0, 0.850, 0.670),
+		"bulan": Color(1.0, 0.930, 0.740), "besar": 0.070, "lingkar": 0.70, "mega": 0.55, "bintang": 0.0,
+		"terang": Color(1.0, 0.800, 0.520), "terang_kuat": 0.90, "kertas": Color(0.930, 0.880, 0.790),
+	},
+	# Pabrik pada giliran malam yang terakhir: tungku dan lampu kerja.
+	"giliran": {
+		"ink": Color(0.120, 0.098, 0.140), "sky_tint": Color(0.60, 0.55, 0.64), "sky_amount": 0.62,
+		"haze": Color(0.380, 0.300, 0.330), "haze_max": 0.92, "haze_from": 10.0, "haze_to": 130.0,
+		"light": Color(0.90, 0.86, 0.90), "energy": 0.36, "arah": Vector3(-30.0, 120.0, 0.0),
+		"puncak": Color(0.085, 0.092, 0.160), "tengah": Color(0.215, 0.190, 0.260), "awan": Color(0.420, 0.330, 0.340),
+		"bulan": Color(0.960, 0.920, 0.830), "besar": 0.045, "lingkar": 0.40, "mega": 0.60, "bintang": 0.35,
+		"terang": Color(0.520, 0.400, 0.370), "terang_kuat": 0.60, "kertas": Color(0.900, 0.862, 0.800),
 	},
 }
 
-## Cetakan untuk tiap level.
-const LEVEL: Dictionary = {1: "sore", 2: "malam", 3: "tengah_malam", 4: "dini_hari"}
+## Perjalanan satu malam: [detik sejak malam dimulai, entri]. Di antaranya dicampur.
+const MALAM: Array = [[0.0, "petang"], [70.0, "petang"], [230.0, "rumah"]]
+const GANTI_CAHAYA := 150.0         # di sekitar detik ini cahaya senja padam dan bulan mulai terbit
+const MINGGIR := 26.0
 
-const GOUGE_PX := 6.0      # lebar satu sayatan di layar 1080p
+const GOUGE_PX := 6.0               # lebar satu sayatan di layar 1080p
 
-## Cetakan yang sedang dipakai (salah satu entri di atas).
+## Cetakan yang sedang dipakai (salah satu entri di atas, atau campurannya).
 static var aktif: Dictionary = {}
+static var _langit: ShaderMaterial = null
 
 
-## Sinar sayatan di sekitar sebuah lampu. terarah: untuk senter, menyorot ke -Z node ini.
+## Lingkar cahaya di sekitar sebuah lampu. terarah: untuk senter, menyorot ke -Z node ini.
 static func sinar(warna: Color, jari: float, terarah: bool = false) -> MeshInstance3D:
 	var q := QuadMesh.new()
 	q.size = Vector2.ONE * jari * 2.0
@@ -92,53 +105,107 @@ static func sinar(warna: Color, jari: float, terarah: bool = false) -> MeshInsta
 	return mi
 
 
-static func untuk_level(level: int) -> Dictionary:
-	return WAKTU[LEVEL.get(level, "malam")]
-
-
 static func _v4(c: Color, a: float) -> Vector4:
 	return Vector4(c.r, c.g, c.b, a)
 
 
-## Tintai seluruh adegan: nilai global shader, langit, dan satu lampu arah.
+## Campuran dua cetakan. Arah cahaya ikut dicampur hanya kalau bedanya kecil.
+static func campur(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
+	if t <= 0.0:
+		return a
+	if t >= 1.0:
+		return b
+	var hasil := {}
+	for k: String in b:
+		var x: Variant = a.get(k, b[k])
+		if b[k] is Color:
+			hasil[k] = (x as Color).lerp(b[k], t)
+		elif b[k] is Vector3:
+			hasil[k] = (x as Vector3).lerp(b[k], t) if (x as Vector3).distance_to(b[k]) < 60.0 else (b[k] if t > 0.5 else x)
+		else:
+			hasil[k] = lerpf(float(x), float(b[k]), t)
+	return hasil
+
+
+## Warna malam di kebun pada detik ini. utama: entri untuk malam yang sudah gelap ("rumah" atau "hujan").
+static func malam_pada(detik: float, utama: String = "rumah") -> Dictionary:
+	if utama == "hujan":
+		return WAKTU["hujan"]
+	var p: Dictionary = WAKTU[utama]
+	for i in MALAM.size() - 1:
+		if detik < float(MALAM[i + 1][0]):
+			p = campur(WAKTU[MALAM[i][1]], WAKTU[MALAM[i + 1][1]], (detik - float(MALAM[i][0])) / (float(MALAM[i + 1][0]) - float(MALAM[i][0])))
+			break
+	if detik < GANTI_CAHAYA + MINGGIR * 4.0:
+		# senja dan bulan tidak pernah bercampur: yang satu padam dulu, baru yang lain muncul
+		p = p.duplicate()
+		var sisi: Dictionary = WAKTU["petang"] if detik < GANTI_CAHAYA else WAKTU[utama]
+		var k := smoothstep(0.0, 1.0, absf(detik - GANTI_CAHAYA) / (MINGGIR * (1.0 if detik < GANTI_CAHAYA else 4.0)))
+		for w: String in ["arah", "light", "bulan", "terang", "besar"]:
+			p[w] = sisi[w]
+		p["energy"] = float(sisi["energy"]) * k
+		p["lingkar"] = float(sisi["lingkar"]) * k
+		p["terang_kuat"] = float(sisi["terang_kuat"]) * k
+		p["besar"] = float(sisi["besar"]) * smoothstep(0.0, 0.35, k)
+	else:
+		# sesudah itu bulan naik pelan sepanjang malam
+		p = p.duplicate()
+		var naik := clampf((detik - 260.0) / 2400.0, 0.0, 1.0)
+		p["arah"] = (p["arah"] as Vector3) + Vector3(-16.0 * naik, 18.0 * naik, 0.0)
+	return p
+
+
+## Warnai seluruh adegan: nilai global shader, langit, dan satu lampu arah.
 static func pasang(p: Dictionary, env: Environment, light: DirectionalLight3D = null, gouge: float = GOUGE_PX) -> void:
-	aktif = p
-	RenderingServer.global_shader_parameter_set("ck_ink", _v4(p["ink"], 1.0))
-	RenderingServer.global_shader_parameter_set("ck_sky", _v4(p["sky_tint"], p["sky_amount"]))
-	RenderingServer.global_shader_parameter_set("ck_haze", _v4(p["haze"], p["haze_max"]))
-	RenderingServer.global_shader_parameter_set("ck_haze_range", Vector4(p["haze_from"], p["haze_to"], gouge, 1.0))
 	if light:
-		light.rotation_degrees = p["arah"]
-		light.light_color = p["light"]
-		light.light_energy = p["energy"]
 		light.shadow_enabled = true
 		light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		light.directional_shadow_max_distance = 70.0
+		light.directional_shadow_max_distance = 80.0
 		light.shadow_bias = 0.06
 	if env:
-		var m := ShaderMaterial.new()
-		m.shader = load("res://Art/cukil_langit.gdshader")
-		for k in ["puncak", "tengah", "awan", "bulan"]:
-			m.set_shader_parameter(k, _v4(p[k], 1.0))
-		m.set_shader_parameter("kaki", _v4(p["haze"], 1.0))
-		m.set_shader_parameter("siluet", _v4((p["haze"] as Color).lerp(p["puncak"], 0.42), 1.0))
-		m.set_shader_parameter("lampu_pabrik", p["lampu"])
-		var b := Basis.from_euler(Vector3(deg_to_rad(p["arah"].x), deg_to_rad(p["arah"].y), 0.0))
-		m.set_shader_parameter("arah_bulan", b.z)
-		m.set_shader_parameter("besar_bulan", p["besar"])
-		m.set_shader_parameter("sinar", p["sinar"])
-		m.set_shader_parameter("jumlah_awan", p["mega"])
-		m.set_shader_parameter("bintang", p["bintang"])
+		_langit = ShaderMaterial.new()
+		_langit.shader = load("res://Art/cukil_langit.gdshader")
 		var s := Sky.new()
-		s.sky_material = m
+		s.sky_material = _langit
 		s.radiance_size = Sky.RADIANCE_SIZE_32
 		s.process_mode = Sky.PROCESS_MODE_QUALITY
 		env.background_mode = Environment.BG_SKY
 		env.sky = s
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		env.ambient_light_color = p["sky_tint"]
 		env.ambient_light_energy = 0.2
 		env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-		env.fog_enabled = false            # shader cukil punya kabut berlapis sendiri
+		env.fog_enabled = false            # shader cukil punya kabutnya sendiri
 		env.glow_enabled = false
 		env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	RenderingServer.global_shader_parameter_set("ck_haze_range", Vector4(p["haze_from"], p["haze_to"], gouge, 1.0))
+	geser(p, light, gouge)
+
+
+## Ganti warnanya saja, tanpa menyusun ulang langit. Dipakai saat malam berjalan.
+static func geser(p: Dictionary, light: DirectionalLight3D = null, gouge: float = GOUGE_PX) -> void:
+	aktif = p
+	RenderingServer.global_shader_parameter_set("ck_ink", _v4(p["ink"], 1.0))
+	RenderingServer.global_shader_parameter_set("ck_sky", _v4(p["sky_tint"], p["sky_amount"]))
+	RenderingServer.global_shader_parameter_set("ck_haze", _v4(p["haze"], p["haze_max"]))
+	RenderingServer.global_shader_parameter_set("ck_haze_range", Vector4(p["haze_from"], p["haze_to"], gouge, 1.0))
+	var b := Basis.from_euler(Vector3(deg_to_rad(p["arah"].x), deg_to_rad(p["arah"].y), 0.0))
+	RenderingServer.global_shader_parameter_set("ck_moon", _v4(p["terang"], p["terang_kuat"]))
+	RenderingServer.global_shader_parameter_set("ck_moon_dir", Vector4(b.z.x, b.z.y, b.z.z, 0.0))
+	if light:
+		light.rotation_degrees = p["arah"]
+		light.light_color = p["light"]
+		light.light_energy = p["energy"]
+		light.visible = float(p["energy"]) > 0.01
+	if _langit:
+		for k: String in ["puncak", "tengah", "awan", "bulan"]:
+			_langit.set_shader_parameter(k, _v4(p[k], 1.0))
+		_langit.set_shader_parameter("siluet", _v4((p["ink"] as Color).lerp(p["puncak"], 0.45), 1.0))
+		_langit.set_shader_parameter("besar_bulan", p["besar"])
+		_langit.set_shader_parameter("lingkar", p["lingkar"])
+		_langit.set_shader_parameter("jumlah_awan", p["mega"])
+		_langit.set_shader_parameter("bintang", p["bintang"])
+
+
+## Kabut yang mengendap di tempat rendah: puncak kabut (tinggi dunia), tebal, dan pekatnya.
+static func lembah(puncak: float, tebal: float, pekat: float) -> void:
+	RenderingServer.global_shader_parameter_set("ck_valley", Vector4(puncak, tebal, pekat, 0.0))

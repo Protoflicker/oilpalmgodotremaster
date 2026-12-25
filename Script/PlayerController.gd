@@ -7,13 +7,10 @@ class_name PlayerController
 ## dipakai pada frame yang sama, tanpa penghalusan. Alat hanya mengikuti kamera dan tidak pernah
 ## mengubah arah pandang.
 
-@export var player_body: CharacterBody3D
-@export var camera_node: Camera3D
-@export var egrek_node: Node3D
-@export var tojok_node: Node3D
-@export var ketapel_node: Node3D
+var player_body: Player
+var camera_node: Camera3D
+var ketapel_node: Node3D
 
-enum Tool { EGREK, TOJOK, KETAPEL }
 enum MoveState { WALK, SPRINT, CROUCH }
 
 # ---------------------------------------------------------------- gerak
@@ -55,10 +52,9 @@ const KETAPEL_RANGE: float = 45.0
 const STONE_THROW_COOLDOWN: float = 0.5
 const STONE_THROW_FORCE: float = 17.0
 
-var current_tool: Tool = Tool.EGREK
 var move_state: MoveState = MoveState.WALK
 var is_moving: bool = false
-var input_locked: bool = false        # dikunci saat pengarahan, tertangkap, dan naik truk
+var input_locked: bool = false        # dikunci saat adegan berjalan dan saat tertangkap
 
 var yaw: float = 0.0
 var pitch: float = 0.0
@@ -75,12 +71,7 @@ var batu: int = 3                     # peluru untuk lemparan (Q) dan ketapel
 var shoot_timer: float = 0.0
 var stone_timer: float = 0.0
 
-## Diisi InteractionSystem: titik tangkai yang sedang dibidik (INF bila tidak ada) dan seberapa jauh
-## pekerjaannya (0..1). Egrek menjangkau titik ini.
-var titik_kerja := Vector3.INF
-var sedang_memotong: bool = false
-
-## Semak tempat pemain bersembunyi dengan satu tombol, atau null.
+## Semak, lemari, atau kolong tempat pemain bersembunyi, atau null.
 var semak: Node3D = null
 
 var _jongkok_tetap := false
@@ -109,47 +100,29 @@ var _undak_lalu := 0.0
 var _fase := 0.0
 var _kuat_goyang := 0.0
 var _miring := 0.0
-var _hentak := Vector2.ZERO           # hentakan kecil saat memotong, menembak, mendarat
+var _hentak := Vector2.ZERO           # hentakan kecil saat menembak dan mendarat
 var _fov_lari := 0.0
-var _mata_tambahan := 0.0             # air sungai menurunkan pandangan
+var _mata_tambahan := 0.0             # air menurunkan pandangan
 
-# alat
-var _naik := 0.0                      # egrek: 0 istirahat .. 1 diangkat
-var _jangkau := 0.0                   # egrek: 0 di tangan .. 1 bilahnya di tangkai
-var _titik_terakhir := Vector3.INF
+# alat di tangan
 var _ayun := Vector2.ZERO
 var _ganti := 1.0                     # 0 alat baru masih di bawah layar .. 1 siap
-var _tusuk := 0.0
 var _sentak := 0.0
-var _gerak_kerja := 0.0
 var _anim_ketapel: AnimationPlayer = null
 
 # dipaksa menatap si penangkap
 var _tatap_ke := Vector3.INF
 var _tinggi_jatuh: float = -1.0
-const GESER_TATAP := deg_to_rad(17.0)  # wajahnya di kanan layar, karena layar kalah menempati sisi kiri
+const GESER_TATAP := deg_to_rad(4.0)
 const FOV_TATAP := 62.0
 
-const EGREK_UP_POSITION := Vector3(0.45, -0.25, -1.4)
-const EGREK_UP_ROTATION := Vector3(-45.5, -70, 80)
-const EGREK_DOWN_POSITION := Vector3(0.2, -0.4, 1.1)
-const EGREK_DOWN_ROTATION := Vector3(-45.5, -90.0, 80)
-const TOJOK_POSISI := Vector3(0.215, -0.15, -0.735)
-const TOJOK_PUTAR := Vector3(51.5, 90.0, 82.0)
 const KETAPEL_POSISI := Vector3(0.35, -0.4, -0.65)
 
 # ===================== PERSIAPAN =====================
 func _ready() -> void:
-	if player_body == null:
-		player_body = get_parent() as CharacterBody3D
-	if camera_node == null:
-		camera_node = get_node_or_null("Camera3D") as Camera3D
 	_siapkan_badan()
 	_siapkan_kamera()
 	_siapkan_senter()
-	for n: Node3D in [egrek_node, tojok_node, ketapel_node]:
-		if n:
-			n.visible = n == _alat(current_tool)
 	batu = kapasitas_batu()
 	Settings.berubah.connect(_ikuti_pengaturan)
 	_ikuti_pengaturan()
@@ -205,36 +178,7 @@ func _boleh_masukan() -> bool:
 	return not input_locked and not get_tree().paused
 
 # ===================== MASUKAN =====================
-func _unhandled_input(event: InputEvent) -> void:
-	if not _boleh_masukan():
-		return
-	if event is InputEventMouseMotion:
-		_putar_mouse(event as InputEventMouseMotion)
-	elif event.is_action_pressed("jump"):
-		_tunda_lompat = TUNGGU_LOMPAT
-	elif event.is_action_pressed("crouch") and Settings.crouch_toggle:
-		_jongkok_tetap = not _jongkok_tetap
-	elif event.is_action_pressed("sprint") and Settings.sprint_toggle:
-		_lari_tetap = not _lari_tetap
-	elif event.is_action_pressed("tool_1"):
-		switch_tool(Tool.EGREK)
-	elif event.is_action_pressed("tool_2"):
-		switch_tool(Tool.TOJOK)
-	elif event.is_action_pressed("tool_3"):
-		switch_tool(Tool.KETAPEL)
-	elif event.is_action_pressed("tool_next"):
-		switch_tool(((current_tool + 1) % 3) as Tool)
-	elif event.is_action_pressed("tool_prev"):
-		switch_tool(((current_tool + 2) % 3) as Tool)
-	elif event.is_action_pressed("flashlight"):
-		toggle_flashlight()
-	elif event.is_action_pressed("throw_stone"):
-		throw_stone()
-	elif event.is_action_pressed("drop_load"):
-		(player_body as Player).jatuhkan_muatan()
-	elif event.is_action_pressed("shoot") and is_ketapel_active():
-		shoot_ketapel()
-
+## Tombolnya sendiri dibaca PemainJelajah.
 func _putar_mouse(event: InputEventMouseMotion) -> void:
 	# Gerak pertama setelah mouse ditangkap lagi bisa berisi loncatan kursor ke tengah layar.
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and DisplayServer.get_name() != "headless":
@@ -325,7 +269,7 @@ func _laju_tujuan() -> float:
 	return laju * _faktor_badan()
 
 func _faktor_badan() -> float:
-	return player_body.faktor_laju() if player_body.has_method("faktor_laju") else 1.0
+	return player_body.faktor_laju()
 
 func _atur_gerak(masukan: Vector2, delta: float) -> void:
 	if not is_moving:
@@ -341,7 +285,7 @@ func _atur_gerak(masukan: Vector2, delta: float) -> void:
 
 	if move_state == MoveState.SPRINT:
 		_jeda_tenaga = STAMINA_JEDA
-		stamina -= STAMINA_DRAIN * delta * (1.0 + _beban() * 0.5)
+		stamina -= STAMINA_DRAIN * delta
 		if stamina <= 0.0:
 			stamina = 0.0
 			stamina_exhausted = true
@@ -352,9 +296,6 @@ func _atur_gerak(masukan: Vector2, delta: float) -> void:
 			stamina = minf(stamina + STAMINA_REGEN * delta, STAMINA_MAX)
 			if stamina_exhausted and stamina >= STAMINA_RECOVER_THRESHOLD:
 				stamina_exhausted = false
-
-func _beban() -> float:
-	return player_body.beban() if player_body.has_method("beban") else 0.0
 
 func _atur_jongkok(delta: float) -> void:
 	var mau := _jongkok_tetap if Settings.crouch_toggle else Input.is_action_pressed("crouch")
@@ -401,7 +342,7 @@ func _periksa_tabrakan(mau: Vector3) -> void:
 		_normal_batang = n.normalized()
 		_ingat_batang = 0.14
 
-## Undakan rendah (lantai pondok, papan jembatan) dinaiki tanpa berhenti; kameranya menyusul halus.
+## Undakan rendah (ambang pintu, papan jembatan) dinaiki tanpa berhenti; kameranya menyusul halus.
 func _naik_undakan(mau: Vector3, laju: float, delta: float) -> void:
 	# cukup jauh supaya dasar kapsulnya bertumpu di atas undakan, bukan tergelincir di tepinya
 	var maju := mau.normalized() * maxf(laju * delta, 0.12)
@@ -453,7 +394,7 @@ func _langkah(_delta: float) -> void:
 	if _jarak_langkah < panjang:
 		return
 	_jarak_langkah = 0.0
-	var di_air := bool(player_body.get("is_in_water"))
+	var di_air := player_body.is_in_water
 	var keras := NoiseManager.LOUDNESS_WALK_STEP
 	var db := -13.0
 	match move_state:
@@ -476,7 +417,7 @@ func _bunyi_langkah() -> String:
 	return "langkah"
 
 func _redam_langkah() -> float:
-	return 0.55 if GameState.punya_alat("sepatu") else 1.0
+	return 1.0
 
 # ===================== KAMERA =====================
 func _process(delta: float) -> void:
@@ -504,7 +445,7 @@ func _susun_kamera(delta: float) -> void:
 	# ikut dihaluskan di antara dua langkah fisika, sama seperti letak badannya
 	var undak := lerpf(_undak_lalu, _undak, Engine.get_physics_interpolation_fraction())
 	_mata = lerpf(_mata, _tinggi_mata(), 1.0 - exp(-delta * (16.0 if input_locked else 30.0))) if delta > 0.0 else _tinggi_mata()
-	var air := -0.32 if bool(player_body.get("is_in_water")) and player_body.is_on_floor() else 0.0
+	var air := -0.32 if player_body.is_in_water and player_body.is_on_floor() else 0.0
 	_mata_tambahan = lerpf(_mata_tambahan, air, 1.0 - exp(-delta * 7.0))
 	_hentak = _hentak.lerp(Vector2.ZERO, 1.0 - exp(-delta * 11.0))
 
@@ -532,88 +473,16 @@ func setelah_dipindah() -> void:
 	_susun_kamera(0.0)
 
 # ===================== ALAT DI TANGAN =====================
-func _alat(t: Tool) -> Node3D:
-	match t:
-		Tool.EGREK: return egrek_node
-		Tool.TOJOK: return tojok_node
-		_: return ketapel_node
-
-func switch_tool(new_tool: Tool) -> void:
-	if current_tool == new_tool:
-		return
-	var lama := _alat(current_tool)
-	if lama:
-		lama.visible = false
-	current_tool = new_tool
-	var baru := _alat(new_tool)
-	if baru:
-		baru.visible = true
-	_ganti = 0.0
-	_jangkau = 0.0
-	Bunyi.ui("semak", -20.0, 1.5)
-
 func _gerak_alat(delta: float) -> void:
 	_ganti = move_toward(_ganti, 1.0, delta * 7.0)
 	_ayun = _ayun.lerp(Vector2.ZERO, 1.0 - exp(-delta * 10.0))
-	_tusuk = move_toward(_tusuk, 0.0, delta * 5.5)
 	_sentak = move_toward(_sentak, 0.0, delta * 3.2)
 	# alat tertinggal sedikit di belakang putaran kamera, dan turun dulu saat diganti
 	var masuk := smoothstep(0.0, 1.0, _ganti)
 	var bawa := Vector3(-_ayun.x, _ayun.y, 0.0) * 0.55 + Vector3(0.0, -0.55 * (1.0 - masuk), 0.0)
 	if Settings.camera_bob:
 		bawa += Vector3(cos(_fase) * 0.007, -absf(sin(_fase)) * 0.011, 0.0) * _kuat_goyang
-	match current_tool:
-		Tool.EGREK:
-			_pose_egrek(delta, bawa)
-		Tool.TOJOK:
-			if tojok_node:
-				var maju := sin(clampf(_tusuk, 0.0, 1.0) * PI) * 0.34
-				tojok_node.position = TOJOK_POSISI + bawa + Vector3(-0.07 * maju, 0.02 * maju, -maju)
-				tojok_node.rotation_degrees = TOJOK_PUTAR
-		Tool.KETAPEL:
-			if ketapel_node:
-				ketapel_node.position = KETAPEL_POSISI + bawa + Vector3(0.0, 0.0, _sentak * 0.08)
-
-func _pose_egrek(delta: float, bawa: Vector3) -> void:
-	if egrek_node == null:
-		return
-	var tuju := clampf(rad_to_deg(pitch) / 35.0, 0.0, 1.0)
-	if titik_kerja != Vector3.INF:
-		tuju = 1.0
-		_titik_terakhir = titik_kerja
-	_naik = lerpf(_naik, tuju, 1.0 - exp(-delta * 11.0))
-	_jangkau = move_toward(_jangkau, 1.0 if sedang_memotong or _sentak > 0.35 else 0.0, delta * 8.0)
-	_gerak_kerja += delta * (17.0 if sedang_memotong else 0.0)
-
-	var putar := EGREK_DOWN_ROTATION.lerp(EGREK_UP_ROTATION, _naik)
-	var diam := Transform3D(Basis.from_euler(Vector3(deg_to_rad(putar.x), deg_to_rad(putar.y), deg_to_rad(putar.z))),
-		EGREK_DOWN_POSITION.lerp(EGREK_UP_POSITION, _naik) + bawa)
-	if _jangkau > 0.0 and _titik_terakhir != Vector3.INF:
-		diam = diam.interpolate_with(_pose_jangkau(), smoothstep(0.0, 1.0, _jangkau))
-	egrek_node.transform = diam
-
-## Galah menjulur dari tangan sampai bilahnya tepat di tangkai yang dipotong.
-func _pose_jangkau() -> Transform3D:
-	# sedikit di depan tandannya, supaya bilah sabitnya kelihatan dan tidak tenggelam di antara buah
-	var titik := camera_node.global_transform.affine_inverse() * _titik_terakhir + Vector3(0.06, 0.10, 0.42)
-	var tangan := Vector3(0.36, -0.50, -0.30)
-	var ke := titik - tangan
-	var y := ke.normalized()
-	var x := (Vector3.RIGHT - y * y.x).normalized()
-	var z := x.cross(y)
-	var panjang := maxf(1.0, (ke.length() + 0.15) / 3.30)          # galahnya bersambung, bisa memanjang
-	var gergaji := sin(_gerak_kerja) * 0.07 if sedang_memotong else 0.0
-	var tarik := -0.45 * sin(clampf(_sentak, 0.0, 1.0) * PI)
-	return Transform3D(Basis(x, y * panjang, z), titik - y * (1.78 * panjang) + y * (gergaji + tarik))
-
-## Dipanggil InteractionSystem saat sebuah tandan putus atau terambil.
-func hentak_potong() -> void:
-	_sentak = 1.0
-	_hentak.y -= 0.045
-
-func hentak_tusuk() -> void:
-	_tusuk = 1.0
-	_hentak.y -= 0.012
+	ketapel_node.position = KETAPEL_POSISI + bawa + Vector3(0.0, 0.0, _sentak * 0.08)
 
 # ===================== SENTER =====================
 func toggle_flashlight() -> void:
@@ -634,7 +503,7 @@ func _atur_baterai(delta: float) -> void:
 	if flashlight == null:
 		return
 	if flashlight_on:
-		battery -= BATTERY_DRAIN * delta * (0.5 if GameState.punya_alat("baterai") else 1.0)
+		battery -= BATTERY_DRAIN * delta
 		flashlight.light_energy = 6.0 * clampf(battery / 12.0, 0.35, 1.0)
 		if battery <= 0.0:
 			battery = 0.0
@@ -646,13 +515,7 @@ func _atur_baterai(delta: float) -> void:
 
 # ===================== BATU DAN KETAPEL =====================
 func kapasitas_batu() -> int:
-	return 6 if GameState.punya_alat("kantong") else 3
-
-## Di samping truk ada kerikil: tiap kali memuat, kantongnya penuh lagi.
-func isi_batu() -> void:
-	if batu < kapasitas_batu():
-		batu = kapasitas_batu()
-		_kabar("stones_full", false)
+	return 3
 
 func throw_stone() -> void:
 	if stone_timer > 0.0 or camera_node == null or semak != null:
@@ -696,39 +559,12 @@ func shoot_ketapel() -> void:
 		NoiseManager.emit_noise(kena["titik"], NoiseManager.LOUDNESS_STONE * 0.6, "batu")
 		Bunyi.di(kena["titik"], "ketapel", -10.0, 30.0, 1.6)
 
-## Bidikan ketapel dimaafkan sedikit: musuh dalam kerucut kecil di sekitar titik tengah tetap kena.
+## Diisi PemainJelajah: apa yang kena batu ketapel, {"musuh": node} atau {"titik": Vector3}.
 func _sapuan_ketapel() -> Dictionary:
-	var asal := camera_node.global_position
-	var arah := -camera_node.global_basis.z
-	var ruang := get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(asal, asal + arah * KETAPEL_RANGE, 1, [player_body.get_rid()])
-	var dinding := ruang.intersect_ray(q)
-	var batas := asal.distance_to(dinding["position"]) if dinding else KETAPEL_RANGE
-	var terbaik: Node3D = null
-	var sudut_terbaik := deg_to_rad(4.0)
-	for grup in ["harvester_npc", "wild_boar"]:
-		for m in get_tree().get_nodes_in_group(grup):
-			var badan := m as Node3D
-			if badan == null or not badan.visible:
-				continue
-			var tengah := badan.global_position + Vector3.UP * (1.2 if grup == "harvester_npc" else 0.6)
-			var ke := tengah - asal
-			if ke.length() > batas + 0.8:
-				continue
-			var sudut := arah.angle_to(ke) - atan(0.45 / maxf(ke.length(), 0.5))
-			if sudut < sudut_terbaik:
-				sudut_terbaik = sudut
-				terbaik = badan
-	if terbaik:
-		return {"musuh": terbaik}
-	return {"titik": dinding["position"]} if dinding else {}
+	return {}
 
-func _kabar(kunci: String, gagal: bool = true) -> void:
-	var ui := get_tree().get_first_node_in_group("ui_manager")
-	if ui:
-		ui.show_notification(Loc.t(kunci))
-	if gagal:
-		Bunyi.ui("saklar", -8.0, 0.7)
+func _kabar(_kunci: String, _gagal: bool = true) -> void:
+	pass
 
 # ===================== SEMBUNYI =====================
 var _dari := Vector3.ZERO
@@ -826,25 +662,9 @@ func set_in_bush(value: bool) -> void:
 func is_hidden() -> bool:
 	return (bersembunyi() or (in_bush and is_crouching())) and not flashlight_on
 
-## Seberapa mudah player terlihat musuh (0 = tak terlihat, 1 = sangat mencolok).
+## Seberapa mudah pemain terlihat (0 tidak terlihat, 1 mencolok). Lihat PemainJelajah.
 func get_visibility() -> float:
-	if is_hidden():
-		return 0.0
-	var vis := 0.5
-	match move_state:
-		MoveState.CROUCH:
-			vis = 0.22
-		MoveState.SPRINT:
-			vis = 0.7
-	if not is_moving:
-		vis *= 0.8
-	if in_bush:
-		vis *= 0.5
-	# di bawah lampu pondok, jongkok pun kelihatan
-	var pondok := get_tree().get_first_node_in_group("madman_home") as Pondok
-	if pondok:
-		vis = maxf(vis, 0.7 * pondok.cahaya_di(player_body.global_position))
-	return 1.0 if flashlight_on else vis
+	return 0.0 if is_hidden() else 0.5
 
 func get_stamina_ratio() -> float:
 	return stamina / STAMINA_MAX
@@ -855,23 +675,12 @@ func is_stamina_exhausted() -> bool:
 func get_battery_ratio() -> float:
 	return battery / BATTERY_MAX
 
-func is_egrek_active() -> bool:
-	return current_tool == Tool.EGREK
-
-func is_tojok_active() -> bool:
-	return current_tool == Tool.TOJOK
-
 func is_ketapel_active() -> bool:
-	return current_tool == Tool.KETAPEL
-
-func get_current_tool() -> Tool:
-	return current_tool
+	return false
 
 # ===================== DIKUNCI DAN DIPAKSA MENATAP =====================
 func lock_input(locked: bool) -> void:
 	input_locked = locked
-	titik_kerja = Vector3.INF
-	sedang_memotong = false
 	if locked:
 		if player_body:
 			player_body.velocity = Vector3.ZERO
@@ -880,8 +689,7 @@ func lock_input(locked: bool) -> void:
 		_tatap_ke = Vector3.INF
 		_tinggi_jatuh = -1.0
 
-## Tertangkap: pandangan dipaksa ke wajah si penangkap. Yang diterkam satwa sekaligus terjatuh,
-## jadi kameranya turun sampai sejajar moncong (tinggi >= 0).
+## Pandangan dipaksa ke titik ini. tinggi >= 0: kameranya turun ke ketinggian itu.
 func snap_look_at(target_pos: Vector3, tinggi: float = -1.0) -> void:
 	_tatap_ke = target_pos
 	_tinggi_jatuh = tinggi

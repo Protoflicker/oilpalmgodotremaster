@@ -1,6 +1,6 @@
 extends Control
 ## Panel pengaturan: volume, mouse, lebar pandangan, pilihan gerak, bahasa, dan tombol kontrol.
-## Satu scene untuk tiga tempat: di atas menu utama, di dalam menu jeda (UIManager), dan
+## Satu scene untuk tiga tempat: di atas menu utama, di dalam menu jeda (HudJelajah), dan
 ## bila dijalankan sendiri. Pemakainya mendengarkan sinyal ditutup.
 
 signal ditutup
@@ -106,7 +106,7 @@ func _input(event: InputEvent) -> void:
 		_segarkan()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel") and get_tree().current_scene is not Node3D:
-		_on_back_pressed()             # di dalam level, Esc sudah diurus UIManager
+		_on_back_pressed()             # di dalam permainan, Esc sudah diurus HudJelajah
 		get_viewport().set_input_as_handled()
 
 # ===================== LAINNYA =====================

@@ -1,0 +1,151 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "437e537497bc9ff7f9c4989f7ac63349"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Badan"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Badan",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 865,
+			"max": [
+				0.18512840569019318,
+				0.2821901738643646,
+				0.13500000536441803
+			],
+			"min": [
+				-0.13500000536441803,
+				-0.00013023415522184223,
+				-0.13500000536441803
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 865,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 865,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 865,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 865,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 1308,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 10380,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 10380,
+			"byteOffset": 10380,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 6920,
+			"byteOffset": 20760,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 6920,
+			"byteOffset": 27680,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 6920,
+			"byteOffset": 34600,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 2616,
+			"byteOffset": 41520,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 44136,
+			"uri": "Kompor_Minyak.bin"
+		}
+	]
+}

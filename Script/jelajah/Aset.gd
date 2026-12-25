@@ -34,6 +34,13 @@ const UKURAN := {
 	"Rantai_Gerbang": Vector3(1.1, 0.3, 0.1), "Papan_Tulis_Tangan": Vector3(0.9, 1.3, 0.08), "Lampu_Gantung": Vector3(0.36, 0.6, 0.36), "Lampu_Dinding": Vector3(0.2, 0.3, 0.3),
 	"Pintu": Vector3(0.95, 2.1, 0.2), "Pintu_Papan": Vector3(0.95, 2.1, 0.2), "Pintu_Gudang": Vector3(2.6, 2.8, 0.2), "Pintu_Besi": Vector3(0.9, 1.85, 0.2),
 	"Jendela": Vector3(1.0, 1.15, 0.22), "Palang": Vector3(1.3, 1.15, 0.06), "Palka": Vector3(0.9, 0.06, 0.9), "Mandor": Vector3(0.5, 1.76, 0.4), "Ayam": Vector3(0.2, 0.35, 0.3),
+	"Kalender": Vector3(0.34, 0.5, 0.02), "Baju_Gantung": Vector3(0.56, 0.78, 0.14), "Truk_Mainan": Vector3(0.14, 0.14, 0.3), "Bola": Vector3(0.22, 0.22, 0.22),
+	"Sajadah": Vector3(0.62, 0.015, 1.1), "Gitar": Vector3(0.38, 1.0, 0.14), "Kompor_Minyak": Vector3(0.28, 0.3, 0.28), "Cermin": Vector3(0.3, 0.42, 0.03),
+	"Raut_Bambu": Vector3(0.8, 0.14, 0.6), "Sepatu_Merah": Vector3(0.3, 0.13, 0.2), "Sangkar": Vector3(0.3, 0.46, 0.3), "Topi_Jaga": Vector3(0.26, 0.14, 0.28),
+	"Kaset": Vector3(0.3, 0.16, 0.2), "Komik": Vector3(0.16, 0.03, 0.22), "Baju_Kerja": Vector3(0.56, 0.78, 0.14), "Baju_Batik": Vector3(0.56, 0.78, 0.14), "Baju_Putih": Vector3(0.56, 0.78, 0.14),
+	"Bingkisan_A": Vector3(0.35, 0.13, 0.27), "Bingkisan_B": Vector3(0.26, 0.25, 0.26), "Bingkisan_C": Vector3(0.47, 0.1, 0.23), "Bingkisan_Buka": Vector3(0.4, 0.05, 0.4),
+	"Kotak_Surat": Vector3(0.36, 0.2, 0.25), "Gelang_Kunci": Vector3(0.2, 0.16, 0.03), "Jam_Tangan": Vector3(0.04, 0.02, 0.2), "Hp": Vector3(0.05, 0.11, 0.02),
+	"Telepon_Engkol": Vector3(0.28, 0.2, 0.18), "Senter": Vector3(0.06, 0.06, 0.2), "Ganjal": Vector3(0.32, 0.2, 0.22), "Tikar": Vector3(1.8, 0.02, 1.24), "Bedug": Vector3(1.0, 1.35, 1.2),
 }
 
 static var _bahan_dalam: Material = null

@@ -1,6 +1,5 @@
 extends Control
 ## Menu utama. Gambarnya adegan 3D (LatarMenu.gd); tulisannya komponen cukil di Script/ui/.
-## Permainan utamanya rumah mandor (Script/jelajah); empat kebun berjatah ada di "Kerja malam".
 
 @onready var daftar: Control = $Daftar
 @onready var pengaturan: Control = $Pengaturan
@@ -34,7 +33,6 @@ func _cetak_ulang() -> void:
 func _apply_localization(_lang: String = "") -> void:
 	%ContinueButton.text = Cerita.t("lanjut") % Jelajah.malam_simpanan()
 	%StartButton.text = Cerita.t("mulai_baru")
-	%NightButton.text = Cerita.t("kerja_malam")
 	%OptionButton.text = Loc.t("settings")
 	%QuitButton.text = Loc.t("quit")
 
@@ -46,9 +44,6 @@ func _on_start_button_pressed() -> void:
 		_tanyakan()
 	else:
 		Jelajah.masuk(true)
-
-func _on_night_button_pressed() -> void:
-	GameState.go_to_level_list()
 
 ## Simpanan lama hilang kalau mulai baru, jadi ditanyakan dulu.
 func _tanyakan() -> void:

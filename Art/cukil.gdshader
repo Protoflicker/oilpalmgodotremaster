@@ -13,14 +13,17 @@ uniform float haze : hint_range(0.0, 1.0) = 1.0;
 uniform float langit : hint_range(0.0, 1.0) = 1.0;        // cahaya langit yang sampai ke sini; di dalam rumah tinggal sebagian
 
 void fragment() {
-	v_cut = ck_prepare(UV, mark_aspect, mark_width, scatter);
-	v_cut.x = mix(v_cut.x, 0.22, clean);
+	float d = length(VERTEX);
+	v_cut = ck_prepare(UV, mark_aspect, mark_width, scatter, d);
+	v_cut.z *= 1.0 - clean;
 	vec3 a = ck_lin(COLOR.rgb * tint.rgb);
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	float h = ck_layers(v_cut, length(VERTEX)) * haze;
-	ALBEDO = a * (1.0 - h);
-	vec3 redup = mix(ck_lin(ck_ink.rgb), ck_sky_part(v_cut, a, wn), langit);
-	EMISSION = mix(redup + a * glow, ck_lin(ck_haze.rgb), h);
+	vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec4 h = ck_distance(d, wp - CAMERA_POSITION_WORLD, wp.y);
+	h.a *= haze;
+	ALBEDO = a * (1.0 - h.a);
+	vec3 redup = mix(ck_lin(ck_ink.rgb), ck_sky_part(a, wn), langit);
+	EMISSION = mix(redup + a * glow, h.rgb, h.a);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }
@@ -29,6 +32,5 @@ void light() {
 	float power = max(LIGHT_COLOR.r, max(LIGHT_COLOR.g, LIGHT_COLOR.b)) / PI;
 	vec3 hue = LIGHT_COLOR / max(power * PI, 1e-4);
 	float e = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION * power;
-	// dua papan yang dicetak bertumpuk: nada tengah dan nada terang
-	DIFFUSE_LIGHT += hue * (ck_tone(v_cut, e, 0.02, 0.34) * 0.42 + ck_tone(v_cut, e, 0.34, 1.05) * 0.58);
+	DIFFUSE_LIGHT += hue * ck_tone(v_cut, e);
 }

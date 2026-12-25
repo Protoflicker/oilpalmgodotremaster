@@ -1,0 +1,259 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "4450191b0dbda41df3b8ffc3bb519e92"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Badan"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		},
+		{
+			"doubleSided": true,
+			"name": "CukilCat",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Badan",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				},
+				{
+					"attributes": {
+						"POSITION": 6,
+						"NORMAL": 7,
+						"TEXCOORD_0": 8,
+						"TEXCOORD_1": 9,
+						"COLOR_0": 10
+					},
+					"indices": 11,
+					"material": 1
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 496,
+			"max": [
+				0.22215838730335236,
+				0.10000000149011612,
+				0.10249999910593033
+			],
+			"min": [
+				-0.14749999344348907,
+				0,
+				-0.3593815565109253
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 496,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 496,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 496,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 496,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 816,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5126,
+			"count": 146,
+			"max": [
+				0.14499999582767487,
+				0.07500000298023224,
+				0.10360000282526016
+			],
+			"min": [
+				-0.14499999582767487,
+				0.006000000052154064,
+				-0.10000000149011612
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5126,
+			"count": 146,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 8,
+			"componentType": 5126,
+			"count": 146,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 9,
+			"componentType": 5126,
+			"count": 146,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 10,
+			"componentType": 5123,
+			"count": 146,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 11,
+			"componentType": 5123,
+			"count": 195,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 5952,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 5952,
+			"byteOffset": 5952,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3968,
+			"byteOffset": 11904,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3968,
+			"byteOffset": 15872,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3968,
+			"byteOffset": 19840,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1632,
+			"byteOffset": 23808,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1752,
+			"byteOffset": 25440,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1752,
+			"byteOffset": 27192,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1168,
+			"byteOffset": 28944,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1168,
+			"byteOffset": 30112,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1168,
+			"byteOffset": 31280,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 390,
+			"byteOffset": 32448,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 32840,
+			"uri": "Sepatu_Merah.bin"
+		}
+	]
+}
