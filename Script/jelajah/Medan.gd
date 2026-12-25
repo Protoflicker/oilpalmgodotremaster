@@ -87,7 +87,7 @@ static func siapkan() -> void:
 
 # ===================== MENGHITUNG =====================
 ## Bentuk besarnya sebelum ada yang dibangun orang.
-static func _besar(x: float, z: float) -> float:
+static func _besar(x: float, z: float, rata: float = 5.0, penuh: float = 20.0) -> float:
 	var h := _derau.get_noise_2d(x, z) * 1.5
 	for b: Array in BUKIT:
 		var u := (x - float(b[0])) / float(b[2])
@@ -97,7 +97,7 @@ static func _besar(x: float, z: float) -> float:
 	h += 3.4 * smoothstep(33.0, 58.0, z)
 	var tepi := maxf(maxf(absf(x) - 58.0, -88.0 - z), z - 54.0)
 	h += smoothstep(0.0, 60.0, tepi) * (6.5 + 7.0 * _derau.get_noise_2d(x * 0.6 + 400.0, z * 0.6))
-	return h * smoothstep(5.0, 20.0, absf(z - JALAN_BESAR))
+	return h * smoothstep(rata, penuh, absf(z - JALAN_BESAR))
 
 
 static func _kisi_luar() -> void:
@@ -106,7 +106,8 @@ static func _kisi_luar() -> void:
 	_luar.resize(_kl * n)
 	for j in n:
 		for i in _kl:
-			_luar[j * _kl + i] = _besar(LUAR.position.x + i * PETAK, LUAR.position.y + j * PETAK)
+			# selnya dua puluh meter: jalurnya dilebarkan supaya jalan besarnya tetap rata
+			_luar[j * _kl + i] = _besar(LUAR.position.x + i * PETAK, LUAR.position.y + j * PETAK, 16.0, 38.0)
 
 
 ## Kisi rapat: dihitung tiap empat meter, lalu dihaluskan ke satu meter. Lereng yang ditanami

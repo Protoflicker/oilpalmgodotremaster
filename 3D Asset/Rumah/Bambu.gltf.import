@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://db3ovwyb7s6hh"
+path="res://.godot/imported/Bambu.gltf-24320dcd91cf3ae45a3f7f53bc4ebe2e.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Bambu.gltf"
+dest_files=["res://.godot/imported/Bambu.gltf-24320dcd91cf3ae45a3f7f53bc4ebe2e.scn"]
 
 [params]
 
@@ -38,6 +41,7 @@ _subresources={
 "materials": {
 "CukilDaun": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_daun.tres",
 "use_external/path": "res://Art/bahan/cukil_daun.tres"
 }
 }

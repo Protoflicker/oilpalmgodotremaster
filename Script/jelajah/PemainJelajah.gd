@@ -12,6 +12,8 @@ const EGREK_POSISI := Vector3(0.45, -0.25, -1.4)
 const EGREK_PUTAR := Vector3(-45.5, -70, 80)
 const TOJOK_POSISI := Vector3(0.215, -0.15, -0.735)
 const TOJOK_PUTAR := Vector3(51.5, 90.0, 82.0)
+const KECIL_MATA := 0.71                # umur tujuh tahun
+const KECIL_LAJU := 0.78
 
 var bawaan: Angkat = null
 var terang := 0.0                      # cahaya lampu yang mengenai badan, 0..1
@@ -119,6 +121,8 @@ func faktor_langkah() -> float:
 	if _jatuh > 0.0:
 		return 0.0
 	var f := 0.45 if _lambat > 0.0 else 1.0
+	if Jelajah.kenangan == "k97":
+		f *= KECIL_LAJU
 	if bawaan != null and bawaan.besar():
 		f *= 0.86
 	return f
@@ -533,7 +537,7 @@ func _tinggi_mata() -> float:
 		return (semak as Sembunyi).mata
 	if _jatuh > 0.0 and not input_locked:
 		return 0.42
-	return super()
+	return super() * (KECIL_MATA if Jelajah.kenangan == "k97" else 1.0)
 
 
 # ===================== TERLIHAT =====================

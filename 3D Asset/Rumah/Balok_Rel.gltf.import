@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://ctojprg64gw0c"
+path="res://.godot/imported/Balok_Rel.gltf-ace0fd8464e78706ea5824b479647720.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Balok_Rel.gltf"
+dest_files=["res://.godot/imported/Balok_Rel.gltf-ace0fd8464e78706ea5824b479647720.scn"]
 
 [params]
 
@@ -38,6 +41,7 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 }
 }

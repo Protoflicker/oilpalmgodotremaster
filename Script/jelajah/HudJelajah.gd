@@ -1,7 +1,7 @@
 class_name HudJelajah
 extends CanvasLayer
-## Semua yang digambar di atas permainan rumah mandor: bidikan dan ajakan, arah mandor, kabar pendek,
-## ucapannya, kertas yang dibaca, tas, kartu malam, jeda, dan saat tertangkap.
+## Semua yang digambar di atas permainan: bidikan dan ajakan, arah mandor, tujuan, kabar pendek, yang
+## diucapkan orang, percakapan, kertas yang dibaca, tas, kartu malam, jeda, dan saat tertangkap.
 
 const LEBAR_AJAKAN := 800.0
 const DENGAR := 34.0                   # ucapan mandor terbaca sejauh ini
@@ -21,6 +21,8 @@ var _celah: Celah
 var _kabar: LabelPapan
 var _ucapan: LabelPapan
 var _hint: Ajakan
+var _tujuan: Tujuan
+var cakap: Percakapan
 var _lembar: LembarBaca
 var _buku: BukuJelajah
 var _jeda: Control
@@ -29,6 +31,7 @@ var _tombol: Dictionary = {}           # nama -> TombolCukil di menu jeda
 var _kartu: ColorRect
 var _kartu_judul: Label
 var _kartu_isi: Label
+var _kartu_ringkas: Label
 
 var _sisa_kabar := 0.0
 var _sisa_ucapan := 0.0
@@ -37,11 +40,15 @@ var _kembali_ke_buku := false
 var _dijeda := false
 var _kartu_naik := false
 var _tertangkap := false
+var _bicara := false
 var _antre_petunjuk: Array = []        # [kunci, aksi yang tombolnya disebut]
 var _petunjuk_kini := ""
 var _petunjuk_aksi: Array = []
 var _sisa_petunjuk := 0.0
 var _waktu_cek := 0.0
+var _baca_tujuan := 0.0
+var _kunci_tujuan := ""
+var _teks_tujuan := ""
 var _awal := Vector3.ZERO
 var _mode_tikus := Input.MOUSE_MODE_CAPTURED
 
@@ -84,11 +91,15 @@ func _ready() -> void:
 	_taruh(_alat, _main, Control.PRESET_BOTTOM_LEFT, Rect2(48, -238, 460, 190))
 	_hint = Ajakan.new()
 	_taruh(_hint, _main, Control.PRESET_CENTER_BOTTOM, Rect2(-520, -118, 1040, 66))
-	_kabar = _label(Papan.Jenis.TINTA, 30, Control.PRESET_TOP_LEFT, Rect2(70, 58, 0, 0))
+	_tujuan = Tujuan.new()
+	_taruh(_tujuan, _main, Control.PRESET_TOP_LEFT, Rect2(44, 34, 1100, 110))
+	_kabar = _label(Papan.Jenis.TINTA, 30, Control.PRESET_TOP_LEFT, Rect2(70, 132, 0, 0))
 	_ucapan = _label(Papan.Jenis.KERTAS, 34, Control.PRESET_CENTER_BOTTOM, Rect2(0, -226, 0, 0))
 	for n: Control in [_ajakan, _ajakan2, _hint, _kabar, _ucapan]:
 		n.visible = false
 
+	cakap = Percakapan.new()
+	_akar.add_child(cakap)
 	_lembar = LembarBaca.new()
 	_taruh(_lembar, _akar, Control.PRESET_FULL_RECT)
 	_lembar.ditutup.connect(_lembar_ditutup)
@@ -137,6 +148,7 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
 	var p := j.pemain
+	_alat.visible = j.kisah == null
 	_alat.atur(p, delta)
 	_bidik.ketapel = p.is_ketapel_active()
 	_bidik.visible = p.semak == null or p.semak is HidingBush
@@ -152,7 +164,15 @@ func _process(delta: float) -> void:
 	if _sisa_ucapan > 0.0:
 		_sisa_ucapan -= delta
 		_ucapan.visible = _sisa_ucapan > 0.0
-	_atur_petunjuk(delta)
+	if not _bicara:
+		_baca_tujuan -= delta
+		if _baca_tujuan <= 0.0:
+			_baca_tujuan = 0.25
+			_kunci_tujuan = Alur.tujuan() if j.kisah == null else j.kisah.tujuan
+			_teks_tujuan = Alur.kalimat(_kunci_tujuan) if j.kisah == null else j.kisah.kalimat_tujuan()
+		_tujuan.atur(_kunci_tujuan, _teks_tujuan, delta)
+		if j.kisah == null:
+			_atur_petunjuk(delta)
 
 
 func _sudut_ke(titik: Vector3) -> float:
@@ -163,6 +183,7 @@ func _sudut_ke(titik: Vector3) -> float:
 
 func _perbarui_ancaman(j: Jelajah, _p: PemainJelajah) -> void:
 	var m := j.mandor
+	_indera.visible = m.tahap != Mandor.Tahap.ADEGAN
 	var tingkat := m.get_detection_level()
 	var keadaan := m.get_alert_state()
 	_indera.atur(tingkat, keadaan, true)
@@ -220,10 +241,33 @@ func kabar(teks: String, lama: float = 3.0) -> void:
 func ucapan(teks: String, dari: Vector3) -> void:
 	if Jelajah.ini.badan.global_position.distance_to(dari) > DENGAR:
 		return
+	gumam(teks, 1.5 + teks.length() * 0.05)
+
+
+## Yang ia katakan kepada dirinya sendiri, atau kepada orang lain. Didengar atau tidaknya sudah dihitung
+## Babak.gd.
+func gumam(teks: String, lama: float) -> void:
 	_ucapan.text = "\u201c%s\u201d" % teks
-	_ucapan.reset_size()
+	var lebar := minf(Cetak.lebar_teks(Cetak.TEKS, _ucapan.text, 34) + 4.0, 1180.0)
+	_ucapan.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if lebar >= 1180.0 else TextServer.AUTOWRAP_OFF
+	_ucapan.offset_left = -lebar * 0.5
+	_ucapan.offset_right = lebar * 0.5
+	_ucapan.offset_top = -178.0 - Cetak.TEKS.get_multiline_string_size(_ucapan.text, HORIZONTAL_ALIGNMENT_CENTER, lebar, 34).y
+	_ucapan.offset_bottom = -178.0
 	_ucapan.visible = true
-	_sisa_ucapan = 1.5 + teks.length() * 0.05
+	_sisa_ucapan = lama
+
+
+# ===================== PERCAKAPAN =====================
+## Selama orang bicara berhadapan, yang tampak hanya pita percakapannya.
+func bicara(ya: bool) -> void:
+	_bicara = ya
+	_main.visible = not ya and not menutupi()
+	if ya:
+		_ucapan.visible = false
+		_sisa_ucapan = 0.0
+		hapus_ajakan()
+		hapus_tanda()
 
 
 # dipanggil skrip lama lewat grup "ui_manager"
@@ -307,6 +351,7 @@ func menutupi() -> bool:
 func _hentikan() -> void:
 	get_tree().paused = true
 	_main.visible = false
+	cakap.visible = false
 	hapus_ajakan()
 	hapus_tanda()
 
@@ -316,7 +361,8 @@ func _lanjutkan(tikus: bool = true) -> void:
 	await get_tree().process_frame
 	if _lembar.visible or _buku.visible or _dijeda or _tertangkap:
 		return
-	_main.visible = true
+	_main.visible = not _bicara
+	cakap.visible = _bicara
 	get_tree().paused = false
 	if tikus:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -338,7 +384,19 @@ func baca_papan(teks: String) -> void:
 	_lembar.buka(LembarBaca.Gaya.PAPAN, "", teks)
 
 
-## Buku di ruang bawah tanah. Ditunggu sampai ditutup.
+## Sesuatu yang bukan milik regu malam: bingkisan dan kartu ucapannya.
+func baca_barang(judul: String, isi: String) -> void:
+	_hentikan()
+	_lembar.buka(LembarBaca.Gaya.BARANG, judul, isi)
+
+
+## Surat balasan dari keluarga satu orang.
+func baca_surat(siapa: String) -> void:
+	_hentikan()
+	_lembar.buka(LembarBaca.Gaya.KERTAS, Cerita.t("n_" + siapa), Cerita.isi("r_" + siapa))
+
+
+## Selembar tulisan di tengah sebuah adegan. Ditunggu sampai ditutup.
 func baca_buku(teks: String) -> void:
 	_hentikan()
 	_lembar.buka(LembarBaca.Gaya.KERTAS, "", teks)
@@ -371,6 +429,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var j := Jelajah.ini
 	if j == null or _kartu_naik or _tertangkap or j.selesai or _lembar.visible or _buku.visible:
 		return
+	if _bicara and not _dijeda and event.is_action_pressed("task_list"):
+		return
+	if j.kisah != null and j.kisah.berakhir:
+		return
 	if _dijeda:
 		if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
@@ -379,7 +441,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				_lepas_jeda()
 		return
-	if event.is_action_pressed("task_list"):
+	if event.is_action_pressed("task_list") and j.kisah == null:
 		get_viewport().set_input_as_handled()
 		_buka_tas()
 	elif Settings.minta_jeda(event):
@@ -403,7 +465,10 @@ func _buat_jeda() -> void:
 	var kotak := VBoxContainer.new()
 	kotak.add_theme_constant_override("separation", 12)
 	_taruh(kotak, _jeda, Control.PRESET_TOP_LEFT, Rect2(70, 330, 520, 400))
-	for d: Array in [["terus", _lepas_jeda], ["pengaturan", _buka_opsi], ["ke_menu", _ke_menu]]:
+	var isi: Array = [["terus", _lepas_jeda], ["pengaturan", _buka_opsi], ["ke_menu", _ke_menu]]
+	if Jelajah.kenangan != "":
+		isi.insert(1, ["lewati", _lewati])
+	for d: Array in isi:
 		var b := TombolCukil.new()
 		b.name = d[0]
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -455,7 +520,14 @@ func _tutup_opsi() -> void:
 	(_tombol["pengaturan"] as Button).grab_focus()
 
 
+## Kenangan boleh dilewati: faktanya tetap dicatat dan ceritanya jalan terus.
+func _lewati() -> void:
+	_lepas_jeda()
+	Jelajah.ini.kisah.lewati()
+
+
 func _ke_menu() -> void:
+	Jelajah.kenangan = ""                  # kenangannya diulang nanti, dari pemicunya
 	Jelajah.ini.simpan()
 	Jelajah.ini.selesai = true
 	GameState.go_to_menu()
@@ -477,54 +549,110 @@ func _buat_kartu() -> void:
 	_kartu_judul.add_theme_font_override("font", Cetak.TEBAL)
 	_kartu_judul.add_theme_font_size_override("font_size", 128)
 	_kartu_judul.add_theme_color_override("font_color", Cetak.terang())
-	_taruh(_kartu_judul, _kartu, Control.PRESET_CENTER, Rect2(-800, -140, 1600, 170))
+	_taruh(_kartu_judul, _kartu, Control.PRESET_CENTER, Rect2(-800, -240, 1600, 170))
 	_kartu_isi = Label.new()
 	_kartu_isi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_kartu_isi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_kartu_isi.add_theme_font_override("font", Cetak.TEKS)
 	_kartu_isi.add_theme_font_size_override("font_size", 38)
 	_kartu_isi.add_theme_color_override("font_color", Cetak.terang(0.82))
-	_taruh(_kartu_isi, _kartu, Control.PRESET_CENTER, Rect2(-640, 60, 1280, 160))
+	_taruh(_kartu_isi, _kartu, Control.PRESET_CENTER, Rect2(-640, -50, 1280, 120))
+	_kartu_ringkas = Label.new()
+	_kartu_ringkas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_kartu_ringkas.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_kartu_ringkas.add_theme_font_override("font", Cetak.TEKS)
+	_kartu_ringkas.add_theme_font_size_override("font_size", 30)
+	_kartu_ringkas.add_theme_color_override("font_color", Color(Cetak.KUNING.lerp(Cetak.terang(), 0.5), 0.86))
+	_taruh(_kartu_ringkas, _kartu, Control.PRESET_CENTER, Rect2(-600, 130, 1200, 220))
 	_kartu.visible = false
 
 
-func _isi_kartu(judul: String, isi: String) -> void:
+func _isi_kartu(judul: String, isi: String, ringkas: String = "") -> void:
 	_kartu.color = Cetak.tinta()
 	_kartu_judul.text = judul
 	_kartu_isi.text = isi
+	_kartu_ringkas.text = ringkas
 	_kartu.visible = true
 
 
-## cara: lihat Jelajah.mulai.
+## cara: lihat Jelajah.mulai, atau "kenangan" kalau baru kembali dari sebuah kenangan.
 func awal_malam(cara: String) -> void:
 	var j := Jelajah.ini
 	var n: int = j.data["malam"]
+	var judul: String = Cerita.t("malam") % n
 	var isi := ""
+	var ringkas := Alur.rekap()
 	match cara:
 		"baru":
-			isi = Cerita.t("bangun_1")
+			judul = Cerita.t("kebun")
+			isi = Cerita.t("juni")
+			ringkas = ""
 		"tertangkap":
-			isi = Cerita.t("bangun_%d" % clampi(n, 2, 6))
+			isi = Cerita.t("bangun_%d" % clampi(n, 2, 7))
 		"tidur":
-			isi = Cerita.t("tidur_pagi")
+			isi = Cerita.t("tidur_%d" % ((n - 2) % 5 + 1))
+		"kenangan":
+			judul = ""
+			ringkas = ""
+		"terakhir":
+			judul = Alur.judul_bab()
+			isi = Cerita.t("tanggal_akhir")
 	_kartu_naik = true
 	_main.visible = false
 	j.pemain.lock_input(true)
-	_isi_kartu(Cerita.t("malam") % n, isi)
+	_isi_kartu(judul, isi, ringkas)
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
-	await _tunggu(1.4 if isi == "" else 2.9)
+	await _tunggu(0.5 if judul == "" else (3.0 if ringkas == "" else 3.0 + ringkas.length() * 0.035))
 	if not is_inside_tree():
 		return
+	await buka_kartu()
+	if not is_inside_tree():
+		return
+	_main.visible = not _bicara
+	j.pemain.lock_input(_bicara or j.babak.sedang != "")
+	if cara == "baru":
+		baca_kertas("surat_terakhir")
+
+
+## Kartu pembuka sebuah kenangan: tanggalnya, tempatnya, dan pemain jadi siapa.
+func awal_kenangan(judul: String, isi: String) -> void:
+	_kartu_naik = true
+	_main.visible = false
+	_isi_kartu(judul, isi)
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	await _tunggu(4.2)
+	if not is_inside_tree():
+		return
+	await buka_kartu(1.2)
+	if is_inside_tree():
+		_main.visible = not _bicara
+
+
+## Kartu hitamnya memudar dan dunianya kelihatan.
+func buka_kartu(lama: float = 0.7) -> void:
 	var tw := create_tween()
-	tw.tween_property(_kartu, "modulate:a", 0.0, 0.7)
+	tw.tween_property(_kartu, "modulate:a", 0.0, lama)
 	await tw.finished
+	if not is_inside_tree():
+		return
 	_kartu.visible = false
 	_kartu.modulate.a = 1.0
 	_kartu_naik = false
-	_main.visible = true
-	j.pemain.lock_input(false)
-	if cara == "baru":
-		baca_kertas("surat_terakhir")
+
+
+## Layarnya menutup, dengan atau tanpa tulisan. Dipakai sebelum dan sesudah kenangan.
+func tutup_kartu(judul: String = "", isi: String = "", lama: float = 0.8, warna: Color = Color.TRANSPARENT) -> void:
+	_kartu_naik = true
+	_isi_kartu("", "")
+	if warna.a > 0.0:
+		_kartu.color = warna
+	_kartu.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(_kartu, "modulate:a", 1.0, lama)
+	await tw.finished
+	_main.visible = false
+	_kartu_judul.text = judul
+	_kartu_isi.text = isi
 
 
 ## Menunggu, tetapi tombol apa pun mempercepatnya.
@@ -554,11 +682,66 @@ func tertangkap() -> void:
 	var tw := create_tween()
 	tw.tween_property(_kartu, "modulate:a", 1.0, 0.55)
 	await tw.finished
-	_kartu_judul.text = Cerita.t("pulang")
+	_kartu_judul.add_theme_font_size_override("font_size", 72)
+	_kartu_judul.text = Cerita.t("pulang_%d" % ((int(Jelajah.ini.data["malam"]) - 1) % 5 + 1))
 	_kartu_judul.modulate.a = 0.0
 	tw = create_tween()
 	tw.tween_property(_kartu_judul, "modulate:a", 1.0, 0.5)
 	await get_tree().create_timer(2.1).timeout
+
+
+# ===================== TUJUAN =====================
+## Satu kalimat di kiri atas: apa yang sedang dicari pemain. Waktu berganti, kertasnya tampak sebentar
+## dan pensilnya terdengar; sesudah itu tinggal tulisan kecil.
+class Tujuan extends Control:
+	const LAMA := 7.0
+	var _kunci := ""
+	var _teks := ""
+	var _umur := 99.0
+	var _tampak := 0.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func atur(kunci: String, teks: String, delta: float) -> void:
+		if kunci != _kunci:
+			_tampak = move_toward(_tampak, 0.0, delta * 3.0)
+			if _tampak > 0.0:
+				queue_redraw()
+				return
+			_kunci = kunci
+			_teks = teks
+			_umur = 0.0
+			if kunci != "":
+				Bunyi.ui("catat", -9.0)
+		elif teks != _teks:                      # bahasanya diganti
+			_teks = teks
+			queue_redraw()
+		if _teks == "":
+			return
+		if _tampak < 1.0 or _umur < LAMA + 1.5:
+			_tampak = minf(_tampak + delta * 2.4, 1.0)
+			_umur += delta
+			queue_redraw()
+
+	func _draw() -> void:
+		if _teks == "" or _tampak <= 0.0:
+			return
+		var baru := 1.0 - smoothstep(LAMA, LAMA + 1.4, _umur)
+		var u := 26
+		var lebar := minf(Cetak.TEKS.get_string_size(_teks, HORIZONTAL_ALIGNMENT_LEFT, -1, u).x + 4.0, 760.0)
+		var tinggi := Cetak.TEKS.get_multiline_string_size(_teks, HORIZONTAL_ALIGNMENT_LEFT, lebar, u).y
+		if baru > 0.01:
+			Cetak.lembar(self, Rect2(0, 0, lebar + 74.0, tinggi + 30.0), Cetak.kertas(baru * _tampak), 91, Vector2(5, 6))
+		var warna := Cetak.tinta(_tampak).lerp(Cetak.terang(0.84 * _tampak), 1.0 - baru)
+		var kaki := 15.0 + Cetak.TEKS.get_ascent(u)
+		if baru < 1.0:
+			draw_multiline_string_outline(Cetak.TEKS, Vector2(50, kaki), _teks, HORIZONTAL_ALIGNMENT_LEFT, lebar, u, -1, 7, Cetak.tinta(0.72 * _tampak * (1.0 - baru)))
+		draw_multiline_string(Cetak.TEKS, Vector2(50, kaki), _teks, HORIZONTAL_ALIGNMENT_LEFT, lebar, u, -1, warna)
+		# kotak kecil yang belum dicentang
+		var k := Rect2(20, kaki - 18.0, 17, 17)
+		for d: Array in [[k.position, Vector2(k.end.x, k.position.y + 1.0)], [Vector2(k.end.x, k.position.y), k.end], [k.end, Vector2(k.position.x, k.end.y - 1.0)], [Vector2(k.position.x, k.end.y), k.position]]:
+			draw_line(d[0], d[1], warna, 2.2, true)
 
 
 # ===================== CELAH =====================

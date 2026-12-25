@@ -65,6 +65,12 @@ func atur_kunci(ya: bool) -> void:
 			_palang.queue_free()
 			_palang = null
 
+## Pintu depan bisa berganti cara menguncinya: dipalang dari dalam, atau digembok dari luar.
+func ganti_kunci(jenis: String, ya: bool = true) -> void:
+	atur_kunci(false)
+	kunci = jenis
+	atur_kunci(ya)
+
 ## Pasang lonceng kecil di atas pintu ini.
 func gantung_lonceng() -> void:
 	if lonceng:
@@ -87,7 +93,9 @@ func ajakan(p: PemainJelajah) -> String:
 		return Cerita.t("buka")
 	match kunci:
 		"palang":
-			return Cerita.t("angkat_palang" if di_dalam(p.player_body.global_position) else "dipalang")
+			if di_dalam(p.player_body.global_position):
+				return Cerita.t("angkat_palang")
+			return Cerita.t("ketuk" if milik_rumah else "dipalang")
 		"rantai", "gembok":
 			return Cerita.t("potong_" + kunci if Jelajah.ini.punya("gunting") else kunci)
 		"kunci_kamar":
@@ -100,7 +108,9 @@ func tahan(p: PemainJelajah) -> float:
 		return 0.0
 	match kunci:
 		"palang":
-			return 0.7 if di_dalam(p.player_body.global_position) else -1.0
+			if di_dalam(p.player_body.global_position):
+				return 0.7
+			return 0.0 if milik_rumah else -1.0
 		"rantai", "gembok":
 			return 1.6 if Jelajah.ini.punya("gunting") else -1.0
 		"kunci_kamar":                 # kunci kamar barak: dari dalam cukup diputar kenopnya
@@ -110,6 +120,10 @@ func tahan(p: PemainJelajah) -> float:
 
 func pakai(p: PemainJelajah) -> void:
 	var pelan := p.is_crouching()
+	if terkunci and kunci == "palang" and milik_rumah and not di_dalam(p.player_body.global_position):
+		Jelajah.ini.amati("pintu_" + id)
+		Jelajah.ini.babak.diketuk(self)
+		return
 	if terkunci:
 		if tahan(p) < 0.0:
 			Bunyi.di(titik(), "pintu_kunci", -6.0, 20.0)
@@ -121,9 +135,12 @@ func pakai(p: PemainJelajah) -> void:
 			NoiseManager.emit_noise(global_position, 15.0, "rantai")
 		else:
 			Bunyi.di(titik(), "kunci", -6.0, 14.0)
-		if kunci != "palang":
-			Jelajah.ini.catat_buka(id)
 		atur_kunci(false)
+		if id == "depan" and kunci == "gembok":
+			Jelajah.ini.data["gembok"].erase("depan")
+			kunci = "palang"
+		elif kunci != "palang":
+			Jelajah.ini.catat_buka(id)
 	if terbuka:
 		tutup(pelan)
 		oleh_pemain = false

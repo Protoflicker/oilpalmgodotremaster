@@ -24,7 +24,7 @@ const UKURAN := {
 	"Gardu": Vector3(3.0, 3.35, 3.0), "Papan_Gambar": Vector3(1.9, 1.15, 0.06), "Selimut": Vector3(1.7, 0.12, 0.8), "Termos": Vector3(0.3, 0.32, 0.2),
 	"Rantang": Vector3(0.18, 0.36, 0.18), "Tas": Vector3(0.45, 0.35, 0.25), "Genset_Tua": Vector3(1.9, 1.25, 0.9), "Tiang_Lampu": Vector3(0.2, 3.2, 0.2),
 	"Pagar_Halaman": Vector3(2.0, 1.15, 0.1), "Ranjang_Barak": Vector3(0.8, 0.46, 1.9), "Sepatu": Vector3(0.26, 0.34, 0.3), "Loker": Vector3(0.42, 1.75, 0.46),
-	"Ketel": Vector3(5.5, 3.3, 2.6), "Tabung_Rebus": Vector3(1.6, 3.6, 1.6), "Lori": Vector3(1.2, 1.3, 2.0), "Rel": Vector3(0.9, 0.1, 2.0),
+	"Ketel": Vector3(5.5, 3.3, 2.6), "Ketel_Utuh": Vector3(4.3, 3.3, 2.6), "Tabung_Rebus": Vector3(1.6, 3.6, 1.6), "Lori": Vector3(1.2, 1.3, 2.0), "Rel": Vector3(0.9, 0.1, 2.0),
 	"Konveyor": Vector3(0.9, 0.55, 2.0), "Panel_Kontrol": Vector3(1.6, 1.25, 0.6), "Jam_Dinding": Vector3(0.5, 0.5, 0.08), "Cerobong": Vector3(1.0, 9.5, 1.0),
 	"Helm": Vector3(0.28, 0.17, 0.32), "Rak_Helm": Vector3(3.6, 0.12, 0.1), "Pipa": Vector3(0.2, 0.2, 2.0), "Menara_Air": Vector3(4.0, 9.6, 4.0),
 	"Kandang_Ayam": Vector3(1.6, 1.3, 1.0), "Jemuran": Vector3(4.0, 1.95, 0.2), "Sumur": Vector3(1.5, 0.8, 1.5), "Sawit_Muda": Vector3(0.4, 1.8, 0.4),
@@ -118,6 +118,9 @@ static func bagian(n: Node, nama: String) -> Node3D:
 	return n.find_child(nama, true, false) as Node3D
 
 
+## Model yang badannya tidak di tengah.
+const GESER := {"Ketel_Utuh": Vector3(-0.62, 0, 0)}
+
 ## Badan padat setinggi modelnya. tinggi < 0: seluruh tingginya.
 static func padat(n: Node3D, nama: String, tinggi: float = -1.0) -> StaticBody3D:
 	var u: Vector3 = UKURAN[nama]
@@ -131,7 +134,7 @@ static func padat(n: Node3D, nama: String, tinggi: float = -1.0) -> StaticBody3D
 	var s := BoxShape3D.new()
 	s.size = u
 	cs.shape = s
-	cs.position.y = u.y * 0.5
+	cs.position = Vector3(0, u.y * 0.5, 0) + (GESER.get(nama, Vector3.ZERO) as Vector3)
 	b.add_child(cs)
 	n.add_child(b)
 	return b

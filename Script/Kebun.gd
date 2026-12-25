@@ -19,6 +19,8 @@ const JARAK_DEKAT := 34.0             # di dalam jarak ini dipakai model rinci
 const PETA_ASAL := Vector2(-256.0, -128.0)
 const PETA_UKURAN := Vector2(512.0, 200.0)
 const PETA_SKALA := 4.0               # piksel per meter
+const LANTAI_PABRIK := Rect2(-51.4, -78.4, 18.8, 12.8)   # selagi pabriknya bekerja tidak ada rumput di dalamnya
+const LAPANGAN := Rect2(-57.0, -9.0, 35.0, 23.5)          # rumputnya dipotong untuk 17 Agustus 1998
 
 # Isi peta tanah (dibaca Art/cukil_tanah.gdshader): merah = tanah terbuka, hijau = bekas roda,
 # biru = air, alfa = goresan searah utara-selatan.
@@ -201,7 +203,7 @@ func _lukis_peta() -> void:
 	var naik := PackedVector2Array()
 	for p: Vector3 in Medan.JALAN_NAIK:
 		naik.append(Vector2(p.x, p.z))
-	for o: float in [-0.95, 0.85]:
+	for o: float in ([-0.95, 0.85] if not _setapak.is_empty() else []):
 		_pita(naik, 0.5, RODA_US, o, 0.04)
 	# tepi kali dan kolam: lumpur
 	for j in Medan.BARIS:
@@ -240,7 +242,7 @@ func _tanah() -> void:
 				cs.shape = mesh.create_trimesh_shape()
 				cs.position = c
 				badan.add_child(cs)
-	var besar := Vector2(100.0, 155.0)
+	var besar := Vector2(100.0, 160.0)     # kelipatan sel Medan, supaya titiknya jatuh di kisi yang sama
 	for i in 6:
 		for j in 4:
 			var r := Rect2(Medan.LUAR.position + Vector2(i, j) * besar, besar)
@@ -446,6 +448,8 @@ func _rumput() -> void:
 				var w := _peta.get_pixelv(px)
 				if w.r > 0.4 or w.b > 0.4 or _lubang.has_point(Vector2(wx, wz)):
 					continue
+				if Halaman.tahun == 1998 and LANTAI_PABRIK.has_point(Vector2(wx, wz)):
+					continue
 				# tepi parit dan kali ditumbuhi ilalang
 				var kali := Medan.jarak_kali(wx, wz)
 				var basah := kali < 6.0 or _peta.get_pixel(px.x, px.y + 4).b > 0.4 or _peta.get_pixel(px.x, px.y - 4).b > 0.4
@@ -457,6 +461,10 @@ func _rumput() -> void:
 				var s := _acak.randf_range(0.8, 1.35)
 				var cs := cos(a) * s
 				var sn := sin(a) * s
+				if Halaman.tahun == 1998 and LAPANGAN.has_point(Vector2(wx, wz)):
+					if r < 0.5:
+						rumput.append_array(PackedFloat32Array([cs * 0.6, 0.0, sn * 0.6, lx, 0.0, s * 0.42, 0.0, Medan.tinggi(wx, wz) - 0.02, -sn * 0.6, 0.0, cs * 0.6, lz]))
+					continue
 				var satu := PackedFloat32Array([cs, 0.0, sn, lx, 0.0, s, 0.0, Medan.tinggi(wx, wz) - 0.02, -sn, 0.0, cs, lz])
 				if (basah and r < 0.6) or (not basah and r > 0.785 and r <= 0.81):
 					ilalang.append_array(satu)
@@ -485,6 +493,8 @@ func _batas_dan_papan() -> void:
 				continue
 			pagar.append(Medan.membentang(p, q))
 	sebar("Pagar", ambil_mesh("Pagar.gltf"), pagar, 0.0, 90.0, false)
+	if Halaman.tahun == 1997:              # portal dan papan-papannya milik kebun
+		return
 	var putar := Basis(Vector3.UP, PI * 0.5)
 	var portal: Array[Transform3D] = [
 		Transform3D(putar, Vector3(batas.position.x, 0.0, Medan.JALAN_BESAR)), Transform3D(putar, Vector3(batas.end.x, 0.0, Medan.JALAN_BESAR))]

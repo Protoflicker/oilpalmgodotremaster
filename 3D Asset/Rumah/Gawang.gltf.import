@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://c7qxeq01ovhr5"
+path="res://.godot/imported/Gawang.gltf-64f2fd58a855de6951e6631b17d6a773.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Gawang.gltf"
+dest_files=["res://.godot/imported/Gawang.gltf-64f2fd58a855de6951e6631b17d6a773.scn"]
 
 [params]
 
@@ -38,6 +41,7 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 }
 }

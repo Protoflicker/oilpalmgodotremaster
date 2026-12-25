@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://dcq6t3o11kg43"
+path="res://.godot/imported/Gapura.gltf-b91e370d0ccd5262ac7e263a63d672d1.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Gapura.gltf"
+dest_files=["res://.godot/imported/Gapura.gltf-b91e370d0ccd5262ac7e263a63d672d1.scn"]
 
 [params]
 
@@ -38,14 +41,17 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilCat": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_cat.tres",
 "use_external/path": "res://Art/bahan/cukil_cat.tres"
 },
 "CukilDaun": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_daun.tres",
 "use_external/path": "res://Art/bahan/cukil_daun.tres"
 }
 }

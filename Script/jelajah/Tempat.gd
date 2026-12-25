@@ -8,7 +8,8 @@ extends RefCounted
 const JAUH := 95.0                     # yang besar-besar kelihatan sampai larut dalam kabut
 const KABEL := Color("#2b2839")
 
-## Tiang listrik: dari jalan besar naik menyusuri jalan ke rumah. Kawat terakhirnya sudah putus.
+## Tiang listrik: dari jalan besar naik menyusuri jalan ke rumah. Tahun 2009 kawat terakhirnya sudah
+## putus, dan di kampung tahun 1997 hanya ada yang di pinggir jalan besar.
 const TIANG_JALAN := [Vector2(-58, 31.4), Vector2(-38, 31.6), Vector2(-18, 31.3), Vector2(2.5, 31.5), Vector2(22, 31.4), Vector2(42, 31.6), Vector2(60, 31.3)]
 const TIANG_NAIK := [Vector2(-7.0, 15.4), Vector2(-9.0, 3.6), Vector2(-12.0, -7.4), Vector2(-12.6, -18.0), Vector2(-9.8, -26.2)]
 
@@ -28,7 +29,8 @@ static func bangun(j: Jelajah) -> void:
 	_lapangan(j)
 	_beringin(j)
 	_rumah_lama(j)
-	_garapan(j)
+	if Halaman.tahun == 2009:
+		_garapan(j)
 	_titian(j)
 	_rel(j)
 	tiang_listrik(j)
@@ -98,6 +100,14 @@ static func _jalan_besar(j: Jelajah) -> void:
 	var w := _taruh(j, "Warung", Medan.di(-14.2, 17.0), 4.0)
 	w.name = "Warung"
 	_padat(w, [[Vector3(3.15, 2.4, 2.15), Vector3(0, 1.2, 0)], [Vector3(3.2, 0.1, 0.42), Vector3(0, 1.0, 1.12)], [Vector3(2.4, 0.47, 0.3), Vector3(-0.1, 0.235, 1.75)]])
+	if Halaman.tahun != 2009:
+		return
+	var kontrak := Halaman.temuan("Kertas", "kertas", "kontraktor", false)
+	(kontrak.get_child(0) as Node3D).rotation_degrees.x = 90.0
+	kontrak.titik_lokal = Vector3(0, 0, 0.04)
+	h.add_child(kontrak)
+	kontrak.position = Vector3(-0.7, 1.25, -0.63)
+	kontrak.rotation_degrees.z = 3.0
 	var k := _taruh(j, "Truk_Karat", Medan.di(3.4, -9.6, -0.12), 196.0)
 	k.name = "Truk_Karat"
 	k.rotation_degrees.z = 2.0
@@ -120,7 +130,8 @@ static func tiang_listrik(induk: Node3D) -> void:
 	badan.collision_mask = 0
 	badan.add_to_group("bangunan")
 	induk.add_child(badan)
-	for g in 2:
+	var kelompok := 1 if Halaman.tahun == 1997 else 2
+	for g in kelompok:
 		var daftar: Array = TIANG_JALAN if g == 0 else TIANG_NAIK
 		for i in daftar.size():
 			var p: Vector2 = daftar[i]
@@ -136,11 +147,11 @@ static func tiang_listrik(induk: Node3D) -> void:
 	Halaman._banyak(induk, "Tiang_Listrik", letak, 130.0)
 	var k := Tukang.new(induk, "Kawat", Transform3D(), 5)
 	var bahan := k.potong("kawat", "luar")
-	for g in 2:
+	for g in kelompok:
 		for i in (puncak[g] as Array).size() - 1:
 			var a: Transform3D = puncak[g][i]
 			var b: Transform3D = puncak[g][i + 1]
-			var putus := g == 1 and i == 3
+			var putus := g == 1 and i == 3 and Halaman.tahun == 2009
 			for s: float in [-0.66, 0.66]:
 				if putus and s > 0.0:          # yang satu ini menjuntai sampai ke tanah
 					var u := a * Vector3(s, 7.3, 0)
@@ -150,7 +161,7 @@ static func tiang_listrik(induk: Node3D) -> void:
 				else:
 					_kawat(k, bahan, a * Vector3(s, 7.3, 0), b * Vector3(s, 7.3, 0), 0.75 + 0.12 * (i % 3))
 	# dari jalan besar ke tiang pertama
-	for s: float in [-0.66, 0.66]:
+	for s: float in ([-0.66, 0.66] if kelompok == 2 else []):
 		_kawat(k, bahan, (puncak[0][3] as Transform3D) * Vector3(0, 7.2, s * 0.5), (puncak[1][0] as Transform3D) * Vector3(s, 7.3, 0), 0.6)
 		_kawat(k, bahan, (puncak[1][4] as Transform3D) * Vector3(s, 7.3, 0), Halaman.LETAK["rumah"] + Vector3(-5.0 + s * 0.3, 6.9, 5.6), 0.35)
 	k.selesai()
@@ -175,10 +186,11 @@ static func _lapangan(j: Jelajah) -> void:
 	for u: Vector2 in [Vector2(-55.6, 13.4), Vector2(-49.4, 14.6), Vector2(-43.2, 14.8), Vector2(-37.0, 14.6), Vector2(-30.8, 14.7), Vector2(-24.6, 13.6), Vector2(-42.6, -5.9), Vector2(-38.4, -5.9)]:
 		umbul.append(Transform3D(Basis(Vector3.UP, sin(u.x * 3.1) * 0.7) * Basis(Vector3.BACK, 0.07 * sin(u.x)), Medan.di(u.x, u.y)))
 	Halaman._banyak(j, "Umbul", umbul, 80.0)
-	for i in 5:                            # sisa hiasan di antara umbul-umbul; satu sudah jatuh
-		if i == 2:
+	var baru := Halaman.tahun != 2009
+	for i in 5:                            # sebelas tahun kemudian satu sudah hilang dan satu jatuh
+		if i == 2 and not baru:
 			continue
-		bentang(j, "Rumbai", umbul[i].origin + Vector3.UP * 2.9, umbul[i + 1].origin + Vector3.UP * (2.9 if i != 3 else 0.35))
+		bentang(j, "Rumbai", umbul[i].origin + Vector3.UP * 2.9, umbul[i + 1].origin + Vector3.UP * (2.9 if i != 3 or baru else 0.35))
 	bentang(j, "Rumbai", umbul[6].origin + Vector3.UP * 3.0, umbul[7].origin + Vector3.UP * 3.0)
 	bentang(j, "Rumbai", p.to_global(Vector3(2.6, 2.95, -1.4)), tb.position + Vector3.UP * 3.3)
 	for d: Array in [[Vector2(-40.0, 13.4), 4.0], [Vector2(-33.8, 13.2), -7.0], [Vector2(-46.4, 13.0), 12.0]]:
@@ -223,6 +235,9 @@ static func _garapan(j: Jelajah) -> void:
 	_padat(e, [[Vector3(2.6, 1.0, 3.5), Vector3(0, 0.5, 0)], [Vector3(2.3, 1.2, 3.0), Vector3(-0.1, 1.5, -0.4)], [Vector3(1.0, 1.4, 1.5), Vector3(0.65, 2.4, 0.3)], [Vector3(0.95, 1.5, 1.2), Vector3(1.05, 0.7, 4.2)]])
 	var p := _taruh(j, "Papan_Proyek", Medan.di(43.4, 11.6), -72.0)
 	_padat(p, [[Vector3(2.4, 2.3, 0.12), Vector3(0, 1.15, 0)]])
+	var baca := Perangkat.baru(p, Vector3(0, 1.5, 0.1), func(_p: PemainJelajah) -> String: return Cerita.t("baca"), func(_p: PemainJelajah) -> void: j.baca("kontraktor"))
+	baca.j_jari = 0.8
+	baca.j_jauh = 4.0
 	var acak := RandomNumberGenerator.new()
 	acak.seed = 7
 	var tunggul: Array[Transform3D] = []
@@ -288,6 +303,10 @@ static func _rel(j: Jelajah) -> void:
 	cs.transform = Transform3D(dasar, (a + b) * 0.5)
 	var h := _taruh(akar, "Penahan_Rel", a + Vector3(0, -0.05, 3.6), 180.0)
 	_padat(h, [[Vector3(1.4, 0.9, 0.3), Vector3(0, 0.45, 0)]])
+	if Halaman.tahun == 2009:
+		var l := LoriRel.new()
+		l.name = "Lori"
+		akar.add_child(l)
 
 
 # ===================== TUMBUHAN SELAIN SAWIT =====================

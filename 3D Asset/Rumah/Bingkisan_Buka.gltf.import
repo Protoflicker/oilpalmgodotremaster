@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://c3axowqp6da3g"
+path="res://.godot/imported/Bingkisan_Buka.gltf-ae32d69ab7660098bfc5960472f5e6d8.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Bingkisan_Buka.gltf"
+dest_files=["res://.godot/imported/Bingkisan_Buka.gltf-ae32d69ab7660098bfc5960472f5e6d8.scn"]
 
 [params]
 
@@ -38,10 +41,12 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilCat": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_cat.tres",
 "use_external/path": "res://Art/bahan/cukil_cat.tres"
 }
 }

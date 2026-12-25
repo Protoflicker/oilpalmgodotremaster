@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://daa4xv3xed7no"
+path="res://.godot/imported/Bus.gltf-d409b3cefd567115b7c57d3caf493760.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Bus.gltf"
+dest_files=["res://.godot/imported/Bus.gltf-d409b3cefd567115b7c57d3caf493760.scn"]
 
 [params]
 
@@ -38,15 +41,18 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
-},
-"CukilNyala": {
-"use_external/enabled": true,
-"use_external/path": "res://Art/bahan/cukil_nyala.tres"
 },
 "CukilCat": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_cat.tres",
 "use_external/path": "res://Art/bahan/cukil_cat.tres"
+},
+"CukilNyala": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_nyala.tres",
+"use_external/path": "res://Art/bahan/cukil_nyala.tres"
 }
 }
 }

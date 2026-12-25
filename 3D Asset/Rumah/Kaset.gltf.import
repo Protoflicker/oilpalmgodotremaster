@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://edy1e0ij5bdd"
+path="res://.godot/imported/Kaset.gltf-85bb47649e9e920d6cc2553e097c6f63.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Kaset.gltf"
+dest_files=["res://.godot/imported/Kaset.gltf-85bb47649e9e920d6cc2553e097c6f63.scn"]
 
 [params]
 
@@ -38,10 +41,12 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilCat": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_cat.tres",
 "use_external/path": "res://Art/bahan/cukil_cat.tres"
 }
 }

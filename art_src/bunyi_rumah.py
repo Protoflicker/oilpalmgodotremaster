@@ -330,7 +330,98 @@ def kebun():
     ulang('pesta', gema(band(np.tanh(x * 0.8), 180, 5200), 0.8, 0.35), 0.6)
 
 
+# ================================================================ the story: voices, the hold tune, memories, the last night
+def cerita():
+    # murmured syllables under the dialogue: a buzz through two vowel resonances
+    for k, (f1, f2, naik) in enumerate(((640, 1080, -6), (430, 820, 5), (380, 1900, 3), (560, 1500, -4))):
+        sec = 0.11
+        x = t(sec)
+        f = 128 + naik * x / sec
+        ph = PI2 * np.cumsum(f * np.ones(len(x))) / SR
+        buzz = sum(np.sin(ph * h) / h ** 0.7 for h in range(1, 26))
+        y = band(buzz, f1 * 0.8, f1 * 1.25) + 0.45 * band(buzz, f2 * 0.88, f2 * 1.14) + 0.25 * band(buzz, 90, 300)
+        save('gumam_%d' % (k + 1), y * np.clip(x / 0.02, 0, 1) * np.clip((sec - x) / 0.045, 0, 1), 0.5)
+    # a pencil making a short note
+    save('catat', place(0.6, [(0, band(noise(0.16), 2600, 8000) * env(int(SR * 0.16), 0.02, 0.06)), (0.17, band(noise(0.1), 2900, 8000) * env(int(SR * 0.1), 0.01, 0.04)), (0.29, band(noise(0.2), 2300, 7600) * env(int(SR * 0.2), 0.02, 0.07))]), 0.35)
+    # sixteen men cheering in a field
+    orang = []
+    for k in range(34):
+        at, sec, f = abs(rng.normal(0.18, 0.2)), rng.uniform(0.7, 1.5), rng.uniform(170, 330)
+        x = t(sec)
+        ph = PI2 * np.cumsum(f * (1 + 0.16 * np.sin(np.pi * np.clip(x / sec, 0, 1)))) / SR
+        v = band(sum(np.sin(ph * h) / h for h in range(1, 12)), 420, 2600)
+        orang.append((at, v / (abs(v).max() + 1e-6) * np.clip(x / 0.12, 0, 1) * np.clip((sec - x) / 0.4, 0, 1) * rng.uniform(0.2, 0.6)))
+    for k in range(60):
+        orang.append((rng.uniform(0.5, 2.4), knock(rng.uniform(900, 1700), 0.05) * rng.uniform(0.1, 0.4)))
+    save('sorak', gema(place(2.9, orang), 0.7, 0.35), 0.6)
+
+    # the estate's tune, whistled by somebody who is busy with something else
+    b = 0.5
+    parts = [(at * b, suling(nada(n + 12), l * b * 0.93, 0.8)) for at, l, n in LAGU[:12]]
+    x = place(32 * b, parts)
+    save('siul', gema(band(x, 700, 5000), 0.8, 0.25), 0.4)
+
+    # what the head office plays while you wait: a toy organ in three, much too cheerful
+    b = 0.36
+    kawan = [(3, 7, 10), (3, 7, 10), (-2, 5, 8), (3, 7, 10), (0, 3, 8), (0, 3, 8), (-2, 2, 5), (-2, 2, 5)] * 2
+    parts = []
+    organ = lambda f, sec, a: (np.sign(np.sin(PI2 * f * t(sec))) * 0.35 + np.sin(PI2 * f * t(sec))) * np.clip(t(sec) / 0.01, 0, 1) * np.clip((sec - t(sec)) / 0.03, 0, 1) * a
+    for bar, ch in enumerate(kawan):
+        o = bar * 3 * b
+        parts += [(o, organ(nada(ch[0]), b * 0.8, 0.5)), (o + b, organ(nada(ch[1]), b * 0.5, 0.25)), (o + b, organ(nada(ch[2]), b * 0.5, 0.25)), (o + 2 * b, organ(nada(ch[1]), b * 0.5, 0.25)), (o + 2 * b, organ(nada(ch[2]), b * 0.5, 0.25))]
+    for at, l, n in ((0, 2, 22), (2, 1, 19), (3, 2, 15), (5, 1, 17), (6, 1, 19), (7, 1, 20), (8, 1, 17), (9, 3, 19), (12, 2, 24), (14, 1, 20), (15, 2, 15), (17, 1, 17), (18, 1, 17), (19, 1, 19), (20, 1, 17), (21, 3, 14),
+                     (24, 2, 22), (26, 1, 19), (27, 2, 15), (29, 1, 17), (30, 1, 19), (31, 1, 20), (32, 1, 17), (33, 3, 15), (36, 1, 20), (37, 1, 24), (38, 1, 20), (39, 1, 19), (40, 1, 15), (41, 1, 12), (42, 1, 14), (43, 1, 17), (44, 1, 14), (45, 3, 15)):
+        parts.append((at * b, organ(nada(n), l * b * 0.92, 0.6)))
+    x = band(lingkar(48 * b, parts), 420, 2900)
+    ulang('lagu_tunggu', np.tanh(x * 1.2) + band(noise(48 * b), 400, 3000)[:len(x)] * 0.02, 0.5)
+
+    # memories: the same tune, quick and warm, two strings and a flute, a hand on a wooden box
+    b = 0.46
+    parts = []
+    for bar, ch in enumerate(KUNCI):
+        o = bar * 4 * b
+        parts.append((o, petik(nada(ch[0] - 24), 1.7, 0.15) * 1.2))
+        parts.append((o + 2.5 * b, petik(nada(ch[2] - 24), 1.0, 0.15) * 0.8))
+        for k, c in enumerate((ch[0], ch[1], ch[2], ch[1] + 12, ch[2], ch[1], ch[0] + 12, ch[2])):
+            parts.append((o + k * 0.5 * b, petik(nada(c), 0.9, 0.45) * (0.42 if k % 2 == 0 else 0.3)))
+        for q, a in ((0, 0.5), (1.5, 0.3), (2, 0.42), (3.5, 0.25)):
+            parts.append((o + q * b, buk(110, 0.16, 0.03, 0.4) * a))
+        for q in (1, 3):
+            parts.append((o + q * b, knock(520, 0.07) * 0.2))
+    for at, l, n in LAGU:
+        parts.append((at * b, suling(nada(n), l * b * 0.95, 0.75)))
+    ulang('kenangan', gema(lingkar(64 * b, parts), 0.9, 0.28), 0.55)
+
+    # the last night: a slow heart, low strings, pieces of the tune far away
+    L = 48.0
+    x = np.arange(int(SR * L)) / SR
+    alas = sum(a * np.sin(PI2 * round(f * L) / L * x + p) for f, a, p in ((55, 1, 0), (82.4, 0.5, 1), (110.2, 0.3, 2), (55.3, 0.8, 0.5))) * (0.6 + 0.4 * np.sin(PI2 * 3 / L * x))
+    parts = []
+    for k in range(24):
+        parts += [(k * 2.0, buk(52, 0.7, 0.16, 0.2) * 1.5), (k * 2.0 + 0.42, buk(48, 0.6, 0.14, 0.1) * 0.8)]
+    for k in range(48):
+        parts.append((k * 1.0 + 0.5, knock(260 if k % 4 else 330, 0.12) * (0.18 if k % 2 else 0.3)))
+    for at, n in ((0, -12), (6, -14), (12, -9), (18, -17), (24, -16), (30, -7), (36, -17), (42, -12)):
+        parts += [(at, petik(nada(n), 5.0, 0.1) * 1.3), (at + 3, petik(nada(n + 7), 3.5, 0.1) * 0.7)]
+    for at, l, n in ((8, 3, 12), (11, 1, 15), (12, 2, 14), (14, 3, 12), (32, 3, 10), (35, 1, 8), (36, 5, 7)):
+        parts.append((at, suling(nada(n - 12), l * 0.98, 0.5)))
+    ulang('malam_akhir', gema(alas * 0.3 + lingkar(L, parts), 1.6, 0.4), 0.55)
+
+    # a drum full of burning paper, and a cart that needs oil
+    letup = [(rng.uniform(0, 4.8), knock(rng.uniform(700, 2600), 0.05) * rng.uniform(0.1, 0.7)) for _ in range(70)]
+    ulang('api', lingkar(5.0, letup + [(0, band(noise(5.0), 90, 700) * (0.6 + 0.25 * np.sin(PI2 * np.arange(int(SR * 5.0)) / SR / 2.5))), (0, band(noise(5.0), 1800, 6000) * 0.12)]), 0.45)
+    ulang('gerobak', lingkar(1.6, [(0, band(noise(1.6), 70, 420) * 0.9), (0.1, derit(0.32, 760, 60) * 0.35), (0.9, derit(0.26, 690, 64) * 0.28), (0.3, buk(95, 0.2, 0.03) * 0.5), (1.12, buk(88, 0.2, 0.03) * 0.4)]), 0.5)
+
+
+# ================================================================ one key at a time, for the letter the player types
+def tik():
+    for i, f in enumerate((1700, 1610, 1830)):
+        save('tik_%d' % (i + 1), gema(place(0.16, [(0, knock(f, 0.07) + metal(2400 + 90 * i, 0.07) * 0.3 + buk(260, 0.07, 0.01)), (0.062, knock(900, 0.05) * 0.22)]), 0.12, 0.12), 0.6)
+    gigi = [(0.02 + 0.021 * k, knock(1250 + 40 * (k % 3), 0.04) * 0.35) for k in range(13)]
+    save('tik_geser', gema(place(0.62, [(0, metal(2093, 0.6, 0.7) * 0.5)] + [(0.1 + a, x) for a, x in gigi] + [(0.42, buk(200, 0.18, 0.02))])), 0.55)
+
+
 if __name__ == '__main__':
-    pilih = sys.argv[2:] if len(sys.argv) > 2 else ['satuan', 'mesin', 'musik', 'kebun']
+    pilih = sys.argv[2:] if len(sys.argv) > 2 else ['satuan', 'mesin', 'musik', 'kebun', 'cerita', 'tik']
     for nama in pilih:
         globals()[nama]()

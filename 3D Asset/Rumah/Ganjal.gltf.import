@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://fvadh5yljted"
+path="res://.godot/imported/Ganjal.gltf-ffff48a7903696ecabd277b4f594b47c.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Ganjal.gltf"
+dest_files=["res://.godot/imported/Ganjal.gltf-ffff48a7903696ecabd277b4f594b47c.scn"]
 
 [params]
 
@@ -38,6 +41,7 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 }
 }

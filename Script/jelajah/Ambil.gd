@@ -22,7 +22,7 @@ func ajakan(_p: PemainJelajah) -> String:
 		"alat":
 			return Cerita.t("ambil") % Cerita.t("alat_" + isi)
 		"milik":
-			return Cerita.t("lihat")
+			return Cerita.t("layangan_turun" if isi == "sarman" and Jelajah.ini.babak.siap_k98() else "lihat")
 	return Cerita.t("baca")
 
 func jari() -> float:

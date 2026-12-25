@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://b68q1h66pfasx"
+path="res://.godot/imported/Kerupuk.gltf-0d6b26aceff324914745830961612ca0.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Kerupuk.gltf"
+dest_files=["res://.godot/imported/Kerupuk.gltf-0d6b26aceff324914745830961612ca0.scn"]
 
 [params]
 
@@ -38,6 +41,7 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 }
 }

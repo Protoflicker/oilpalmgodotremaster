@@ -1,13 +1,16 @@
 class_name SuasanaJelajah
 extends Node
-## Suara yang selalu ada: malam di luar, rumah yang tua di dalam, jam berdiri di ruang tamu, jantung
-## sendiri kalau mandor dekat, dan musik saat dikejar. Semuanya berganti pelan.
+## Suara yang selalu ada: malam di luar, rumah yang tua di dalam, jam berdiri di ruang tamu, hujan,
+## jantung sendiri kalau mandor dekat, dan musik saat dikejar. Semuanya berganti pelan. Kenangan
+## membawa suaranya sendiri, jadi di sana kelas ini diam.
 
 const NAMA := {
 	"malam": ["night.ogg", -15.0, "SFX"],
 	"rumah": ["suasana_rumah.ogg", -11.0, "Music"],
 	"jantung": ["jantung.ogg", -4.0, "SFX"],
 	"kejar": ["suasana_kejar.ogg", -7.0, "Music"],
+	"hujan": ["hujanpetir.ogg", -9.0, "SFX"],
+	"akhir": ["malam_akhir.ogg", -10.0, "Music"],
 }
 
 var _main: Dictionary = {}             # nama -> AudioStreamPlayer
@@ -17,6 +20,9 @@ var _tahan_kejar := 0.0
 
 
 func _ready() -> void:
+	if Jelajah.kenangan != "":
+		set_process(false)
+		return
 	for n: String in NAMA:
 		var p := AudioStreamPlayer.new()
 		p.stream = load("res://soundeffect/" + str(NAMA[n][0]))
@@ -45,9 +51,14 @@ func _process(delta: float) -> void:
 	var jarak := j.mandor.global_position.distance_to(p)
 	var dikejar := j.mandor.is_chasing()
 	_tahan_kejar = 2.5 if dikejar else maxf(_tahan_kejar - delta, 0.0)
-	_atur("malam", 0.45 if di_dalam else 1.0, delta, 0.8)
-	_atur("rumah", 0.0 if _tahan_kejar > 0.0 else (1.0 if di_dalam else 0.35), delta, 0.5)
-	_atur("jantung", 0.0 if dikejar else clampf(1.25 - jarak / 8.0, 0.0, 1.0) * (1.0 if j.mandor.mencari() or j.pemain.semak != null else 0.55), delta, 1.4)
+	var terakhir := Alur.bab() == 5
+	var hujan := j.cuaca() == "hujan"
+	var berteman := j.mandor.tahap == Mandor.Tahap.ADEGAN
+	_atur("malam", 0.0 if hujan else (0.45 if di_dalam else 1.0), delta, 0.8)
+	_atur("hujan", (0.5 if di_dalam else 1.0) if hujan else 0.0, delta, 0.8)
+	_atur("akhir", 1.0 if terakhir else 0.0, delta, 0.3)
+	_atur("rumah", 0.0 if _tahan_kejar > 0.0 or terakhir else (1.0 if di_dalam else 0.35), delta, 0.5)
+	_atur("jantung", 0.0 if dikejar or berteman else clampf(1.25 - jarak / 8.0, 0.0, 1.0) * (1.0 if j.mandor.mencari() or j.pemain.semak != null else 0.55), delta, 1.4)
 	_atur("kejar", 1.0 if _tahan_kejar > 0.0 else 0.0, delta, 2.6 if dikejar else 0.6)
 
 

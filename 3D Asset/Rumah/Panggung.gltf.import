@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://d2m7d70fff0uw"
+path="res://.godot/imported/Panggung.gltf-b6be8567720873b1cda46bc0c56a4088.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Panggung.gltf"
+dest_files=["res://.godot/imported/Panggung.gltf-b6be8567720873b1cda46bc0c56a4088.scn"]
 
 [params]
 
@@ -38,14 +41,17 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilCat": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_cat.tres",
 "use_external/path": "res://Art/bahan/cukil_cat.tres"
 },
 "CukilDaun": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_daun.tres",
 "use_external/path": "res://Art/bahan/cukil_daun.tres"
 }
 }

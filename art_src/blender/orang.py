@@ -80,8 +80,9 @@ def atas(b, c1, c2, panjang=False, kerah=True, perut=0.0, garis=None, motif=None
             if motif and (i + k * 3) % 5 == 0:
                 return motif
             return shade(mix(c1, c2, 0.8 * (k % 2)), b.rng.uniform(0.94, 1.06))
-        titik, jari = [a + V(-0.03 * s, 0.02, 0), a.lerp(e, 0.3), a.lerp(e, 0.72)], [0.064, 0.061, 0.06]
-        tul = [{'Dada': 0.5, 'Lengan' + q: 0.5}, {'Lengan' + q: 1}, {'Lengan' + q: 1}]
+        # the first ring sits inside the collar so the shoulder comes out round
+        titik, jari = [a + V(-0.065 * s, 0.03, 0), a + V(-0.012 * s, 0.002, 0), a.lerp(e, 0.3), a.lerp(e, 0.72)], [0.026, 0.053, 0.057, 0.06]
+        tul = [{'Dada': 0.9, 'Lengan' + q: 0.1}, {'Dada': 0.4, 'Lengan' + q: 0.6}, {'Lengan' + q: 1}, {'Lengan' + q: 1}]
         if panjang:
             titik += [e + V(0, 0.03, 0), e - V(0, 0.03, 0), e.lerp(g, 0.5), e.lerp(g, 0.94)]
             jari += [0.053, 0.05, 0.043, 0.038]
@@ -98,9 +99,9 @@ def celana(b, c, pendek=False):
     for s, q in ((-1, 'R'), (1, 'L')):
         p, l, t = sisi(PAHA, s), sisi(LUTUT, s), sisi(TUMIT, s)
         b.bone = None
-        titik = [p + V(0, 0.04, 0), p.lerp(l, 0.45), l + V(0, 0.06, 0)]
-        jari = [0.095, 0.086, 0.074]
-        tul = [{'Pinggul': 0.5, 'Paha' + q: 0.5}, {'Paha' + q: 1}, {'Paha' + q: 0.8, 'Betis' + q: 0.2}]
+        titik = [p + V(-0.03 * s, 0.10, 0), p + V(-0.004 * s, 0.01, 0), p.lerp(l, 0.45), l + V(0, 0.06, 0)]
+        jari = [0.045, 0.087, 0.083, 0.073]
+        tul = [{'Pinggul': 1}, {'Pinggul': 0.5, 'Paha' + q: 0.5}, {'Paha' + q: 1}, {'Paha' + q: 0.8, 'Betis' + q: 0.2}]
         if not pendek:
             titik += [l - V(0, 0.05, 0), l.lerp(t, 0.55), t + V(0, -0.02, 0)]
             jari += [0.066, 0.062, 0.066]

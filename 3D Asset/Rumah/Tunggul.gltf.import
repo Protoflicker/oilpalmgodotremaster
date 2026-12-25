@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://bpntoo7tonhx2"
+path="res://.godot/imported/Tunggul.gltf-397c89b52b0ee2e67190b38f5e3fb9c8.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Tunggul.gltf"
+dest_files=["res://.godot/imported/Tunggul.gltf-397c89b52b0ee2e67190b38f5e3fb9c8.scn"]
 
 [params]
 
@@ -38,6 +41,7 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 }
 }

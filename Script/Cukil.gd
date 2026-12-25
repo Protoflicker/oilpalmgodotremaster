@@ -56,6 +56,15 @@ const WAKTU: Dictionary = {
 		"bulan": Color(1.0, 0.910, 0.770), "besar": 0.045, "lingkar": 0.60, "mega": 0.52, "bintang": 0.05,
 		"terang": Color(1.0, 0.800, 0.620), "terang_kuat": 0.85, "kertas": Color(0.930, 0.890, 0.835),
 	},
+	# Juli 1997: pagi yang cerah di jalan kampung. Mataharinya rendah di timur.
+	"pagi": {
+		"ink": Color(0.165, 0.170, 0.215), "sky_tint": Color(0.80, 0.84, 0.86), "sky_amount": 0.86,
+		"haze": Color(0.760, 0.800, 0.800), "haze_max": 0.90, "haze_from": 22.0, "haze_to": 230.0,
+		"light": Color(1.0, 0.95, 0.84), "energy": 1.02, "arah": Vector3(-40.0, -95.0, 0.0),
+		"puncak": Color(0.470, 0.610, 0.740), "tengah": Color(0.700, 0.785, 0.815), "awan": Color(0.960, 0.945, 0.900),
+		"bulan": Color(1.0, 0.970, 0.850), "besar": 0.045, "lingkar": 0.45, "mega": 0.55, "bintang": 0.0,
+		"terang": Color(0.960, 0.930, 0.820), "terang_kuat": 0.85, "kertas": Color(0.940, 0.915, 0.860),
+	},
 	# 17 Agustus 1998: sore terakhir, seluruh kebun tersinari dari samping.
 	"pesta": {
 		"ink": Color(0.175, 0.120, 0.150), "sky_tint": Color(0.86, 0.70, 0.66), "sky_amount": 0.82,

@@ -61,8 +61,8 @@ func _susun() -> void:
 	var lebar := LEBAR if gaya != Gaya.BARANG else 780.0
 	_ukuran = 40 if gaya == Gaya.PAPAN else 31
 	var kepala := 0.0
-	if gaya == Gaya.BARANG:
-		kepala = 122.0
+	if gaya == Gaya.BARANG and judul != "":
+		kepala = 122.0 if sub != "" else 84.0
 	var tinggi := 0.0
 	while true:
 		tinggi = _tinggi(isi, lebar - TEPI * 2.0, _ukuran) + TEPI * 1.7 + kepala + (54.0 if kaki != "" else 0.0)
@@ -109,10 +109,10 @@ func _draw() -> void:
 			_lipatan(r)
 	var x := r.position.x + TEPI
 	var y := r.position.y + TEPI * 0.72
-	if gaya == Gaya.BARANG:
+	if gaya == Gaya.BARANG and judul != "":
 		Cetak.tulis(self, Cetak.TEBAL, Vector2(x, y + 50.0), judul, 58, huruf)
 		Cetak.tulis(self, Cetak.TEKS, Vector2(x, y + 92.0), sub, 30, Color(huruf, 0.72))
-		y += 122.0
+		y += 122.0 if sub != "" else 84.0
 	elif gaya == Gaya.KERTAS and judul != "":
 		Cetak.tulis(self, Cetak.TEBAL, Vector2(r.position.x, r.position.y - 26.0), judul, 40, Cetak.terang())
 	draw_multiline_string(Cetak.TEKS, Vector2(x, y + Cetak.TEKS.get_ascent(_ukuran)), isi, HORIZONTAL_ALIGNMENT_CENTER if papan else HORIZONTAL_ALIGNMENT_LEFT, r.size.x - TEPI * 2.0, _ukuran, -1, huruf)

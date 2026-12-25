@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://cfojhnilfqofv"
+path="res://.godot/imported/Mobil_Dinas.gltf-7c7fffd9bf27045c18d6648f4e18583b.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Mobil_Dinas.gltf"
+dest_files=["res://.godot/imported/Mobil_Dinas.gltf-7c7fffd9bf27045c18d6648f4e18583b.scn"]
 
 [params]
 
@@ -38,15 +41,18 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
-},
-"CukilNyala": {
-"use_external/enabled": true,
-"use_external/path": "res://Art/bahan/cukil_nyala.tres"
 },
 "CukilCat": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_cat.tres",
 "use_external/path": "res://Art/bahan/cukil_cat.tres"
+},
+"CukilNyala": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_nyala.tres",
+"use_external/path": "res://Art/bahan/cukil_nyala.tres"
 }
 }
 }

@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://d38kiyjlm5oh"
+path="res://.godot/imported/Sangkar.gltf-c9398ffd574122c0dc8366e306e7371b.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Sangkar.gltf"
+dest_files=["res://.godot/imported/Sangkar.gltf-c9398ffd574122c0dc8366e306e7371b.scn"]
 
 [params]
 
@@ -38,6 +41,7 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 }
 }

@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://ghvnucshdj28"
+path="res://.godot/imported/Kompor_Minyak.gltf-95645b9a1843b263e9bad710e8851cb9.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Kompor_Minyak.gltf"
+dest_files=["res://.godot/imported/Kompor_Minyak.gltf-95645b9a1843b263e9bad710e8851cb9.scn"]
 
 [params]
 
@@ -38,6 +41,7 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 }
 }

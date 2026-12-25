@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://cfbga0mptu26n"
+path="res://.godot/imported/Panjat_Pinang.gltf-94e1e1879268a9ae4fc85b07e68cf6c8.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Panjat_Pinang.gltf"
+dest_files=["res://.godot/imported/Panjat_Pinang.gltf-94e1e1879268a9ae4fc85b07e68cf6c8.scn"]
 
 [params]
 
@@ -38,10 +41,12 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilDaun": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_daun.tres",
 "use_external/path": "res://Art/bahan/cukil_daun.tres"
 }
 }

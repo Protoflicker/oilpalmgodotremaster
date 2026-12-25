@@ -1,11 +1,14 @@
 class_name Mandor
 extends Node3D
-## Mandor Kardi. Ia menjalani malam yang sama berulang-ulang (lihat jadwal di dinding dapur), dan
-## meninggalkannya kalau mendengar, melihat, atau menemukan sesuatu. Ia berjalan di peta jalan yang
-## dibuat Halaman.gd, membawa semua anak kunci, dan tidak pernah menyakiti siapa pun: yang tertangkap
-## diantar kembali ke gardu.
+## Mandor Kardi. Malamnya dimulai di barak: ia menyalakan lampu keempat belas kamar, lalu pulang dan
+## menjalani urutan yang sama berulang-ulang (lihat jadwal di dinding dapur). Ia meninggalkannya kalau
+## mendengar, melihat, atau menemukan sesuatu, atau kalau Babak.gd memberinya tugas. Ia berjalan di peta
+## jalan yang dibuat Halaman.gd, membawa semua anak kunci, dan tidak pernah menyakiti siapa pun: yang
+## tertangkap diantar kembali ke gardu.
 
-enum Tahap { RUTIN, PERIKSA, KEJAR, CARI, TANGKAP, TANGGA }
+enum Tahap { RUTIN, PERIKSA, KEJAR, CARI, TANGKAP, TANGGA, BICARA, ADEGAN }
+
+signal sampai                          # selesai berjalan ke tempat yang disuruh pergi()
 
 const LAJU_JALAN := 1.55
 const LAJU_PERIKSA := 2.7
@@ -21,16 +24,19 @@ const KERUCUT := deg_to_rad(62.0)
 const LUPA := 1.2                      # detik tanpa melihat sampai kejarannya jadi pencarian
 const LAMA_CARI := 18.0
 const KAKI_TANGGA := Vector3(-0.1, Denah.L0, 4.75)
+const DEPAN_PABRIK := Vector3(3.6, 0, 8.6)     # dari sudut pabrik; lebih dekat dari ini ia tidak mau
 const DEPAN_GARDU := Jelajah.GARDU + Vector3(0, 0, -3.2)
 const NAFAS_LISTRIK := 14.0            # detik gelap sebelum ia berangkat ke genset
 const BUNYI_ACARA := {"radio": -7.0, "ketik": -3.0}
+const SABAR_LAMPU := 16.0              # detik sampai ia sadar ada jendela barak yang gelap
 
+var malam_baru := true                 # false: malamnya diteruskan sesudah sebuah kenangan
 var tahap: Tahap = Tahap.RUTIN
 var deteksi := 0.0                     # 0 tidak sadar .. 1 mengejar
 
 var _acara: Array[Dictionary] = []
 var _ke := 0                           # acara yang sedang dijalani
-var _henti := 0                        # titik ke berapa pada rute acara ini
+var _tugas: Array[Dictionary] = []     # yang didahulukan sebelum acara biasa: lampu barak, dan adegan dari Babak
 var _di_acara := false
 var _sisa := 0.0
 
@@ -55,6 +61,7 @@ var _buta := 3.0                       # detik di awal malam sebelum ia bisa cur
 var _titik: Array[Vector3] = []        # yang akan diperiksa
 var _sembunyi: Array[Node3D] = []      # tempat sembunyi yang akan dibuka
 var _tunda := 0.0
+var _anim_tunda := ""                  # gerak selama menunda, kalau bukan celingukan
 var _waktu_cari := 0.0
 var _mencari_kunci := false
 var _kunci_hilang := false
@@ -76,6 +83,15 @@ var _buntu := 0.0
 var _di_depan := 0.0                   # detik ia berdiri di depan gardu
 var _damai := false
 var _minggir := false
+var _gaya := "Diam"                    # gerak selama diajak bicara atau disutradarai
+var _adegan_ke := Vector3.INF
+var _adegan_laju := LAJU_JALAN
+var _perhatikan := false
+var _dekati := 0.0
+var _sudah_bicara := false             # di meja makan malam ini
+var _tunggu_meja := 0.0
+var _padam: Array[LampuMinyak] = []    # lampu barak yang ditiup pemain
+var _sabar := 0.0
 var _heran: Dictionary = {}            # id pintu yang sudah ia herankan malam ini
 
 var _model: Node3D
@@ -101,11 +117,12 @@ func _ready() -> void:
 	add_to_group("penjaga")
 	_model = Aset.buat("Mandor")
 	add_child(_model)
+	LampuMinyak.sinari(_model)
 	_anim = _model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if _anim:
 		_anim.playback_default_blend_time = 0.22
 		for n in _anim.get_animation_list():
-			if n not in ["Buka", "Lempar", "Tangkap", "Paku", "Pintu_Besi"]:
+			if n not in ["Buka", "Lempar", "Tangkap", "Paku", "Pintu_Besi", "Batuk", "Sulut"]:
 				_anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	_mesh_kunci = _mesh("Kunci")
 	_mesh_lentera = _mesh("Lentera")
@@ -117,21 +134,81 @@ func _ready() -> void:
 	_suara.max_distance = 60.0
 	add_child(_suara)
 	_suara.position = Vector3(0, 1.0, 0)
+	_suara.finished.connect(func() -> void:
+		if _nama_suara != "":
+			_suara.play())
 	_damai = Jelajah.ini.data["buka"].has("bawah")
 	_susun_acara()
+	_pasang_ajakan()
+	if Jelajah.kenangan != "" or Alur.bab() == 5:
+		adegan(true)
+		visible = false
+		return
 	NoiseManager.noise_emitted.connect(_on_bunyi)
-	# malam selalu dimulai di kursi goyangnya, dengan radio
-	var a := _acara[0]
-	global_position = a["rute"][0]
-	rotation.y = a["putar"]
-	_di_acara = true
-	_tempel = true
-	_sisa = a["lama"]
-	_mulai_acara()
-	# palang depan hanya terpasang selama ia di dalam
-	if Jelajah.ini.pintu.has("depan"):
-		(Jelajah.ini.pintu["depan"] as Pintu).atur_kunci(false)
+	_kunci_depan(false)
+	if malam_baru:
+		_mulai_keliling_lampu()
+	else:
+		_nyalakan_barak()
+		Jelajah.ini.gantung_gelang(true)
+		var a := _acara[0]
+		global_position = a["rute"][0]
+		rotation.y = a["putar"]
+		_di_acara = true
+		_tempel = true
+		_sisa = a["lama"]
+		_mulai_acara()
 	reset_physics_interpolation()
+
+
+## Awal malam: lampu keempat belas kamar, duduk sebentar di kamar nomor lima, lalu pulang dan menggantung
+## seikat kuncinya di aula. Rumahnya kosong selama itu.
+func _mulai_keliling_lampu() -> void:
+	var asal: Vector3 = Halaman.LETAK["barak"]
+	var rute := []
+	var putar := []
+	for n in range(1, 15):
+		rute.append(_depan_lampu(n))
+		putar.append(atan2(0.81, 0.25 if n <= 7 else -0.25))
+	_tugas = [{"id": "lampu", "rute": rute, "putar": putar, "berdiri": true, "anim": "Sulut", "lama": 2.5, "lampu": ["beranda", "aula"], "telinga": 0.9, "mata": 0.9, "lentera": true}]
+	if Alur.tahu("pintu"):
+		var k := Denah.letak_kamar(5)
+		_tugas.append({"id": "kamar", "rute": [asal + Vector3(k.position.x + 1.94, Denah.LANTAI_BARAK, 1.12)], "putar": -PI * 0.5, "anim": "Duduk", "lama": 13.0, "lampu": ["beranda", "aula"],
+			"telinga": 0.5, "mata": 0.7, "lentera": true, "mulai": func() -> void: Jelajah.ini.babak.bicara_di_kamar()})
+	_tugas.append({"id": "gantung", "rute": [Jelajah.RUMAH + Vector3(1.45, Denah.L1, 4.95)], "putar": PI * 0.5, "berdiri": true, "anim": "Buka", "lama": 1.4, "lampu": ["beranda", "aula"], "telinga": 0.9, "mata": 0.8,
+		"mulai": _gantung_kunci_kamar})
+	_ke = 0 if Alur.tahu("piring") else _nomor_acara("masak")
+	_tampak_kunci(true)
+	Jelajah.ini.gantung_gelang(false)
+	var pintu1 := Denah.letak_kamar(1)
+	global_position = asal + Vector3(pintu1.position.x + 0.75, Denah.LANTAI_BARAK, 4.1)
+	rotation.y = PI
+
+
+func _depan_lampu(n: int) -> Vector3:
+	return Halaman.LETAK["barak"] + Vector3(Denah.letak_kamar(n).position.x + 1.52, Denah.LANTAI_BARAK, 2.32 if n <= 7 else -2.32)
+
+
+func _nyalakan_barak() -> void:
+	for n in range(1, 15):
+		(Jelajah.ini.lampu["kamar_%d" % n][0] as LampuMinyak).atur(true)
+
+
+func _gantung_kunci_kamar() -> void:
+	if Jelajah.ini.punya("kunci_kamar"):
+		_kata("m_gelang", 0.0)
+		return
+	Bunyi.di(global_position + Vector3.UP, "kunci_gemerincing", -4.0, 26.0)
+	Jelajah.ini.gantung_gelang(true)
+
+
+## Ajakan "Bicara dengan ..." yang hanya berlaku waktu ia duduk di ruang bawah tanah.
+func _pasang_ajakan() -> void:
+	var p := Perangkat.baru(self, Vector3(0, 1.2, 0.1), func(_p: PemainJelajah) -> String: return Cerita.t("bicara") % Naskah.nama("kardi"),
+		func(_p: PemainJelajah) -> void: Jelajah.ini.babak.bicara_tangga(), Callable(),
+		func(_p: PemainJelajah) -> bool: return tahap == Tahap.TANGGA and Jelajah.ini.babak.sedang == "")
+	p.j_jari = 0.45
+	p.j_jauh = 3.0
 
 
 func _mesh(nama: String) -> Node3D:
@@ -200,15 +277,29 @@ func _susun_acara() -> void:
 	_acara = [
 		{"id": "duduk", "rute": [r + Vector3(-4.6, Denah.L1, 6.6)], "putar": deg_to_rad(20.0), "anim": "Duduk", "lama": 50.0, "lampu": ["beranda", "aula"], "telinga": 0.75, "mata": 0.9, "suara": "radio"},
 		{"id": "masak", "rute": [r + Vector3(6.35, Denah.L1, -4.42)], "putar": PI, "anim": "Memasak", "lama": 30.0, "lampu": ["dapur"], "telinga": 0.85, "mata": 0.8},
-		{"id": "makan", "rute": [r + Vector3(4.9, Denah.L1, 4.95)], "putar": PI, "anim": "Makan", "lama": 30.0, "lampu": ["makan"], "telinga": 1.0, "mata": 0.8},
+		{"id": "makan", "rute": [r + Vector3(4.9, Denah.L1, 4.95)], "putar": PI, "anim": "Makan", "lama": 26.0, "lampu": ["makan"], "telinga": 0.9, "mata": 0.75},
 		{"id": "ronde", "rute": [Medan.di(-1.4, -29.6), Medan.di(-14.0, -33.4), Medan.di(-14.6, -46.4), Medan.di(-3.6, -52.4), Medan.di(7.6, -52.0), Medan.di(13.4, -45.0), Medan.di(10.6, -32.6)],
 			"anim": "Celingak", "lama": 3.0, "lampu": ["aula"], "telinga": 1.0, "mata": 1.0, "lentera": true},
-		{"id": "tulis", "rute": [r + Vector3(-4.9, Denah.L1, -4.25)], "putar": PI, "anim": "Mengetik", "lama": 50.0, "lampu": ["kerja"], "telinga": 0.6, "mata": 0.7, "suara": "ketik"},
+		_acara_tulis(),
 		{"id": "besi", "rute": [r + Vector3(0.42, Denah.L1, 1.05)], "putar": PI * 0.5, "anim": "Pintu_Besi", "lama": 8.0, "lampu": ["aula"], "telinga": 1.0, "mata": 0.8},
 		{"id": "panen", "rute": [_dekat_sawit()], "anim": "Panen", "lama": 45.0, "lampu": ["aula"], "telinga": 0.9, "mata": 0.8, "lentera": true},
 		{"id": "mandi", "rute": [r + Vector3(-0.72, Denah.L1, -4.15)], "putar": atan2(-0.75, -0.65), "anim": "Mandi", "lama": 38.0, "lampu": ["mandi"], "telinga": 0.5, "mata": 0.8, "kunci": "mandi"},
 		{"id": "tidur", "rute": [r + Vector3(6.72, Denah.L2 + 0.56, -0.02)], "putar": 0.0, "anim": "Tidur", "lama": 90.0, "lampu": [], "telinga": 0.42, "mata": 0.0, "kunci": "ranjang"},
 	]
+
+
+## Selama pemain belum tahu, ia mengetik di ruang kerja. Sesudah kamar surat terbuka ia kembali ke sana.
+func _acara_tulis() -> Dictionary:
+	var atas: bool = Jelajah.ini.data["buka"].has("surat")
+	return {"id": "tulis", "rute": [Jelajah.RUMAH + (Vector3(-5.35, Denah.L2, 4.25) if atas else Vector3(-4.9, Denah.L1, -4.25))], "putar": 0.0 if atas else PI, "anim": "Mengetik", "lama": 50.0,
+		"lampu": ["surat" if atas else "kerja"], "telinga": 0.6, "mata": 0.7, "suara": "ketik"}
+
+
+func _nomor_acara(id: String) -> int:
+	for i in _acara.size():
+		if _acara[i]["id"] == id:
+			return i
+	return 0
 
 
 ## Tempat memanen berganti tiap malam: dekat barak, dekat gudang, atau di jalan ke pabrik.
@@ -248,12 +339,217 @@ func get_alert_state() -> String:
 
 
 func acara() -> Dictionary:
-	return _acara[_ke]
+	return _tugas[0] if not _tugas.is_empty() else _acara[_ke]
 
 
 ## Id acara yang sedang ia kerjakan di tempatnya; kosong selama berjalan atau mencari.
 func sedang() -> String:
-	return _acara[_ke]["id"] if tahap == Tahap.RUTIN and _di_acara else ""
+	return acara()["id"] if tahap == Tahap.RUTIN and _di_acara else ""
+
+
+## Masih di barak, menyalakan lampu atau duduk di kamar nomor lima.
+func keliling_lampu() -> bool:
+	return _tugas.any(func(t: Dictionary) -> bool: return t["id"] in ["lampu", "kamar"])
+
+
+func mulut() -> Vector3:
+	return global_position + Vector3.UP * (1.18 if _tempel else 1.56)
+
+
+## Tidak ada yang menghalangi antara dia dan pemain, ke mana pun ia menghadap.
+func tampak_pemain() -> bool:
+	var p := Jelajah.ini.pemain
+	if p.is_hidden():
+		return false
+	var q := PhysicsRayQueryParameters3D.create(mulut(), p.camera_node.global_position, Benda.LAPIS_DUNIA | Benda.LAPIS_BENDA, [Jelajah.ini.badan.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+# ===================== TUGAS DARI BABAK =====================
+## Didahulukan sebelum acara biasa. t: seperti baris acara, ditambah "mulai" dan "selesai" (func), "tenang"
+## (tidak menghiraukan apa pun), dan "potong": paling lama sekian detik sampai ia tiba.
+func tugaskan(t: Dictionary) -> void:
+	if tahap == Tahap.RUTIN:
+		_tinggalkan_acara()
+	_tugas.push_front(t)
+	_tujuan = Vector3.INF
+	if t.has("potong"):
+		_potong_jalan(t["rute"][0], float(t["potong"]))
+
+
+## Kalau tempatnya terlalu jauh, sebagian jalannya dilompati, asal pemain tidak melihatnya.
+func _potong_jalan(t: Vector3, detik: float) -> void:
+	var peta := get_world_3d().navigation_map
+	var jalur := NavigationServer3D.map_get_path(peta, _naik_dari if _tempel and _naik_dari != Vector3.INF else global_position, t, true)
+	var sisa := LAJU_JALAN * detik
+	var q := Vector3.INF
+	for i in range(jalur.size() - 1, 0, -1):
+		var d := jalur[i].distance_to(jalur[i - 1])
+		if d >= sisa:
+			q = jalur[i].lerp(jalur[i - 1], sisa / d)
+			break
+		sisa -= d
+	if q == Vector3.INF or _dilihat_pemain(global_position) or _dilihat_pemain(q):
+		return
+	if _tw and _tw.is_valid():
+		_tw.kill()
+	_tempel = false
+	_naik_dari = Vector3.INF
+	global_position = q
+	_pintu_lewat.clear()
+	reset_physics_interpolation()
+
+
+func _dilihat_pemain(t: Vector3) -> bool:
+	var k := Jelajah.ini.pemain.camera_node
+	var ke := t + Vector3.UP - k.global_position
+	if ke.length() > 3.0 and ke.normalized().dot(-k.global_basis.z) < 0.35:
+		return false
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(k.global_position, t + Vector3.UP, Benda.LAPIS_DUNIA, [Jelajah.ini.badan.get_rid()])).is_empty()
+
+
+# ===================== DIAJAK BICARA =====================
+## Ia berhenti, mendekat, dan menghadap pemain sampai percakapannya selesai.
+func diajak_bicara(ya: bool) -> void:
+	if ya:
+		_tinggalkan_acara()
+		tahap = Tahap.BICARA
+		deteksi = 0.0
+		_gaya = "Diam"
+		_dekati = 6.0
+		return
+	_kembali_rutin()
+	_buta = 7.0
+	if _tugas.is_empty() and not Alur.tahu("piring"):
+		_ke = _nomor_acara("masak")
+
+
+func gaya(nama: String) -> void:
+	_gaya = nama if _anim and _anim.has_animation(nama) else "Diam"
+
+
+func _berbicara(delta: float) -> void:
+	var kaki := Jelajah.ini.badan.global_position
+	_bawa_lentera(_ruang == "" or not Jelajah.ini.listrik)
+	if _tempel:
+		_lepas_tempel()
+	if _tw and _tw.is_running():
+		return
+	_dekati -= delta
+	if _dekati > 0.0 and _datar(global_position, kaki) > 2.4:
+		var arah := global_position - kaki
+		arah.y = 0.0
+		if not _ke_titik(NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, kaki + arah.normalized() * 1.8), LAJU_JALAN, delta, 0.7):
+			return
+		_dekati = 0.0
+	_hadap(kaki - global_position, 4.0, delta)
+	if _gaya == "Batuk" and _nama_anim == "Batuk" and not _anim.is_playing():
+		_gaya = "Bicara"
+	_main(_gaya)
+
+
+# ===================== DISUTRADARAI =====================
+## Dalam kenangan dan pada malam terakhir ia tidak menjalani jadwalnya: ia berdiri, duduk, dan berjalan
+## seperti yang disuruh Kenangan.gd dan MalamAkhir.gd.
+func adegan(ya: bool) -> void:
+	if ya:
+		tahap = Tahap.ADEGAN
+		_gaya = "Diam"
+		_adegan_ke = Vector3.INF
+		_bunyikan("")
+	else:
+		_kembali_rutin()
+
+
+func pergi(t: Vector3, laju: float = LAJU_JALAN, lentera: bool = true) -> void:
+	_adegan_ke = t
+	_adegan_laju = laju
+	_tujuan = Vector3.INF
+	_bawa_lentera(lentera)
+
+
+func berhenti() -> void:
+	_adegan_ke = Vector3.INF
+
+
+## Menoleh ke pemain selama tidak berjalan.
+func perhatikan(ya: bool) -> void:
+	_perhatikan = ya
+
+
+func _beradegan(delta: float) -> void:
+	if _adegan_ke != Vector3.INF:
+		if _lurus_ke(_adegan_ke, _adegan_laju, delta) if Jelajah.kenangan != "" else _ke_titik(_adegan_ke, _adegan_laju, delta):
+			_adegan_ke = Vector3.INF
+			_main(_gaya)
+			sampai.emit()
+		return
+	if _perhatikan:
+		_hadap(Jelajah.ini.badan.global_position - global_position, 3.0, delta)
+	_main(_gaya)
+
+
+## Dalam kenangan tidak ada peta jalan: ia berjalan lurus.
+func _lurus_ke(t: Vector3, laju: float, delta: float) -> bool:
+	var ke := t - global_position
+	ke.y = 0.0
+	var d := ke.length()
+	if d <= laju * delta + 0.02:
+		return true
+	global_position += ke / d * laju * delta
+	global_position.y = lerpf(global_position.y, _lantai(global_position), 1.0 - exp(-delta * 16.0))
+	_hadap(ke, 6.0, delta)
+	_laju = laju
+	_main("Jalan" if laju < 3.6 else "Lari", clampf(laju / 1.12, 0.8, 2.0) if laju < 3.6 else laju / 4.7)
+	return false
+
+
+## Pemain mengetuk: kalau ia di rumah, ia keluar lewat pintu itu.
+func bukakan(pintu: Pintu) -> void:
+	if tahap != Tahap.RUTIN and tahap != Tahap.PERIKSA:
+		return
+	if Jelajah.ini.ruang_rumah(global_position) == "":
+		if global_position.distance_to(pintu.global_position) > 26.0:
+			Jelajah.ini.hud.kabar(Cerita.t("k_tidak_ada_orang"), 3.6)
+		return
+	_periksa(pintu.global_position + pintu.global_basis.z * 0.9, "m_ketuk")
+	_tunda = 0.2
+
+
+## Pemain meniup salah satu lampu barak. Dari halaman jendelanya kelihatan gelap.
+func lampu_padam(l: LampuMinyak) -> void:
+	if _damai or not Alur.tahu("pintu") or keliling_lampu() or l in _padam:
+		return
+	_padam.append(l)
+	_sabar = SABAR_LAMPU
+
+
+func _cek_lampu_padam(delta: float) -> void:
+	if _padam.is_empty() or sedang() in ["tidur", "mandi"] or not _tugas.is_empty():
+		return
+	_sabar -= delta
+	if _sabar > 0.0:
+		return
+	_padam = _padam.filter(func(l: LampuMinyak) -> bool: return not l.nyala)
+	if _padam.is_empty():
+		return
+	if Jelajah.ini.jumlah_jejak("lampu") > 3:
+		_kata("m_lampu_lagi", 0.0)
+		_padam.clear()
+		return
+	var l: LampuMinyak = _padam.pop_front()
+	var n := l.ruang.get_slice("_", 1).to_int()
+	_sabar = 6.0
+	_kata("m_lampu", 0.0)
+	tugaskan({"id": "sulut", "rute": [_depan_lampu(n)], "putar": atan2(0.81, 0.25 if n <= 7 else -0.25), "berdiri": true, "anim": "Sulut", "lama": 2.5, "lampu": ["aula"], "telinga": 0.9, "mata": 0.9, "lentera": true,
+		"mulai": func() -> void: _sulut(l)})
+
+
+func _sulut(l: LampuMinyak) -> void:
+	await get_tree().create_timer(0.9, false).timeout
+	if is_instance_valid(l) and not l.nyala:
+		l.atur(true)
+		Bunyi.di(l.global_position, "korek", -5.0, 22.0)
 
 
 # ===================== TIAP LANGKAH FISIKA =====================
@@ -266,6 +562,11 @@ func _physics_process(delta: float) -> void:
 	_laju = 0.0
 	var j := Jelajah.ini
 	if j == null or j.pemain == null or tahap == Tahap.TANGKAP:
+		return
+	if tahap == Tahap.ADEGAN:
+		if visible:
+			_beradegan(delta)
+			_langkah_kaki(delta)
 		return
 	if NavigationServer3D.map_get_iteration_id(get_world_3d().navigation_map) == 0:
 		return
@@ -282,6 +583,8 @@ func _physics_process(delta: float) -> void:
 		_mata(_waktu_mata)
 		_waktu_mata = 0.0
 	_cek_bawah()
+	if tahap == Tahap.RUTIN:
+		_cek_lampu_padam(delta)
 	match tahap:
 		Tahap.RUTIN:
 			_rutin(delta)
@@ -293,6 +596,8 @@ func _physics_process(delta: float) -> void:
 			_mencari(delta)
 		Tahap.TANGGA:
 			_di_tangga(delta)
+		Tahap.BICARA:
+			_berbicara(delta)
 	_langkah_kaki(delta)
 
 
@@ -307,7 +612,7 @@ func _main(nama: String, laju: float = 1.0) -> void:
 
 
 func _kata(kunci: String, jeda: float = 6.0) -> void:
-	if _jam - _kata_lalu < jeda or not Cerita.T.has(kunci):
+	if _jam - _kata_lalu < jeda or not Cerita.KATA.has(kunci):
 		return
 	_kata_lalu = _jam
 	Jelajah.ini.hud.ucapan(Cerita.t(kunci), global_position + Vector3.UP * 1.7)
@@ -552,13 +857,29 @@ func _atur_pintu() -> void:
 		_bunyi_sendiri = true
 		d.tutup(false)
 		_bunyi_sendiri = false
-		if d.kunci == "palang":
+		if d.id == "depan":
+			_kunci_depan(d.di_dalam(global_position))
+		elif d.kunci == "palang":
 			# palang hanya bisa dipasang dari dalam
 			if d.di_dalam(global_position):
 				d.atur_kunci(true)
 		elif l[2]:
 			d.atur_kunci(true)
 	_pintu_lewat = tetap
+
+
+## Pintu depan dipalang selama ia di dalam. Kalau pemain sudah terlalu sering lewat situ, ia
+## menggemboknya dari luar setiap kali keluar.
+func _kunci_depan(di_dalam: bool) -> void:
+	var d: Pintu = Jelajah.ini.pintu.get("depan")
+	if d == null:
+		return
+	if di_dalam:
+		d.ganti_kunci("palang")
+	elif Jelajah.ini.data["gembok"].has("depan"):
+		d.ganti_kunci("gembok")
+	else:
+		d.ganti_kunci("palang", false)
 
 
 ## Peti yang menghalangi jalannya ditendang.
@@ -589,9 +910,10 @@ func _mata(dt: float) -> void:
 		_terakhir = kini
 	else:
 		_hilang += dt
-	if tahap in [Tahap.KEJAR, Tahap.TANGGA]:
+	if tahap in [Tahap.KEJAR, Tahap.TANGGA, Tahap.BICARA]:
 		return
-	if _damai:
+	# belum kenal: ia menyapa, lihat Babak._cek_temu
+	if _damai or not Alur.tahu("pintu") or (tahap == Tahap.RUTIN and acara().get("tenang", false)):
 		deteksi = 0.0
 		return
 	if not _melihat:
@@ -664,10 +986,10 @@ func _jauh_dengar(t: Vector3) -> float:
 
 
 func _on_bunyi(t: Vector3, keras: float) -> void:
-	if _bunyi_sendiri or _buta > 0.0 or _damai or _pingsan > 0.0 or tahap in [Tahap.TANGKAP, Tahap.TANGGA] or not is_inside_tree():
+	if _bunyi_sendiri or _buta > 0.0 or _damai or _pingsan > 0.0 or tahap in [Tahap.TANGKAP, Tahap.TANGGA, Tahap.BICARA, Tahap.ADEGAN] or not is_inside_tree():
 		return
 	var telinga := 1.0
-	if tahap == Tahap.RUTIN and _di_acara:
+	if tahap == Tahap.RUTIN and (_di_acara or acara().get("tenang", false)):
 		telinga = acara()["telinga"]
 	var sisa := keras * telinga - _jauh_dengar(t)
 	if sisa <= 0.0:
@@ -685,7 +1007,9 @@ func _on_bunyi(t: Vector3, keras: float) -> void:
 			return
 	var ke := t
 	var kunci := "m_siapa"
-	if jenis in ["batu", "lempar", "kaca", "ketuk"]:
+	if jenis in ["bedug", "lori", "telepon", "keran"]:
+		kunci = "m_" + jenis
+	elif jenis in ["batu", "lempar", "kaca", "ketuk"]:
 		var asal := _pelempar()
 		if asal != Vector3.INF:
 			ke = asal + Vector3(randf_range(-2.0, 2.0), 0.0, randf_range(-2.0, 2.0))
@@ -719,17 +1043,21 @@ func _pelempar() -> Vector3:
 # ===================== RUTIN =====================
 func _rutin(delta: float) -> void:
 	var a := acara()
+	if Jelajah.ini.babak.sedang == "bus":     # malamnya belum dimulai
+		_main("Diam")
+		return
 	if _di_acara:
 		_sisa -= delta
 		_kerjakan(a, delta)
-		if _sisa <= 0.0:
+		if _sisa <= 0.0 and (a["id"] == "lampu" or not Jelajah.ini.babak.bergumam()):
 			_akhiri_henti()
 		return
-	_tanda_heran()
+	if not a.get("tenang", false) and Alur.tahu("pintu"):
+		_tanda_heran()
 	if tahap != Tahap.RUTIN:
 		return
 	_bawa_lentera(_perlu_lentera(a))
-	var t: Vector3 = a["rute"][_henti]
+	var t: Vector3 = a["rute"][int(a.get("henti", 0))]
 	if not _ke_titik(t, LAJU_JALAN, delta):
 		return
 	if _datar(global_position, t) > 2.2 or absf(global_position.y - t.y) > 1.3:
@@ -737,7 +1065,9 @@ func _rutin(delta: float) -> void:
 		return
 	_di_acara = true
 	_sisa = float(a["lama"]) * randf_range(0.9, 1.15)
-	if a.has("putar"):
+	if a.get("berdiri", false):
+		pass
+	elif a.has("putar"):
 		_tempelkan(t, a["putar"])
 	elif a["id"] == "panen":
 		_tempelkan(t, atan2(t.x - Jelajah.RUMAH.x, t.z - Jelajah.RUMAH.z))
@@ -758,14 +1088,31 @@ func _mulai_acara() -> void:
 		Bunyi.di(global_position + Vector3.UP, "kunci_gemerincing", -8.0, 20.0)
 	else:
 		_tampak_kunci(true)
-	if a["id"] != "panen" and a["id"] != "ronde":
+	if not a.get("lentera", false):
 		_bawa_lentera(false)
+	_sudah_bicara = false
+	_tunggu_meja = 0.0
+	if a.has("mulai"):
+		(a["mulai"] as Callable).call()
+	if a["id"] == "lampu":
+		var n := int(a.get("henti", 0)) + 1
+		Jelajah.ini.babak.sapa(n)
+		_sulut(Jelajah.ini.lampu["kamar_%d" % n][0])
 
 
 ## Hal kecil yang terjadi selama ia mengerjakan sesuatu.
 func _kerjakan(a: Dictionary, delta: float) -> void:
-	_main(a["anim"], 1.0)
+	if a.get("berdiri", false):
+		var q: Variant = a["putar"]
+		var putar: float = q[int(a.get("henti", 0))] if q is Array else q
+		_hadap(Vector3(sin(putar), 0, cos(putar)), 7.0, delta)
+		if a["anim"] in ["Sulut", "Buka"] and _nama_anim == a["anim"] and not _anim.is_playing():
+			return
+	var bicara: bool = Jelajah.ini.babak.bergumam()
+	_main({"Makan": "Duduk_Bicara", "Duduk": "Duduk_Bicara"}.get(a["anim"], a["anim"]) if bicara and a["id"] in ["makan", "kamar"] else a["anim"], 1.0)
 	match a["id"]:
+		"makan":
+			_di_meja_makan(delta)
 		"tidur":
 			_dengkur -= delta
 			if _dengkur <= 0.0 and _sisa < float(a["lama"]) * 0.93:
@@ -786,6 +1133,22 @@ func _kerjakan(a: Dictionary, delta: float) -> void:
 				Bunyi.di(global_position + Vector3.UP * 2.0, "tusuk", -4.0, 40.0, 0.8)
 
 
+## Makan malam: ia menceritakan kabar satu keluarga ke kursi yang kosong. Pada malam pertama ia menunggu
+## sampai pemain cukup dekat untuk mendengarnya.
+func _di_meja_makan(delta: float) -> void:
+	if _sudah_bicara:
+		return
+	_tunggu_meja += delta
+	var n := Jelajah.ini.babak.kursi()
+	var dekat := global_position.distance_to(Jelajah.ini.badan.global_position) < 14.0
+	if n == "":
+		_sudah_bicara = true
+	elif _tunggu_meja > (3.5 if dekat else (240.0 if n == "sarman" else 22.0)):
+		_sudah_bicara = true
+		Jelajah.ini.babak.bicara_di_meja()
+	_sisa = maxf(_sisa, 2.0)
+
+
 func _akhiri_henti() -> void:
 	var a := acara()
 	_di_acara = false
@@ -794,11 +1157,21 @@ func _akhiri_henti() -> void:
 	if a.has("kunci"):
 		Jelajah.ini.gantung_kunci("")
 		_tampak_kunci(true)
-	_henti += 1
-	if _henti < (a["rute"] as Array).size():
+	a["henti"] = int(a.get("henti", 0)) + 1
+	if int(a["henti"]) < (a["rute"] as Array).size():
 		return
-	_henti = 0
-	_ke = (_ke + 1) % _acara.size()
+	a["henti"] = 0
+	if not _tugas.is_empty():
+		_tugas.pop_front()
+		if a.has("selesai"):
+			(a["selesai"] as Callable).call()
+		return
+	if Alur.tahu("piring"):
+		_ke = (_ke + 1) % _acara.size()
+	else:                                  # sampai pemain mendengarnya di meja makan, malamnya berputar di sekitar dapur
+		_ke = _nomor_acara({"masak": "makan", "makan": "duduk"}.get(a["id"], "masak"))
+	if _acara[_ke]["id"] == "tulis":
+		_acara[_ke] = _acara_tulis()
 	if _ke == 0:
 		_heran.clear()
 	if a.has("kunci") and _kunci_hilang:
@@ -811,6 +1184,7 @@ func _tinggalkan_acara() -> void:
 	if _di_acara:
 		_di_acara = false
 		_bunyikan("")
+		Jelajah.ini.babak.hentikan_gumam()
 		if acara().has("kunci"):
 			Jelajah.ini.gantung_kunci("")
 			_tampak_kunci(true)
@@ -852,14 +1226,15 @@ func _kembali_rutin() -> void:
 
 # ===================== MEMERIKSA =====================
 func _periksa(t: Vector3, kunci: String = "m_siapa") -> void:
-	if tahap in [Tahap.KEJAR, Tahap.TANGKAP, Tahap.TANGGA]:
+	if tahap in [Tahap.KEJAR, Tahap.TANGKAP, Tahap.TANGGA, Tahap.BICARA, Tahap.ADEGAN]:
 		return
 	var baru := tahap != Tahap.PERIKSA
 	var tidur := sedang() == "tidur"
 	_tinggalkan_acara()
 	tahap = Tahap.PERIKSA
-	var dekat := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, DEPAN_GARDU if Jelajah.ini.di_gardu(t) else t)
+	var dekat := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, DEPAN_GARDU if Jelajah.ini.di_gardu(t) else _luar_pabrik(t))
 	_titik = [dekat, _acak_sekitar(dekat, 2.5, 5.0)]
+	_anim_tunda = ""
 	_tunda = (1.4 if tidur else 0.7) if baru else 0.15
 	_terakhir = t
 	if baru:
@@ -873,7 +1248,12 @@ func _memeriksa(delta: float) -> void:
 		_tunda -= delta
 		if not _tempel:
 			_hadap(_terakhir - global_position, 5.0, delta)
-		_main("Celingak" if _ada_di_titik() else "Diam", 1.2)
+		if _anim_tunda != "":
+			_main(_anim_tunda)
+			if _tunda <= 0.0:
+				_anim_tunda = ""
+		else:
+			_main("Celingak" if _ada_di_titik() else "Diam", 1.2)
 		return
 	if _titik.is_empty():
 		if _ke_genset:
@@ -899,9 +1279,59 @@ func _acak_sekitar(t: Vector3, dari: float, sampai: float) -> Vector3:
 	for i in 8:
 		var a := randf() * TAU
 		var c := NavigationServer3D.map_get_closest_point(peta, t + Vector3(cos(a), 0, sin(a)) * randf_range(dari, sampai))
-		if absf(c.y - t.y) < 0.6 and _datar(c, t) > dari * 0.5:
+		if absf(c.y - t.y) < 0.6 and _datar(c, t) > dari * 0.5 and not _di_pabrik(c):
 			return c
 	return t
+
+
+# ===================== TELEPON DAN PABRIK =====================
+## Sedang berjalan untuk memeriksa tempat ini.
+func mendatangi(t: Vector3) -> bool:
+	return tahap == Tahap.PERIKSA and not _titik.is_empty() and _datar(_titik[0], t) < 3.0
+
+
+## Ia sampai di telepon yang berdering, mengangkatnya, dan tidak ada siapa-siapa.
+func angkat_telepon(t: Vector3) -> bool:
+	if tahap not in [Tahap.RUTIN, Tahap.PERIKSA] or _tempel:
+		return false
+	_tinggalkan_acara()
+	tahap = Tahap.PERIKSA
+	_titik.clear()
+	_terakhir = t
+	_tunda = 5.0
+	_anim_tunda = "Telepon"
+	_kata("m_telepon_kosong", 0.0)
+	return true
+
+
+func _di_pabrik(t: Vector3) -> bool:
+	var r := Jelajah.ini.ruang_di(t)
+	return not r.is_empty() and r["bangunan"] == "pabrik"
+
+
+## Sejak malam itu ia tidak pernah masuk ke pabrik lagi. Paling jauh ia berdiri di depan gerbangnya.
+func _luar_pabrik(t: Vector3) -> Vector3:
+	if not _di_pabrik(t):
+		return t
+	var a: Vector3 = Halaman.LETAK["pabrik"]
+	return Medan.di(a.x + DEPAN_PABRIK.x, a.z + DEPAN_PABRIK.z)
+
+
+## Pemain lari ke dalam pabrik: ia menunggu di luar, memanggil, lalu pulang.
+func _sampai_gerbang(kaki: Vector3, delta: float) -> void:
+	_tahu_tempat = null
+	if not _ke_titik(_luar_pabrik(Halaman.LETAK["pabrik"] + Vector3(0, 0.3, 0)), LAJU_KEJAR if _lama_kejar < LELAH else LAJU_LELAH, delta):
+		return
+	_hadap(kaki - global_position, 6.0, delta)
+	_main("Diam")
+	if _di_depan == 0.0:
+		_kata("m_pabrik", 0.0)
+	_di_depan += delta
+	if _di_depan > 9.0:
+		_di_depan = 0.0
+		_buta = 5.0
+		deteksi = 0.0
+		_kembali_rutin()
 
 
 # ===================== YANG IA PERHATIKAN =====================
@@ -994,6 +1424,8 @@ func _atur_lampu(delta: float) -> void:
 			Bunyi.di(global_position + Vector3.UP, "saklar", -14.0, 14.0)
 	var ribut := tahap != Tahap.RUTIN
 	for nama: String in j.lampu:
+		if nama.begins_with("kamar_"):         # lampu minyak di barak, disulut satu per satu
+			continue
 		var ya := false
 		if nama == "halaman":
 			ya = true
@@ -1011,7 +1443,7 @@ func _atur_lampu(delta: float) -> void:
 
 # ===================== MENGEJAR =====================
 func _mulai_kejar() -> void:
-	if tahap in [Tahap.KEJAR, Tahap.TANGKAP, Tahap.TANGGA]:
+	if tahap in [Tahap.KEJAR, Tahap.TANGKAP, Tahap.TANGGA, Tahap.BICARA, Tahap.ADEGAN]:
 		return
 	_tinggalkan_acara()
 	tahap = Tahap.KEJAR
@@ -1043,6 +1475,12 @@ func _mengejar(delta: float) -> void:
 	var kaki := j.badan.global_position
 	if j.di_gardu(kaki):
 		_sampai_gardu(kaki, delta)
+		return
+	if _di_pabrik(kaki if _melihat else _terakhir):
+		if _melihat and _datar(global_position, kaki) < JANGKAU and absf(global_position.y - kaki.y) < 1.1:
+			_tangkap()
+		else:
+			_sampai_gerbang(kaki, delta)
 		return
 	_di_depan = 0.0
 	if _tahu_tempat != null:
@@ -1238,7 +1676,7 @@ func _mulai_cari() -> void:
 	_tujuan = Vector3.INF
 	var maju := _arah_lari
 	maju.y = 0.0
-	var pusat := _terakhir + maju.limit_length(4.0)
+	var pusat := _luar_pabrik(_terakhir + maju.limit_length(4.0))
 	_titik = [NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, pusat)]
 	for i in 3:
 		_titik.append(_acak_sekitar(pusat, 3.0, 8.5))
@@ -1293,7 +1731,7 @@ func _mencari(delta: float) -> void:
 
 # ===================== KENA KETAPEL ATAU LEMPARAN =====================
 func kena_batu(lama: float = 1.7) -> void:
-	if tahap in [Tahap.TANGKAP, Tahap.TANGGA] or _kebal > 0.0:
+	if tahap in [Tahap.TANGKAP, Tahap.TANGGA, Tahap.BICARA, Tahap.ADEGAN] or _kebal > 0.0:
 		return
 	_kebal = 5.0 + lama
 	_pingsan = lama if tahap == Tahap.KEJAR else lama * 0.65
@@ -1359,13 +1797,13 @@ func _di_tangga(delta: float) -> void:
 		# pemain mau lewat: ia duduk di kursi di antara foto-foto itu
 		_bawa_lentera(not _tempel)
 		if _tempel:
-			_main("Duduk")
+			_main("Duduk_Bicara" if _gaya == "Bicara" else "Duduk")
 		elif _ke_titik(Jelajah.RUMAH + Vector3(-2.7, Denah.L0, 4.6), LAJU_JALAN, delta):
 			_tempelkan(Jelajah.RUMAH + Vector3(-2.7, Denah.L0, 4.6), PI)
 		return
 	_bawa_lentera(true)
 	if _ke_titik(kaki, LAJU_JALAN, delta):
-		_main("Diam")
+		_main(_gaya)
 		_hadap(badan - global_position, 3.0, delta)
 		_minggir = _datar(badan, global_position) < 1.9
 
@@ -1388,6 +1826,8 @@ func taruh_di(t: Vector3, putar: float, gerak: String) -> void:
 	rotation.y = putar
 	reset_physics_interpolation()
 	_nama_anim = ""
+	_gaya = gerak
+	_adegan_ke = Vector3.INF
 	_main(gerak)
 
 

@@ -94,6 +94,11 @@ func _membawa(j: Jelajah, p: PemainJelajah) -> void:
 func _kumpulkan() -> void:
 	_dekat.clear()
 	var asal := camera.global_position
+	if Jelajah.kenangan != "":             # dalam kenangan hanya yang perlu untuk ceritanya
+		for b in get_tree().get_nodes_in_group("kenangan"):
+			if (b as Node3D).global_position.distance_squared_to(asal) < DEKAT * DEKAT:
+				_dekat.append(b)
+		return
 	for b in get_tree().get_nodes_in_group("benda"):
 		var n := b as Node3D
 		if n.global_position.distance_squared_to(asal) < DEKAT * DEKAT or n is Lewat:

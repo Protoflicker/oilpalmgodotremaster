@@ -423,6 +423,37 @@ def semua_gerak():
     def duduk_tangga(p):
         return pose((0, -0.47, 0), (10, 0, 0), (18 + 0.8 * sin(p, 2), 0, 0), (16, 0, 0), (18, 3 * sin(p), 0), tL=(0.03, 0.62, 0.52), tR=(-0.03, 0.60, 0.50), kL=(0.13, 0.08, 0.36), kR=(-0.13, 0.08, 0.36), sL=(1, -0.2, 0), sR=(-1, -0.2, 0))
     g['Duduk_Tangga'] = putaran(120, 6, duduk_tangga)
+
+    def sulut(p):
+        # bent over a lamp on a low chest, a match in the right hand
+        k = campur([(0, 0), (0.2, 1), (0.8, 1), (1, 0)], p)
+        return pose((0, -0.03 - 0.07 * k, -0.03 * k), (6 + 16 * k, 0, 0), (8 + 14 * k, 0, 0), (10 + 8 * k, 0, 0), (6 * k, 0, 0), tR=V(-0.2, 0.9, 0.16).lerp(V(-0.02 + 0.006 * sin(p, 9), 0.84, 0.52), k),
+                    tL=(LAMPU[0] + 0.03 * k, LAMPU[1] - 0.12 * k, LAMPU[2] + 0.06 * k), kL=(0.12, 0.08, 0.1), kR=(-0.11, 0.08, -0.08), sR=(-1, -0.2, -0.4), lentera=(2 * sin(p, 2), 0, 0))
+    g['Sulut'] = putaran(84, 3, sulut)
+
+    def batuk(p):
+        # three coughs into the fist
+        h = sum(max(0, 1 - abs(p - t) / 0.055) for t in (0.24, 0.4, 0.6))
+        k = campur([(0, 0), (0.16, 1), (0.74, 1), (1, 0)], p)
+        return pose((0, -0.02 - 0.03 * h, 0), (4 + 5 * h, 0, 0), (7 + 6 * k + 9 * h, 0, 0), (10 + 6 * k + 8 * h, 0, 0), (4 * k + 8 * h, -8 * k, 0), tR=V(-0.24, 0.88, 0.1).lerp(V(-0.03, 1.42 - 0.05 * h, 0.27 + 0.03 * h), k),
+                    tL=(LAMPU[0], LAMPU[1] + 0.02 * h, LAMPU[2]), sR=(-1, -0.7, 0), lentera=(9 * h, 0, 4 * h), kunci=(8 * h, 0, 0))
+    g['Batuk'] = putaran(75, 1, batuk)
+
+    def bicara(p):
+        a, n = 0.5 + 0.5 * sin(p, 2, 0.1), 0.5 + 0.5 * sin(p, 3)
+        return pose((0.015 * sin(p), -0.014, 0), (1, 2 * sin(p), 1.2 * sin(p)), (6, 0, 0), (8, 0, -1.2 * sin(p)), (-7 + 5 * n, 5 * sin(p, 1, 0.2), 2 * sin(p, 2)), tR=V(-0.23, 0.98, 0.22).lerp(V(-0.16, 1.14, 0.36), a),
+                    tL=(LAMPU[0] + 0.01 * sin(p), LAMPU[1], LAMPU[2]), sR=(-1, -0.6, -0.2), lentera=(1.5 * sin(p, 2), 0, 2 * sin(p)))
+    g['Bicara'] = putaran(120, 4, bicara)
+
+    def telepon(p):
+        return pose((0.01 * sin(p), -0.016, 0), (2, 0, 1.4 * sin(p)), (7, 0, 0), (9, 0, 0), (2 + 2 * sin(p, 2), 8 + 3 * sin(p), -9), tR=(-0.135, 1.53, 0.09), tL=(LAMPU[0] - 0.05, LAMPU[1] + 0.02, LAMPU[2] + 0.05), sR=(-1, -0.8, 0.2), telapakR=0)
+    g['Telepon'] = putaran(120, 6, telepon)
+
+    def duduk_bicara(p):
+        a = 0.5 + 0.5 * sin(p, 2)
+        return pose(**{**DUDUK, 'hip': (0, -0.42, -0.02)}, pinggul=(-4, 0, 0), punggung=(12 + 1 * sin(p, 2), 0, 0), dada=(12, 3 * sin(p), 0), kep=(4 + 4 * sin(p, 3), 10 * sin(p, 1, 0.3), 0), tL=(0.15, 0.60, 0.30),
+                    tR=V(-0.14, 0.62, 0.32).lerp(V(-0.15, 0.86, 0.38), a), sR=(-1, -0.4, -0.3))
+    g['Duduk_Bicara'] = putaran(120, 4, duduk_bicara)
     return g
 
 

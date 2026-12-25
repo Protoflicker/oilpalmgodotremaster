@@ -41,14 +41,17 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilCat": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_cat.tres",
 "use_external/path": "res://Art/bahan/cukil_cat.tres"
 },
 "CukilDaun": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_daun.tres",
 "use_external/path": "res://Art/bahan/cukil_daun.tres"
 }
 }

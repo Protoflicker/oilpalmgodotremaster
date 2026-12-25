@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://b5d0lq5320ia6"
+path="res://.godot/imported/Pisang.gltf-6989c7ab1d225b2de2541e16cf3c5363.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Pisang.gltf"
+dest_files=["res://.godot/imported/Pisang.gltf-6989c7ab1d225b2de2541e16cf3c5363.scn"]
 
 [params]
 
@@ -38,10 +41,12 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilDaun": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_daun.tres",
 "use_external/path": "res://Art/bahan/cukil_daun.tres"
 }
 }

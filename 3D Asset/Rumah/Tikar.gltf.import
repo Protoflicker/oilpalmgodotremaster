@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://ccx8hy0hkn5s2"
+path="res://.godot/imported/Tikar.gltf-bd92dab7609ceac43a5a04f5b2d8469f.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Tikar.gltf"
+dest_files=["res://.godot/imported/Tikar.gltf-bd92dab7609ceac43a5a04f5b2d8469f.scn"]
 
 [params]
 
@@ -38,6 +41,7 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 }
 }

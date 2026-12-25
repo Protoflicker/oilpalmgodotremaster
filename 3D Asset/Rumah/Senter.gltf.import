@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://cfevcmfnd1wi5"
+path="res://.godot/imported/Senter.gltf-7445f739442295df97906be37f8434f7.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Senter.gltf"
+dest_files=["res://.godot/imported/Senter.gltf-7445f739442295df97906be37f8434f7.scn"]
 
 [params]
 
@@ -38,10 +41,12 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilNyala": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_nyala.tres",
 "use_external/path": "res://Art/bahan/cukil_nyala.tres"
 }
 }

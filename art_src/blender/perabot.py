@@ -155,7 +155,7 @@ def mesin_tik():
     b.tube([(-0.21, 0.19, -0.1), (0.21, 0.19, -0.1)], 0.022, 8, 'rubber')
     for x in (-0.2, 0.2):
         b.tube([(x - 0.012, 0.19, -0.1), (x + 0.012, 0.19, -0.1)], 0.03, 7, 'steel')
-    b.poly([(-0.1, 0.2, -0.12), (0.1, 0.2, -0.12), (0.1, 0.38, -0.18), (-0.1, 0.38, -0.18)], KERTAS, (1, 0, 0), both=True)
+    m.part('Kertas', (0, 0, 0)).poly([(-0.1, 0.2, -0.12), (0.1, 0.2, -0.12), (0.1, 0.38, -0.18), (-0.1, 0.38, -0.18)], KERTAS, (1, 0, 0), both=True)
     for r in range(4):
         for k in range(9):
             kot(b, 0.02, 0.014, 0.018, -0.13 + 0.032 * k + 0.008 * r, 0.075 - 0.01 * r, 0.01 + 0.035 * r, KREM if (r + k) % 5 else 'paint_red', mat=CAT)
@@ -642,6 +642,83 @@ def ketel():
     return m
 
 
+def ketel_utuh():
+    """The same boiler on its last night, front end first: fire doors, pressure gauge and stop valve, all on +x."""
+    m = M('Ketel_Utuh', 11)
+    b, r = m.b, m.b.rng
+    MUKA = '#35595a'
+    for x in (-1.7, 1.2):
+        for i in range(5):
+            for k in range(6):
+                if i > 2 and k in (2, 3):
+                    continue
+                kot(b, 0.6, 0.19, 0.42, x, 0.2 * i, -1.1 + 0.44 * k, shade('soil', r.uniform(0.7, 1.0)), jit=0.006)
+    n = 18
+    xs = [-2.75, -2.6, -1.3, -1.25, 0.0, 0.05, 1.2, 1.46]
+    rs = [0.85, 1.3, 1.3, 1.34, 1.34, 1.3, 1.3, 1.3]
+    b.tube([(x, 2.0, 0) for x in xs], rs, n, lambda i, k: shade(mix('steel_dark', 'rust', 0.1 + 0.25 * r.random()), r.uniform(0.95, 1.15)), (True, False), along='ring', up=(0, 1, 0))
+    b.tube([(1.44, 2.0, 0), (1.52, 2.0, 0)], 1.38, 24, MUKA, along='ring', up=(0, 1, 0))
+    for k in range(24):
+        a = TAU * k / 24
+        b.box((0.04, 0.055, 0.055), (1.53, 2.0 + math.cos(a) * 1.28, math.sin(a) * 1.28), (math.degrees(a), 0, 0), 'steel')
+    for x in (-2.0, -0.6, 0.7):
+        for k in range(n):
+            a = TAU * k / n
+            b.box((0.05, 0.05, 0.05), (x, 2.0 + math.cos(a) * 1.32, math.sin(a) * 1.32), (math.degrees(a), 0, 0), 'steel_dark')
+    b.tube([(-1.9, 3.2, 0), (-1.9, 6.4, 0)], 0.32, 10, 'steel_dark', along='ring')
+    # two fire doors with the fire showing through their slits, and the ash pit below
+    b.box((0.10, 0.74, 1.16), (1.55, 1.42, 0.12), (0, 0, 0), 'steel_dark')
+    for s in (-1, 1):
+        z = 0.12 + s * 0.27
+        b.box((0.07, 0.60, 0.50), (1.61, 1.42, z), (0, 0, 0), shade('steel_dark', 1.25))
+        for y in (1.27, 1.42, 1.57):
+            b.box((0.012, 0.055, 0.32), (1.648, y, z), (0, 0, 0), '#ff9a3c', mat=NYALA)
+        b.box((0.05, 0.05, 0.10), (1.66, 1.44, z - s * 0.20), (0, 0, 0), 'steel')
+        for y in (1.2, 1.64):
+            b.box((0.05, 0.07, 0.09), (1.63, y, z + s * 0.26), (0, 0, 0), 'steel')
+    b.box((0.012, 0.09, 0.86), (1.605, 1.0, 0.12), (0, 0, 0), '#ff9a3c', mat=NYALA)
+    # the gauge: 0 to 5 bar over three quarters of a turn, red from 3.5
+    gy = 2.62
+    b.tube([(1.5, gy, 0), (1.62, gy, 0)], 0.30, 20, 'steel_dark', up=(0, 1, 0))
+    muka = lambda rr, x: [(x, gy + math.cos(TAU * i / 20) * rr, math.sin(TAU * i / 20) * rr) for i in range(20)]
+    b.poly(muka(0.265, 1.622), KREM, (0, 1, 0), mat=CAT)
+    sudut = lambda bar: -math.radians(bar / 5 * 270 - 135)
+    for i in range(6):
+        a0, a1 = sudut(3.5 + 0.25 * i), sudut(3.75 + 0.25 * i)
+        q = [(1.625, gy + math.cos(a) * rr, math.sin(a) * rr) for a, rr in ((a1, 0.20), (a1, 0.25), (a0, 0.25), (a0, 0.20))]
+        b.poly(q, 'paint_red', (0, 1, 0), mat=CAT, both=True)
+    for i in range(11):
+        a = sudut(i * 0.5)
+        l = 0.05 if i % 2 == 0 else 0.028
+        c = 0.25 - l / 2
+        b.box((0.002, l, 0.011), (1.626, gy + math.cos(a) * c, math.sin(a) * c), (math.degrees(a), 0, 0), 'black', mat=CAT)
+    j = m.part('Jarum', (1.634, gy, 0))
+    j.poly([(0, -0.06, -0.015), (0, -0.06, 0.015), (0, 0.215, 0)], 'black', (0, 1, 0), mat=CAT, both=True)
+    j.tube([(-0.004, 0, 0), (0.008, 0, 0)], 0.022, 8, 'paint_red', up=(0, 1, 0))
+    # sight glass on one side, stop valve with its big wheel on the other
+    for y in (1.75, 2.35):
+        b.tube([(1.5, y, 0.95), (1.62, y, 0.95)], 0.035, 6, 'steel')
+    b.tube([(1.62, 1.72, 0.95), (1.62, 2.38, 0.95)], 0.022, 6, KREM, mat=CAT)
+    b.tube([(1.62, 1.72, 0.95), (1.62, 1.94, 0.95)], 0.024, 6, '#4f7f95', mat=CAT)
+    b.tube([(1.5, 1.12, -0.86), (1.72, 1.12, -0.86)], 0.10, 8, 'steel_dark', up=(0, 1, 0))
+    b.tube([(1.62, 1.12, -0.86), (1.62, 0.4, -1.0), (1.62, 0.0, -1.0)], 0.07, 7, 'rust')
+    w = m.part('Roda', (1.80, 1.12, -0.86))
+    putar = [(0, math.cos(TAU * i / 14) * 0.34, math.sin(TAU * i / 14) * 0.34) for i in range(15)]
+    w.tube(putar, 0.026, 6, 'paint_red')
+    for i in range(5):
+        a = TAU * i / 5
+        w.tube([(0, 0, 0), (0, math.cos(a) * 0.33, math.sin(a) * 0.33)], 0.018, 5, shade('paint_red', 0.85))
+    w.tube([(-0.09, 0, 0), (0.05, 0, 0)], 0.055, 8, 'steel_dark', up=(0, 1, 0))
+    # the safety valve that ought to have opened, with its lever and weight
+    b.tube([(0.5, 3.2, 0.3), (0.5, 3.62, 0.3)], 0.10, 8, 'steel_dark')
+    b.tube([(0.5, 3.6, 0.3), (0.5, 3.72, 0.3)], 0.15, 8, 'steel')
+    b.box((0.9, 0.05, 0.05), (0.86, 3.75, 0.3), (0, 0, -4), 'steel')
+    b.blob(0.13, (1.22, 3.66, 0.3), 1, 'steel_dark', jit=0.05)
+    # steam main up and along to the press
+    b.tube([(-0.6, 3.25, -0.35), (-0.6, 4.3, -0.35), (-0.6, 4.5, -0.55), (-0.6, 4.5, -4.2)], 0.12, 8, 'zinc')
+    return m
+
+
 def tabung_rebus():
     m = M('Tabung_Rebus', 12)
     b = m.b
@@ -1079,7 +1156,7 @@ SEMUA = [kursi, kursi_goyang, kursi_rotan, meja_tamu, meja_makan, piring_set, me
          rak_dapur, bak_mandi, jam_berdiri, karpet, guci, kayu_bakar, radio, ember, botol, panci, kardus, koper, pelita, foto_regu, foto_anak, foto_kecil,
          papan_nama, kunci_besar, kunci_kecil, gunting_besi, engkol_lepas, kertas, amplop, buku, buku_terbuka, resi, foto_lepas, layangan, sandal,
          lambda: tangga_dari('Tangga_Loteng', 3.05, 0.6), lambda: tangga_dari('Tangga_Panjat', 1.0, 0.5, 'steel_dark', 0.333),
-         ketel, tabung_rebus, lori, rel, konveyor, panel_kontrol, jam_dinding, cerobong, helm, rak_helm, pipa,
+         ketel, ketel_utuh, tabung_rebus, lori, rel, konveyor, panel_kontrol, jam_dinding, cerobong, helm, rak_helm, pipa,
          menara_air, kandang_ayam, jemuran, sumur, sawit_muda, palet('Palet_Pupuk', 3), palet('Palet_Rendah', 1), rak_gudang, gerobak, karung, timbangan,
          meja_timbang, papan_kunci, jerat, kaleng, lonceng, gembok, rantai_gerbang, papan_tulis_tangan, ayam]
 

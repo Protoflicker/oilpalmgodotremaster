@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://cme2xacp7xnf8"
+path="res://.godot/imported/Komik.gltf-2a63f7c7b090cf56848b702e050b1022.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Komik.gltf"
+dest_files=["res://.godot/imported/Komik.gltf-2a63f7c7b090cf56848b702e050b1022.scn"]
 
 [params]
 
@@ -38,10 +41,12 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilCat": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_cat.tres",
 "use_external/path": "res://Art/bahan/cukil_cat.tres"
 }
 }

@@ -49,6 +49,8 @@ const DAFTAR := {
 	"tanam": ["tanam.wav"],
 	"bisik": ["bisik.wav"],
 	"ketik": ["ketik.ogg"],
+	"tik": ["tik_1.wav", "tik_2.wav", "tik_3.wav"],
+	"tik_geser": ["tik_geser.wav"],
 	"jam_dinding": ["jam_dinding.ogg"],
 	"genset": ["genset.ogg"],
 	"jantung": ["jantung.ogg"],
@@ -70,6 +72,13 @@ const DAFTAR := {
 	"pabrik": ["pabrik.ogg"],
 	"uap": ["uap.ogg"],
 	"pesta": ["pesta.ogg"],
+	"gumam": ["gumam_1.wav", "gumam_2.wav", "gumam_3.wav", "gumam_4.wav"],
+	"catat": ["catat.wav"],
+	"sorak": ["sorak.wav"],
+	"siul": ["siul.wav"],
+	"lagu_tunggu": ["lagu_tunggu.ogg"],
+	"api": ["api.ogg"],
+	"gerobak": ["gerobak.ogg"],
 }
 const BANYAK_UI := 8
 const BANYAK_DUNIA := 14

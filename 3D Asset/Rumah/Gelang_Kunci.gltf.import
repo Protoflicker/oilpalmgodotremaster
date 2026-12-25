@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://cderh1rc66or5"
+path="res://.godot/imported/Gelang_Kunci.gltf-eb9be7bc71340f6e2cfb29865a70bfd1.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Gelang_Kunci.gltf"
+dest_files=["res://.godot/imported/Gelang_Kunci.gltf-eb9be7bc71340f6e2cfb29865a70bfd1.scn"]
 
 [params]
 
@@ -38,6 +41,7 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 }
 }

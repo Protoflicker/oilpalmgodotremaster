@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://d4cx5p71u5mbi"
+path="res://.godot/imported/Ekskavator.gltf-8d0d976ae03332a4d5e6ed175d333f59.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Ekskavator.gltf"
+dest_files=["res://.godot/imported/Ekskavator.gltf-8d0d976ae03332a4d5e6ed175d333f59.scn"]
 
 [params]
 
@@ -38,10 +41,12 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilCat": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_cat.tres",
 "use_external/path": "res://Art/bahan/cukil_cat.tres"
 }
 }

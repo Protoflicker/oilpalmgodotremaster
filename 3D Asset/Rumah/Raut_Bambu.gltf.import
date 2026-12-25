@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://cikxlw4rixgj6"
+path="res://.godot/imported/Raut_Bambu.gltf-3117a2d54d6f72f6bc2cb51ceae79bf6.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Raut_Bambu.gltf"
+dest_files=["res://.godot/imported/Raut_Bambu.gltf-3117a2d54d6f72f6bc2cb51ceae79bf6.scn"]
 
 [params]
 
@@ -38,10 +41,12 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilCat": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_cat.tres",
 "use_external/path": "res://Art/bahan/cukil_cat.tres"
 }
 }

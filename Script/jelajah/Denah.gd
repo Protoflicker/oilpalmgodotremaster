@@ -382,8 +382,9 @@ static func pabrik(t: Tukang) -> Array[Dictionary]:
 		bukaan("corong", "angin", false, 9.0, 3.2, YA, 1.0, {"lebar": 1.15, "bawah": 0.0, "atas": 1.5}),
 		bukaan("kendali", "pintu_papan", true, -2.5, 8.2, YA, 1.0),
 		bukaan("kaca_kendali", "angin", false, 4.0, -4.3, YA, -1.0, {"lebar": 2.2, "bawah": 0.95, "atas": 1.95}),
-		bukaan("lubang_ledak", "angin", true, -6.0, -4.2, 0.0, -1.0, {"lebar": 2.6, "bawah": 3.4, "atas": 5.6}),
 	])
+	if Halaman.tahun == 2009:
+		t.lubang.append(bukaan("lubang_ledak", "angin", true, -6.0, -4.2, 0.0, -1.0, {"lebar": 2.6, "bawah": 3.4, "atas": 5.6}))
 	var r: Array[Dictionary] = [
 		ruang("pabrik", "pabrik", Rect2(-9, -6, 18, 12), Y, 6.6, {"langit": false, "lampu": Vector2(-1.0, 3.0), "tanpa_lampu": true}),
 		ruang("kendali", "kantor", Rect2(4, -6, 5, 3.5), YA, 2.5),

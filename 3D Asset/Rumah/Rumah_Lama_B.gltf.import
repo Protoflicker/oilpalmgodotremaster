@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://bena0sln1n6k3"
+path="res://.godot/imported/Rumah_Lama_B.gltf-c47c5df1c581b76f1056a18f1c21dc08.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Rumah_Lama_B.gltf"
+dest_files=["res://.godot/imported/Rumah_Lama_B.gltf-c47c5df1c581b76f1056a18f1c21dc08.scn"]
 
 [params]
 
@@ -38,6 +41,7 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 }
 }

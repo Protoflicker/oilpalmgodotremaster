@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://c816tp1tx4mcl"
+path="res://.godot/imported/Umbul.gltf-c37d92cb132b0a9c365de3081e2d04ff.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Umbul.gltf"
+dest_files=["res://.godot/imported/Umbul.gltf-c37d92cb132b0a9c365de3081e2d04ff.scn"]
 
 [params]
 
@@ -38,10 +41,12 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilDaun": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_daun.tres",
 "use_external/path": "res://Art/bahan/cukil_daun.tres"
 }
 }

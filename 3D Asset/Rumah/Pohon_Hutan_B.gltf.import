@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://cgnklyplxve8l"
+path="res://.godot/imported/Pohon_Hutan_B.gltf-b17253c944c85b84243176f918e01ade.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Pohon_Hutan_B.gltf"
+dest_files=["res://.godot/imported/Pohon_Hutan_B.gltf-b17253c944c85b84243176f918e01ade.scn"]
 
 [params]
 
@@ -38,10 +41,12 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilDaun": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_daun.tres",
 "use_external/path": "res://Art/bahan/cukil_daun.tres"
 }
 }

@@ -5,6 +5,7 @@ extends RefCounted
 ##   jenis     "padat" (biasa), "hias" (tanpa tabrakan), "angkat" (bisa dibawa dan dilempar),
 ##             "sembunyi" (bisa dimasuki), "kertas", "milik", "alat" (diambil; isi = namanya)
 ##   y         tinggi di atas lantai
+##   th        hanya di tahun itu: 2009, atau 1998 (kenangan)
 ##   tinggi    tinggi tabrakan kalau modelnya lebih tinggi dari badannya
 
 const H := "hias"
@@ -17,9 +18,10 @@ static func rumah() -> Dictionary:
 		["Foto_Regu", -5.6, 0.1, 0, {"jenis": "foto_regu", "y": 1.65}], ["Peti", -2.75, 0.5, 12, {"jenis": "angkat"}],
 	]
 	var kerja := [
-		["Meja_Kerja", -4.9, -4.98, 0], ["Mesin_Tik", -4.9, -4.95, 0, {"jenis": H, "y": 0.76}], ["Kursi", -4.9, -4.25, 180, {"jenis": H}], ["Rak_Buku", -7.22, -1.0, 90], ["Rak_Buku", -5.2, -0.27, 180],
-		["Buku", -7.2, -4.6, 20, {"jenis": "milik", "isi": "usman", "y": 0.0}], ["Kertas", -4.35, -4.9, 14, {"jenis": "kertas", "isi": "daftar_anak", "y": 0.77}],
+		["Meja_Kerja", -4.9, -4.98, 0], ["Mesin_Tik", -4.9, -4.95, 0, {"jenis": H, "y": 0.76, "nama": "mesin_tik"}], ["Kursi", -4.9, -4.25, 180, {"jenis": H}], ["Rak_Buku", -7.22, -1.0, 90], ["Rak_Buku", -5.2, -0.27, 180],
+		["Buku", -7.2, -4.6, 20, {"jenis": "milik", "isi": "usman", "y": 0.0}], ["Kertas", -4.62, -4.72, 14, {"jenis": "kertas", "isi": "daftar_anak", "y": 0.77}],
 		["Kunci_Kecil", -5.5, -4.8, 60, {"jenis": "alat", "isi": "kunci_surat", "y": 0.77}], ["Resi", -5.35, -5.05, 8, {"jenis": "kertas", "isi": "resi", "y": 0.77}],
+		["Telepon_Engkol", -4.35, -5.12, -14, {"jenis": "telepon", "isi": "kerja", "y": 0.76}],
 		["Papan_Gambar", -7.41, -2.8, 90, {"jenis": H, "y": 1.45}], ["Kardus", -3.0, -5.0, 10, {"jenis": "angkat"}],
 	]
 	var mandi := [["Bak_Mandi", -1.45, -4.85, 0], ["Ember", -0.25, -5.0, 30, {"jenis": "angkat"}]]
@@ -50,16 +52,27 @@ static func rumah() -> Dictionary:
 		["Foto_Kecil", 7.38, 0.6, -90, {"jenis": H, "y": 1.6}], ["Peti", 2.75, 2.2, 0, {"jenis": "angkat"}],
 	]
 	var kosong := [
-		["Ranjang_Barak", 6.9, -4.4, 0, {"tinggi": 0.5, "bawah": true}], ["Kursi", 3.0, -4.9, 20, {"jenis": "angkat"}], ["Layangan", 6.9, -5.38, 0, {"jenis": "milik", "isi": "sarman", "y": 1.75}],
-		["Kardus", 2.8, -3.2, 30, {"jenis": "angkat"}],
+		["Ranjang", 2.86, -4.42, 0, {"tinggi": 0.55, "bawah": true}], ["Lemari", 6.8, -5.12, 0, {"jenis": "sembunyi"}], ["Karpet", 4.8, -3.3, 0, {"jenis": H}],
+		["Meja_Timbang", 5.9, -1.58, 180], ["Cermin", 5.9, -1.26, 180, {"jenis": H, "y": 1.5}], ["Kursi", 5.9, -2.2, 0, {"jenis": "angkat"}],
+		["Kotak_Surat", 5.6, -1.52, 172, {"jenis": "kertas", "isi": "surat_endang", "y": 0.76}], ["Foto_Kecil", 6.25, -1.5, 160, {"jenis": H, "y": 0.77}],
+		["Baju_Batik", 4.7, -1.29, 180, {"jenis": H, "y": 1.95}],
 	]
-	var barang := [["Lemari", -5.0, -0.42, 180, {"jenis": "sembunyi"}], ["Koper", -6.6, -1.0, 80, {"jenis": "milik", "isi": "paimin", "y": 0.0}]]
-	for i in 12:
-		barang.append(["Koper", -7.0 + (i % 6) * 0.72 + (0.06 if i % 2 else 0.0), -4.98 + (0.24 if i % 2 else 0.0), 4.0 * (i % 3 - 1), {"jenis": H, "y": 0.43 if i >= 6 else 0.0}])
-	barang.append_array([["Kardus", -2.8, -4.2, 0, {"jenis": "angkat"}], ["Peti", -2.85, -3.2, 0, {"jenis": "angkat"}], ["Karung", -6.9, -3.6, 90, {"jenis": H}]])
+	# bingkisan yang tidak pernah dikirim: sepuluh untuk pemain di dua meja, sisanya untuk anak-anak lain
+	var barang := [["Lemari", -5.0, -0.42, 180, {"jenis": "sembunyi"}], ["Meja_Timbang", -6.75, -5.12, 0], ["Meja_Timbang", -3.25, -5.12, 0]]
+	for i in 10:
+		barang.append(["Bingkisan_" + "ABC"[(i * 2) % 3], (-7.12 if i < 5 else -3.62) + (i % 5) * 0.19 + 0.10 * (i % 2), -5.24 + 0.27 * (i % 2), 12.0 * sin(i * 2.3), {"jenis": "hadiah", "isi": "h_%d" % (1999 + i), "y": 0.76}])
+	for i in 46:
+		var tumpuk := i / 3
+		var bx := -7.05 + (tumpuk % 4) * 0.5 if tumpuk < 8 else -3.95 + (tumpuk % 4) * 0.46
+		var bz := (-1.75 + 0.55 * (tumpuk / 4)) if tumpuk < 8 else (-0.92 + 0.42 * ((tumpuk - 8) / 4))
+		barang.append(["Bingkisan_" + "BAC"[i % 3], bx + 0.03 * sin(i * 5.1), bz + 0.03 * cos(i * 3.7), 14.0 * sin(i * 1.7), {"jenis": H, "y": [0.0, 0.25, 0.38][i % 3]}])
+	barang.append_array([["Bingkisan_B", -6.3, -2.15, 12, {"jenis": "hadiah_orang", "y": 0.0}], ["Kardus", -2.75, -3.6, 0, {"jenis": "angkat"}], ["Peti", -2.85, -2.7, 0, {"jenis": "angkat"}]])
 	var surat := [
-		["Meja_Kerja", -4.9, 5.05, 180], ["Mesin_Tik", -5.35, 5.05, 180, {"jenis": H, "y": 0.76}], ["Kursi", -4.9, 4.3, 0, {"jenis": "angkat"}], ["Papan_Gambar", -7.41, 2.6, 90, {"jenis": H, "y": 1.5}],
+		["Meja_Kerja", -4.9, 5.05, 180], ["Mesin_Tik", -5.35, 5.05, 180, {"jenis": H, "y": 0.76}], ["Kursi", -5.35, 4.3, 0, {"jenis": H}], ["Papan_Gambar", -7.41, 2.6, 90, {"jenis": H, "y": 1.5}],
 		["Papan_Gambar", -4.9, 0.09, 0, {"jenis": H, "y": 1.5}], ["Kertas", -4.5, 5.0, 170, {"jenis": "kertas", "isi": "contoh_tulisan", "y": 0.77}], ["Rak_Buku", -2.5, 0.9, -90],
+		["Kertas", -5.35, 5.13, 180, {"jenis": "kertas", "isi": "ketikan", "tegak": true, "y": 1.02, "nama": "ketikan"}], ["Lemari", -6.85, 0.42, 0, {"jenis": "sembunyi"}],
+		["Meja_Timbang", -3.65, 0.42, 0], ["Kotak_Surat", -4.02, 0.42, 5, {"jenis": H, "y": 0.76}], ["Kotak_Surat", -4.02, 0.42, -4, {"jenis": H, "y": 0.96}],
+		["Kotak_Surat", -3.58, 0.46, 0, {"jenis": "kertas", "isi": "kotak_sarman", "y": 0.76, "nama": "kotak_sarman"}], ["Kotak_Surat", -3.18, 0.42, -8, {"jenis": H, "y": 0.76}],
 	]
 	for i in 14:
 		surat.append(["Amplop", -6.05 + (i % 7) * 0.33 if i < 7 else -3.95 + (i % 7) * 0.0, 5.18 if i < 7 else 4.86 - 0.0, 180, {"jenis": H, "y": 0.765 + 0.012 * maxi(i - 7, 0)}])
@@ -69,10 +82,10 @@ static func rumah() -> Dictionary:
 	var gudang_atas := [["Rak_Dapur", 1.95, -4.5, -90], ["Kardus", -1.7, -5.0, 14, {"jenis": "angkat"}], ["Peti", -1.75, -3.2, 0, {"jenis": "angkat"}]]
 	var loteng := [
 		["Koper", -5.2, 2.7, 160, {"jenis": H}], ["Kardus", -4.6, 2.8, 20, {"jenis": "angkat"}], ["Kardus", 5.6, -2.7, 40, {"jenis": "angkat"}], ["Peti", 4.4, 2.6, 10, {"jenis": "angkat"}],
-		["Lentera", 3.4, 2.7, 0, {"jenis": H}], ["Kertas", 3.6, 2.35, 30, {"jenis": "kertas", "isi": "surat_perusahaan", "y": 0.0}], ["Guci", 6.6, 1.5, 0, {"jenis": "angkat"}], ["Kursi", -6.4, -1.2, 60, {"jenis": "angkat"}],
+		["Lentera", 3.4, 2.7, 0, {"jenis": H}], ["Guci", 6.6, 1.5, 0, {"jenis": "angkat"}], ["Kursi", -6.4, -1.2, 60, {"jenis": "angkat"}],
 		["Papan_Nama", -3.2, 2.9, 170, {"jenis": H, "y": 0.1}],
 	]
-	var bawah := [["Meja_Kerja", -2.7, 0.0, 0], ["Kursi", -2.7, 0.72, 180, {"jenis": H}], ["Buku_Terbuka", -2.7, 0.0, 0, {"jenis": "akhir", "y": 0.77}], ["Lentera", -2.15, -0.02, 0, {"jenis": "lilin", "y": 0.76}],
+	var bawah := [["Meja_Kerja", -2.7, 0.0, 0], ["Kursi", -2.7, 0.72, 180, {"jenis": H}], ["Buku_Terbuka", -2.95, 0.0, 0, {"jenis": "kertas", "isi": "buku_besar", "y": 0.77}], ["Kertas", -2.42, 0.06, -12, {"jenis": "kertas", "isi": "surat_perusahaan", "y": 0.77}], ["Lentera", -2.15, -0.02, 0, {"jenis": "lilin", "y": 0.76}],
 		["Karpet", -2.7, 2.6, 0, {"jenis": H}], ["Kursi", -2.7, 4.6, 180, {"jenis": H}]]
 	for i in 14:
 		# tujuh foto di dinding barat, tujuh di selatan: di bawah tiap foto sekotak surat dan sebatang lilin
@@ -83,7 +96,7 @@ static func rumah() -> Dictionary:
 		var putar := 90 if barat else 180
 		bawah.append(["Foto_Kecil", px, pz, putar, {"jenis": H, "y": 1.55}])
 		bawah.append(["Papan_Nama", px, pz, putar, {"jenis": H, "y": 1.26, "kecil": 0.62}])
-		bawah.append(["Resi", px + (0.22 if barat else -0.12), pz - (0.0 if barat else 0.22), putar, {"jenis": H, "y": 0.86}])
+		bawah.append(["Kotak_Surat", px + (0.22 if barat else -0.12), pz - (0.0 if barat else 0.22), putar, {"jenis": "balasan", "isi": Cerita.ORANG[i], "y": 0.86}])
 		bawah.append(["Pelita", px + (0.24 if barat else 0.2), pz + (0.24 if barat else -0.24), 0, {"jenis": "lilin", "y": 0.86}])
 	var beranda := [["Kursi_Goyang", -4.6, 6.6, 20, {"jenis": "hias", "nama": "kursi_goyang"}], ["Peti", -5.5, 6.2, 0, {"jenis": "hias"}], ["Radio", -5.5, 6.2, 20, {"jenis": "milik", "isi": "giran", "y": 0.6, "nama": "radio"}],
 		["Ember", 5.2, 6.0, 0, {"jenis": "angkat"}], ["Peti", 6.6, 6.2, 8, {"jenis": "angkat"}], ["Sandal", 1.0, 5.95, 30, {"jenis": "milik", "isi": "bakri", "y": 0.0}]]
@@ -168,15 +181,15 @@ static func gudang() -> Dictionary:
 
 static func pabrik() -> Dictionary:
 	return {0.10: [
-		["Ketel", -4.0, 0.2, 180], ["Tabung_Rebus", -7.7, -4.6, 0], ["Tabung_Rebus", 0.2, -4.7, 0], ["Lori", 1.2, 0.6, 0], ["Rel", 1.2, 0.6, 0, {"jenis": H}], ["Rel", 1.2, 2.6, 0, {"jenis": H}],
-		["Rel", 1.2, 4.6, 0, {"jenis": H}], ["Konveyor", 6.0, 1.6, 0], ["Konveyor", 6.0, -0.4, 0], ["Pipa", -4.0, -4.2, 90, {"jenis": H, "y": 0.13}], ["Pipa", -6.6, 3.8, 40, {"jenis": H, "y": 0.13}],
+		["Ketel", -4.0, 0.2, 180, {"th": 2009}], ["Ketel_Utuh", -4.0, 0.2, 180, {"th": 1998, "nama": "ketel"}], ["Tabung_Rebus", -7.7, -4.6, 0], ["Tabung_Rebus", 0.2, -4.7, 0], ["Lori", 1.2, 0.6, 0], ["Rel", 1.2, 0.6, 0, {"jenis": H}], ["Rel", 1.2, 2.6, 0, {"jenis": H}],
+		["Rel", 1.2, 4.6, 0, {"jenis": H}], ["Konveyor", 6.0, 1.6, 0], ["Konveyor", 6.0, -0.4, 0], ["Pipa", -4.0, -4.2, 90, {"jenis": H, "y": 0.13}], ["Pipa", -6.6, 3.8, 40, {"jenis": H, "y": 0.13, "nama": "pipa"}],
 		["Drum", 8.3, -4.9, 0], ["Drum", 7.6, -5.3, 0], ["Peti", 5.2, -4.8, 0, {"jenis": "angkat"}], ["Rak_Helm", 5.2, -2.4, 0, {"jenis": H, "y": 1.6}],
-		["Helm", -5.9, 3.0, 40, {"jenis": "milik", "isi": "marsan", "y": 0.32}], ["Karung", 3.4, -5.2, 0, {"jenis": H}],
+		["Helm", -5.9, 3.0, 40, {"jenis": "milik", "isi": "marsan", "y": 0.32, "th": 2009}], ["Karung", 3.4, -5.2, 0, {"jenis": H}],
 	], 3.0: [
-		["Panel_Kontrol", 5.0, -5.6, 0], ["Meja_Timbang", 8.4, -5.5, 0], ["Kursi", 6.6, -4.6, 200, {"jenis": "angkat"}], ["Jam_Dinding", 6.9, -5.9, 0, {"jenis": "jam_mati", "y": 1.9}],
+		["Panel_Kontrol", 5.0, -5.6, 0], ["Meja_Timbang", 8.4, -5.5, 0], ["Kursi", 6.6, -4.6, 200, {"jenis": "angkat"}], ["Jam_Dinding", 6.9, -5.9, 0, {"jenis": "jam_mati", "y": 1.9, "nama": "jam"}],
 		["Engkol_Lepas", 8.3, -5.45, 30, {"jenis": "alat", "isi": "engkol", "y": 0.77}], ["Buku_Terbuka", 5.0, -5.55, 0, {"jenis": "kertas", "isi": "log_ketel", "y": 1.0}],
-		["Rantang", 8.55, 0.3, 0, {"jenis": "milik", "isi": "ngatijo", "y": 0.0}],
-	], 0.0: [["Cerobong", -11.5, -3.0, 0], ["Lori", 1.2, 9.4, 0], ["Rel", 1.2, 6.9, 0, {"jenis": H}], ["Rel", 1.2, 8.9, 0, {"jenis": H}], ["Rel", 1.2, 10.9, 0, {"jenis": H}], ["Drum", 10.2, 5.4, 0]]}
+		["Rantang", 8.55, 0.3, 0, {"jenis": "milik", "isi": "ngatijo", "y": 0.0, "th": 2009}], ["Telepon_Engkol", 8.4, -5.42, 0, {"jenis": H, "y": 0.77, "th": 1998, "nama": "telepon"}],
+	], 0.0: [["Cerobong", -11.5, -3.0, 0], ["Rel", 1.2, 6.9, 0, {"jenis": H}], ["Rel", 1.2, 8.9, 0, {"jenis": H}], ["Rel", 1.2, 10.9, 0, {"jenis": H}], ["Drum", 10.2, 5.4, 0]]}
 
 
 static func kantor() -> Dictionary:
@@ -184,6 +197,7 @@ static func kantor() -> Dictionary:
 		["Meja_Timbang", 0.75, 1.05, 180], ["Kursi", 0.75, 0.35, 0, {"jenis": "angkat"}], ["Rak_Buku", -1.3, -1.45, 0], ["Papan_Kunci", 0.6, -1.61, 0, {"jenis": "papan_kunci", "y": 1.5}],
 		["Buku_Terbuka", 0.85, 1.08, 180, {"jenis": "kertas", "isi": "buku_jaga", "y": 0.77}], ["Termos", 0.35, 1.2, 160, {"jenis": "milik", "isi": "rusli", "y": 0.76}],
 		["Ketapel", 1.55, -1.1, 30, {"jenis": "alat", "isi": "ketapel", "y": 0.62}], ["Peti", 1.55, -1.1, 0],
+		["Kertas", -1.91, 0.3, 90, {"jenis": "kertas", "isi": "daftar_kamar", "tegak": true, "y": 1.5}], ["Telepon_Engkol", 1.2, 1.12, 200, {"jenis": "telepon", "isi": "kantor", "y": 0.76}],
 	], 0.0: [["Timbangan", 2.9, 1.6, 0, {"tinggi": 0.2}], ["Drum", -2.7, -0.8, 0], ["Peti", -2.9, 1.2, 8, {"jenis": "angkat"}]]}
 
 

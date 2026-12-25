@@ -1,16 +1,21 @@
 class_name Jelajah
 extends Node3D
-## Permainan utama: satu kebun, satu malam yang berulang, satu rumah yang ingin dimasuki.
+## Permainan utama: kebun Sei Ranggas, akhir Juni 2009, malam demi malam.
 ##
-## Tidak ada waktu, kuota, atau daftar tugas. Yang ditemukan tetap milik pemain, yang dibuka tetap
-## terbuka, dan Mandor mengingat jalan mana yang dipakai. Tertangkap berarti bangun di gardu pada
-## malam berikutnya. Dunianya disusun Halaman.gd, kalimatnya ada di Cerita.gd.
+## Yang ditemukan tetap milik pemain, yang dibuka tetap terbuka, dan Mandor mengingat jalan mana yang
+## dipakai. Tertangkap berarti bangun di gardu pada malam berikutnya. Dunianya disusun Halaman.gd,
+## ceritanya dijalankan Babak.gd (malam biasa) dan Kenangan.gd (1997 dan 1998), sampai mana ceritanya
+## dihitung Alur.gd. Yang diucapkan orang ada di Naskah.gd, kalimat lainnya di Cerita.gd.
 
 static var ini: Jelajah = null
-## Cara malam ini dimulai: "" (melanjutkan), "baru", "tertangkap", atau "tidur".
+## Cara malam ini dimulai: "" (melanjutkan), "baru", "tertangkap", "tidur", atau "terakhir".
 static var mulai: String = ""
+## Kenangan yang akan dijalani ("k97", "k98", "kg", "ks"), atau "" untuk malam biasa.
+static var kenangan: String = ""
+## Kenangan yang baru saja selesai; Babak mengosongkannya sesudah pemain sempat berpikir.
+static var dari_kenangan: String = ""
 
-const SIMPANAN := "user://jelajah.cfg"
+const SIMPANAN := "user://sei_ranggas.cfg"
 const ADEGAN := "res://Scene/Jelajah.tscn"
 const RUMAH := Vector3(-2, 7.0, -42)
 const GARDU := Vector3(5.5, 0.1, 13)
@@ -24,6 +29,8 @@ var mandor: Mandor = null
 var hud: HudJelajah = null
 var suasana: SuasanaJelajah = null
 var kebun: Kebun = null
+var babak: Babak = null
+var kisah: Kenangan = null             # hanya ada selama sebuah kenangan
 
 ## Diisi Halaman.bangun.
 var bangunan: Dictionary = {}          # nama -> akar bangunan (Node3D)
@@ -35,7 +42,7 @@ var titik_jebak: Array[Dictionary] = []   # tempat yang masuk akal untuk jebakan
 var titik_amatan: Array[Dictionary] = []  # yang dicatat begitu dilihat dari dekat: {pos, jari, kunci}
 var besi: PintuBesi = null
 var genset: GensetRumah = null
-var kunci_kait: Dictionary = {}        # "ranjang"/"mandi" -> Ambil
+var kunci_kait: Dictionary = {}        # "ranjang", "mandi": kunci besar; "aula": seikat kunci kamar -> Ambil
 
 var bulan: DirectionalLight3D = null
 var detik_malam := 0.0                 # sejak malam ini dimulai; langit mengikutinya, lihat Cukil.malam_pada
@@ -58,6 +65,13 @@ static func data_kosong() -> Dictionary:
 		"jejak": {},                   # yang dipakai pemain malam ini: "jenis:id" -> berapa kali
 		"kenal": {},                   # tempat sembunyi yang sudah pernah ia temukan
 		"tamat": {}, "petunjuk": {},
+		"tahu": {},                    # fakta cerita, lihat Alur.gd
+		"meja": {},                    # kursi di meja makan yang kabarnya sudah didengar
+		"balasan": {},                 # surat balasan di ruang bawah tanah yang sudah dibaca
+		"pesan": {},                   # SMS: tahap -> cabang yang dipilih
+		"hadiah": {},                  # bingkisan yang sudah dibuka
+		"lanjut": {},                  # sesudah sebuah kenangan: {pos, arah, detik} untuk meneruskan malamnya
+		"akhir": {},                   # malam terakhir, lihat MalamAkhir.gd
 	}
 
 
@@ -85,6 +99,12 @@ static func masuk(baru: bool) -> void:
 
 
 func simpan() -> void:
+	if kisah != null:                      # yang terjadi di dalam kenangan tidak disimpan
+		return
+	tulis_simpanan()
+
+
+func tulis_simpanan() -> void:
 	var cfg := ConfigFile.new()
 	for k: String in data:
 		cfg.set_value("jelajah", k, data[k])
@@ -115,13 +135,18 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	_muat()
 	add_to_group("jelajah")
-	NoiseManager.redam = 1.0
+	if kenangan != "":
+		kisah = Kenangan.new()
+		kisah.name = "Kenangan"
+	NoiseManager.redam = 0.6 if cuaca() == "hujan" and kisah == null else 1.0
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	add_child(env)
 	bulan = DirectionalLight3D.new()
 	add_child(bulan)
-	Cukil.pasang(Cukil.malam_pada(detik_malam, cuaca()), env.environment, bulan)
+	var lanjut: Dictionary = data["lanjut"] if kisah == null else {}
+	detik_malam = float(lanjut.get("detik", 0.0))
+	Cukil.pasang(Cukil.malam_pada(detik_malam, cuaca()) if kisah == null else kisah.warna(), env.environment, bulan)
 	Cukil.lembah(0.7, 3.8, 0.55)           # kabut mengendap di lembah kali dan di cekungan pabrik
 
 	Halaman.bangun(self)
@@ -131,12 +156,16 @@ func _ready() -> void:
 	badan = (load("res://Scene/PemainJelajah.tscn") as PackedScene).instantiate() as PemainBadan
 	add_child(badan)
 	pemain = badan.player_controller as PemainJelajah
-	badan.global_position = GARDU + Vector3(0.4, 0.5, -0.4)
-	badan.rotation.y = deg_to_rad(9.0)
+	badan.global_position = lanjut.get("pos", GARDU + Vector3(0.4, 0.5, -0.4))
+	badan.rotation.y = float(lanjut.get("arah", deg_to_rad(9.0)))
 	pemain.setelah_dipindah()
 
+	babak = Babak.new()
+	babak.name = "Babak"
+	add_child(babak)
 	mandor = Mandor.new()
 	mandor.name = "Mandor"
+	mandor.malam_baru = lanjut.is_empty()
 	add_child(mandor)
 
 	add_child(HorrorOverlay.new())
@@ -147,9 +176,16 @@ func _ready() -> void:
 	hud.name = "Hud"
 	add_child(hud)
 	badan.player_caught.connect(_on_tertangkap)
-	hud.awal_malam(mulai)
-	mulai = ""
 	_hangatkan()
+	if kisah != null:
+		add_child(kisah)
+		kisah.mulai()
+		return
+	var cara := mulai if lanjut.is_empty() else "kenangan"
+	mulai = ""
+	data["lanjut"] = {}
+	babak.mulai()
+	hud.awal_malam(cara)
 
 
 ## Kartu grafis baru menyusun gabungan bahan dan lampu ketika pertama kali digambar, dan itu terasa
@@ -187,7 +223,7 @@ func _hangatkan() -> void:
 
 
 func _process(delta: float) -> void:
-	if selesai or get_tree().paused:
+	if selesai or get_tree().paused or kisah != null:
 		return
 	data["waktu"] = float(data["waktu"]) + delta
 	detik_malam += delta
@@ -205,9 +241,9 @@ func _process(delta: float) -> void:
 		_catat_lewat()
 
 
-## Cetakan utama malam ini: beberapa malam hujan.
+## Cetakan utama malam ini. Tiap malam keempat hujan: langkah lebih samar, dan pandangan lebih pendek.
 func cuaca() -> String:
-	return "rumah"
+	return "hujan" if int(data["malam"]) % 4 == 3 and Alur.bab() in [1, 2, 3, 4] else "rumah"
 
 
 ## Simpan sebentar lagi; beberapa temuan sekaligus cukup satu kali tulis.
@@ -236,12 +272,19 @@ func lihat_milik(isi: String) -> void:
 	var baru: bool = not data["milik"].has(isi)
 	data["milik"][isi] = true
 	hud.baca_milik(isi, baru)
+	babak.dilihat(isi)
 	_nanti_simpan()
 
 
 func baca(isi: String) -> void:
 	data["kertas"][isi] = true
 	hud.baca_kertas(isi)
+	babak.dibaca(isi)
+	_nanti_simpan()
+
+
+## Dipanggil Alur setiap kali pemain mengetahui sesuatu yang memajukan ceritanya.
+func fakta_baru(_fakta: String) -> void:
 	_nanti_simpan()
 
 
@@ -297,6 +340,14 @@ func catat_jejak(jenis: String, id: String) -> void:
 
 func jejak(jenis: String, id: String) -> int:
 	return int(data["jejak"].get(jenis + ":" + id, 0))
+
+
+func jumlah_jejak(jenis: String) -> int:
+	var n := 0
+	for k: String in data["jejak"]:
+		if k.begins_with(jenis + ":"):
+			n += int(data["jejak"][k])
+	return n
 
 
 ## Jalan yang sering dilewati di halaman: titiknya tetap, dihitung sekali setiap kali masuk.
@@ -364,27 +415,22 @@ func pukul_bedug(b: Node3D) -> void:
 
 
 ## Lampu kamar barak yang ditiup atau dinyalakan pemain.
-func lampu_barak(_l: LampuMinyak) -> void:
-	pass
+func lampu_barak(l: LampuMinyak) -> void:
+	if not l.nyala:
+		catat_jejak("lampu", l.ruang)
+		mandor.lampu_padam(l)
 
 
-# ===================== KUNCI BESAR =====================
+# ===================== KUNCI BESAR DAN KUNCI KAMAR =====================
 ## Selama ia mandi atau tidur, kuncinya tergantung di kait. tempat: "ranjang", "mandi", atau "" (di sabuk).
 func gantung_kunci(tempat: String) -> void:
-	for k: String in kunci_kait:
-		var a: Ambil = kunci_kait[k]
-		a.visible = k == tempat and not punya("kunci_besar")
+	for k: String in ["ranjang", "mandi"]:
+		(kunci_kait[k] as Ambil).visible = k == tempat and not punya("kunci_besar")
 
 
-# ===================== AKHIR =====================
-## Buku di meja ruang bawah tanah.
-func akhir() -> void:
-	if selesai or has_node("Akhir"):
-		return
-	var a := AkhirJelajah.new()
-	a.name = "Akhir"
-	add_child(a)
-	a.mulai()
+## Seikat kunci kamar barak: di tangannya selama ia menyalakan lampu, di aula sesudahnya.
+func gantung_gelang(ya: bool) -> void:
+	(kunci_kait["aula"] as Ambil).visible = ya and not punya("kunci_kamar")
 
 
 # ===================== MALAM BERIKUTNYA =====================
@@ -433,17 +479,24 @@ func _belajar() -> void:
 			"pintu":
 				if n >= 2 and pintu.has(id) and not data["lonceng"].has(id) and (pintu[id] as Pintu).milik_rumah:
 					usul.append([n * 0.6, "lonceng", id])
+				if id == "depan" and n >= 2 and not data["gembok"].has("depan") and data["lonceng"].has("depan"):
+					usul.append([n * 0.9, "gembok", "depan"])
 			"lewat":
 				if n >= 2 and not _ada_jebakan(id):
 					usul.append([n * 0.7, "jebakan", id])
 			"genset":
 				if not data["gembok"].has("genset") and not data["buka"].has("genset"):
 					usul.append([n * 2.2, "gembok", "genset"])
+			"bedug", "telepon", "keran":   # tipuan yang sama dua kali semalam: alatnya ia ambil
+				if jumlah_jejak(jenis) >= 2 and not data["gembok"].has(jenis):
+					usul.append([jumlah_jejak(jenis) * 1.4, "gembok", jenis])
 	usul.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	var boleh := 1 if int(data["malam"]) == 1 else 2
 	for u: Array in usul:
 		if boleh == 0:
 			break
+		if u[1] != "jebakan" and data[u[1]].has(u[2]):
+			continue                       # sudah diusulkan jejak lain
 		if u[1] == "jebakan":
 			if data["jebakan"].size() >= BANYAK_JEBAKAN:
 				data["jebakan"].pop_front()
@@ -460,6 +513,8 @@ func _ada_jebakan(id: String) -> bool:
 
 
 func _pasang_yang_dipelajari() -> void:
+	if Halaman.tahun != 2009:
+		return
 	for id: String in data["lonceng"]:
 		if pintu.has(id):
 			(pintu[id] as Pintu).gantung_lonceng()

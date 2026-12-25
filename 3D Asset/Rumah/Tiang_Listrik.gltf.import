@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://vlowdodps4aj"
+path="res://.godot/imported/Tiang_Listrik.gltf-3dfca35ce4951299ad208536ca761d15.scn"
 
 [deps]
 
 source_file="res://3D Asset/Rumah/Tiang_Listrik.gltf"
+dest_files=["res://.godot/imported/Tiang_Listrik.gltf-3dfca35ce4951299ad208536ca761d15.scn"]
 
 [params]
 
@@ -38,10 +41,12 @@ _subresources={
 "materials": {
 "Cukil": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil.tres",
 "use_external/path": "res://Art/bahan/cukil.tres"
 },
 "CukilCat": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://Art/bahan/cukil_cat.tres",
 "use_external/path": "res://Art/bahan/cukil_cat.tres"
 }
 }

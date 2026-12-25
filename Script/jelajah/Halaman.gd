@@ -72,11 +72,18 @@ const SEMAK := [
 ]
 
 static var _navigasi: NavigationMesh = null
+## Tahun yang sedang dibangun: 2009, atau tahun kenangannya. 1998 tanpa kuburan, kontraktor, dan bekas
+## ledakan; 1997 hanya tanah, sawit, dan jalan besarnya, ditambah rumah-rumah dari Kampung.gd.
+static var tahun := 2009
 
 
 static func bangun(j: Jelajah) -> void:
+	tahun = int(Kenangan.TAHUN.get(Jelajah.kenangan, 2009))
 	_kebun(j)
 	_batas(j)
+	if tahun == 1997:
+		Kampung.bangun(j)
+		return
 	for nama: String in LETAK:
 		_bangunan(j, nama)
 	_isi_rumah(j)
@@ -86,8 +93,9 @@ static func bangun(j: Jelajah) -> void:
 	_halaman_rumah(j)
 	Tempat.bangun(j)
 	_semak(j)
-	_titik_jebak(j)
-	pasang_navigasi(j)
+	if tahun == 2009:
+		_titik_jebak(j)
+		pasang_navigasi(j)
 
 
 # ===================== TANAH =====================
@@ -95,6 +103,8 @@ static func opsi_kebun() -> Dictionary:
 	var l := Denah.LUBANG_TANAH
 	# dari gardu pandangan ke rumah di atas bukit tidak boleh terhalang
 	var kosong: Array[Vector3] = [Vector3(5.2, 7.0, 2.6), Vector3(4.2, 1.0, 3.0), Vector3(2.6, -6.0, 3.0), Vector3(1.2, -13.0, 3.0), Vector3(0.0, -20.0, 3.0)]
+	if tahun == 1997:
+		return {"jarak_kabut": 140.0, "benih": 1997, "batas": BATAS, "lapang": Kampung.LAPANG, "halaman": Kampung.pekarangan(), "setapak": []}
 	for s: Vector2 in SEMAK:
 		kosong.append(Vector3(s.x, s.y, 2.4))
 	return {
@@ -236,6 +246,13 @@ static func _perabot(j: Jelajah, t: Tukang, nama: String, y: float, baris: Array
 	var m: String = baris[0]
 	var o: Dictionary = baris[4] if baris.size() > 4 else {}
 	var jenis: String = o.get("jenis", "padat")
+	if int(o.get("th", tahun)) != tahun:
+		return
+	if tahun != 2009:                      # yang baru ditaruh, dipasang, atau disembunyikan belakangan
+		if jenis in ["alat", "hadiah", "hadiah_orang", "balasan", "guci", "loker"] or m in ["Papan_Nama", "Foto_Kecil"]:
+			return
+		if jenis in ["kertas", "milik", "telepon", "foto_regu"]:
+			jenis = "hias"
 	var pos := Vector3(baris[1], y + float(o.get("y", 0.0)), baris[2])
 	var putar := deg_to_rad(float(baris[3]))
 	var dalam := y != 0.0 and not (nama == "rumah" and pos.z > 5.5) and not (nama == "barak" and (absf(pos.z) > 3.0 or pos.x > 13.0))
@@ -286,20 +303,41 @@ static func _perabot(j: Jelajah, t: Tukang, nama: String, y: float, baris: Array
 				a.position = Vector3(0.1, 0.02, 0.05)
 		"loker":
 			n = _loker(j, dalam)
+		"hadiah":
+			n = _hadiah(j, m, isi)
+		"hadiah_orang":
+			n = model(m, dalam)
+			Perangkat.baru(n, Vector3(0, 0.2, 0), func(_p: PemainJelajah) -> String: return Cerita.t("hadiah_orang"),
+				func(_p: PemainJelajah) -> void: j.hud.baca_barang("", Cerita.isi("h_orang")))
+		"balasan":
+			n = _balasan(j, m, isi)
+		"telepon":
+			n = Telepon.pasang(j, isi, dalam)
 		"jam_mati":
 			n = model(m, dalam)
-			Perangkat.baru(n, Vector3(0, 0, 0.1), func(_p: PemainJelajah) -> String: return Cerita.t("jam_mati"),
-				func(_p: PemainJelajah) -> void: j.amati("jam_mati"), Callable(), func(_p: PemainJelajah) -> bool: return not j.data["amatan"].has("jam_mati"))
+			Perangkat.baru(n, Vector3(0, 0, 0.1), func(_p: PemainJelajah) -> String: return Cerita.t("jam_kenang" if _siap_kg() else "jam_mati"),
+				func(_p: PemainJelajah) -> void:
+					if _siap_kg():
+						j.babak.kenang("kg")
+					else:
+						j.amati("jam_mati"),
+				Callable(), func(_p: PemainJelajah) -> bool: return tahun == 2009 and (_siap_kg() or not j.data["amatan"].has("jam_mati")))
 			var jj := Aset.bagian(n, "Jarum_Jam")
 			var jm := Aset.bagian(n, "Jarum_Menit")
-			if jj and jm:                       # 02.17
+			if jj and jm and tahun == 2009:     # 02.17
 				jj.rotation.z = -TAU * (2.0 + 17.0 / 60.0) / 12.0
 				jm.rotation.z = -TAU * 17.0 / 60.0
 		"bedug":
 			n = model(m, false)
 			Aset.padat(n, m)
-			Perangkat.baru(n, Vector3(0, 0.95, 0.62), func(_p: PemainJelajah) -> String: return Cerita.t("bedug"),
-				func(_p: PemainJelajah) -> void: j.pukul_bedug(n))
+			var pemukul := Aset.bagian(n, "Pemukul")
+			if pemukul:
+				pemukul.visible = not j.data["gembok"].has("bedug")
+			Perangkat.baru(n, Vector3(0, 0.95, 0.62), func(_p: PemainJelajah) -> String: return Cerita.t("bedug_hilang" if j.data["gembok"].has("bedug") else "bedug"),
+				func(_p: PemainJelajah) -> void:
+					if not j.data["gembok"].has("bedug"):
+						j.pukul_bedug(n),
+				func(_p: PemainJelajah) -> float: return -1.0 if j.data["gembok"].has("bedug") else 0.0)
 		"kandang":
 			n = KandangAyam.new()
 			n.add_child(model(m, dalam))
@@ -309,10 +347,6 @@ static func _perabot(j: Jelajah, t: Tukang, nama: String, y: float, baris: Array
 			var s := Cukil.sinar(LampuRumah.HANGAT, 0.20 if m == "Pelita" else 0.34)
 			s.position = Vector3(0, 0.13, 0)
 			n.add_child(s)
-		"akhir":
-			n = model(m, dalam)
-			Perangkat.baru(n, Vector3(0, 0.05, 0), func(_p: PemainJelajah) -> String: return Cerita.t("akhir"),
-				func(_p: PemainJelajah) -> void: j.akhir())
 	if n == null:
 		return
 	if o.has("nama"):
@@ -361,7 +395,55 @@ static func _guci(j: Jelajah, dalam: bool) -> Node3D:
 	return g
 
 
-## Loker Bapak di gudang barak. Isinya surat yang tidak pernah dikirim.
+## Sesudah mandor bercerita di gerbang, jam yang mati itu membawa pemain ke malam gilirannya.
+static func _siap_kg() -> bool:
+	return Alur.tahu("gerbang") and not Alur.tahu("kg")
+
+
+## Sepuluh Lebaran, sepuluh bingkisan dengan nama pemain. Dibuka satu per satu, dan tetap terbuka.
+static func _hadiah(j: Jelajah, nama: String, isi: String) -> Node3D:
+	var n := Node3D.new()
+	var tutup := model(nama, true)
+	var buka := model("Bingkisan_Buka", true)
+	n.add_child(tutup)
+	n.add_child(buka)
+	buka.scale = Vector3.ONE * 0.62
+	var th := isi.get_slice("_", 1).to_int()
+	tutup.visible = not j.data["hadiah"].has(th)
+	buka.visible = not tutup.visible
+	var p := Perangkat.baru(n, Vector3(0, 0.1, 0), func(_p: PemainJelajah) -> String: return Cerita.t("hadiah" if tutup.visible else "lihat"),
+		func(_p: PemainJelajah) -> void:
+			if tutup.visible:
+				Bunyi.ui("bungkus", -5.0)
+				tutup.visible = false
+				buka.visible = true
+				j.data["hadiah"][th] = true
+				if th == 2008:
+					j.ambil_alat("jam_tangan")
+				j._nanti_simpan()
+			var teks := Cerita.isi(isi)
+			j.hud.baca_barang(teks.get_slice("\n\n", 0), teks.substr(teks.find("\n\n") + 2)))
+	p.j_jari = 0.12
+	return n
+
+
+## Kotak di bawah tiap foto di ruang bawah tanah: satu surat balasan dari keluarganya.
+static func _balasan(j: Jelajah, nama: String, siapa: String) -> Node3D:
+	var n := model(nama, true)
+	var p := Perangkat.baru(n, Vector3(0, 0.14, 0), func(_p: PemainJelajah) -> String: return Cerita.t("kotak_balasan"),
+		func(_p: PemainJelajah) -> void:
+			j.data["balasan"][siapa] = true
+			if siapa == "sarman":
+				j.baca("surat_ibu")
+				return
+			Bunyi.ui("kertas", -6.0)
+			j.hud.baca_surat(siapa)
+			j._nanti_simpan())
+	p.j_jari = 0.16
+	return n
+
+
+## Loker Bapak di gudang barak. Isinya slip gaji, KTP, dan surat tukar gilirannya.
 static func _loker(j: Jelajah, dalam: bool) -> Node3D:
 	var n := model("Loker", dalam)
 	Aset.padat(n, "Loker")
@@ -379,7 +461,7 @@ static func _loker(j: Jelajah, dalam: bool) -> Node3D:
 			return Cerita.t("loker_potong" if j.punya("gunting") else "loker"),
 		func(_p: PemainJelajah) -> void:
 			if j.data["buka"].has("loker"):
-				j.baca("surat_asli")
+				j.baca("slip_tukar")
 				return
 			if not j.punya("gunting"):
 				Bunyi.ui("pintu_kunci", -10.0)
@@ -446,6 +528,14 @@ static func _isi_rumah(j: Jelajah) -> void:
 		a.rotation_degrees.y = d[2]
 		a.visible = false
 		j.kunci_kait[d[0]] = a
+	# seikat kunci kamar barak, di dinding aula dekat kaki tangga
+	var gelang := temuan("Gelang_Kunci", "alat", "kunci_kamar", true)
+	gelang.titik_lokal = Vector3(0, 0, 0.04)
+	r.add_child(gelang)
+	gelang.position = Vector3(2.07, Denah.L1 + 1.5, 4.95)
+	gelang.rotation_degrees.y = -90.0
+	gelang.visible = false
+	j.kunci_kait["aula"] = gelang
 	# palka dari kolong ke gudang dapur
 	var palka := Lewat.new()
 	palka.id = "palka"
@@ -527,6 +617,8 @@ static func _gardu(j: Jelajah) -> void:
 			[Vector3(0.16, 2.6, 0.16), Vector3(-1.4, 1.5, 1.4)], [Vector3(0.16, 2.6, 0.16), Vector3(1.4, 1.5, 1.4)], [Vector3(3.8, 0.2, 3.9), Vector3(0, 3.0, 0)]]:
 		Rakit.badan(b, d[0], d[1])
 	Rakit.kotak(g, Vector3(1.3, 0.22, 0.42), Vector3(0, 0.11, 1.72), Tukang.KAYU_TUA)
+	if tahun != 2009:
+		return
 	var malam: int = j.data["malam"]
 	# yang ditinggalkan mandor di samping pemain bertambah tiap malam
 	if malam >= 2:
@@ -543,7 +635,7 @@ static func _gardu(j: Jelajah) -> void:
 	papan.position = Medan.di(3.0, 10.4)
 	papan.rotation_degrees.y = 118.0
 	var baca := Perangkat.baru(papan, Vector3(0, 0.9, 0.05), func(_p: PemainJelajah) -> String: return Cerita.t("papan_gardu"),
-		func(_p: PemainJelajah) -> void: j.hud.baca_papan(Cerita.t("papan_%d" % clampi(int(j.data["malam"]), 1, 6))))
+		func(_p: PemainJelajah) -> void: j.hud.baca_papan(Cerita.t("papan_%d" % clampi(int(j.data["malam"]), 1, 7))))
 	baca.j_jari = 0.35
 	var ranjang := Perangkat.baru(g, Vector3(-0.3, 1.0, -0.95), func(_p: PemainJelajah) -> String: return Cerita.t("tidur"),
 		func(_p: PemainJelajah) -> void: j.tidur(), func(_p: PemainJelajah) -> float: return 1.2)
@@ -574,6 +666,10 @@ static func _menara(j: Jelajah) -> void:
 	l.tengah = MENARA + Vector3(0, 6.75, 2.45)
 	l.lama = 3.0
 	m.add_child(l)
+	if tahun != 2009:
+		return
+	var keran := Keran.new()
+	keran.pasang(m)
 	var buku := temuan("Buku", "milik", "tumino", false)
 	m.add_child(buku)
 	buku.position = Vector3(1.5, 6.61, 1.45)
@@ -653,6 +749,8 @@ static func _halaman_rumah(j: Jelajah) -> void:
 		var b := _badan(l)
 		Rakit.badan(b, Vector3(0.18, 3.0, 0.18), Vector3(0, 1.5, 0))
 	j.lampu["halaman"] = tiang
+	if tahun != 2009:
+		return
 	# empat belas sawit muda, masing-masing dengan nama
 	for i in 14:
 		var s := model("Sawit_Muda", false)
