@@ -250,7 +250,7 @@ const STRINGS := {
 		"act_drop_load": "Jatuhkan muatan",
 		"act_throw_stone": "Lempar batu",
 		"act_flashlight": "Senter",
-		"act_task_list": "Daftar tugas",
+		"act_task_list": "Tas / daftar tugas",
 	},
 	"en": {
 		"slip_title": "Weighing slip",
@@ -479,7 +479,7 @@ const STRINGS := {
 		"act_drop_load": "Drop the load",
 		"act_throw_stone": "Throw a stone",
 		"act_flashlight": "Torch",
-		"act_task_list": "Task list",
+		"act_task_list": "Bag / task list",
 	},
 }
 

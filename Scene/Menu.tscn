@@ -44,13 +44,31 @@ offset_bottom = -452.0
 grow_vertical = 0
 theme_override_constants/separation = 10
 
+[node name="ContinueButton" type="Button" parent="Daftar"]
+unique_name_in_owner = true
+script = ExtResource("tombol")
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 56
+text = "Continue"
+alignment = 0
+
 [node name="StartButton" type="Button" parent="Daftar"]
 unique_name_in_owner = true
 script = ExtResource("tombol")
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_font_sizes/font_size = 56
-text = "Play"
+text = "New game"
+alignment = 0
+
+[node name="NightButton" type="Button" parent="Daftar"]
+unique_name_in_owner = true
+script = ExtResource("tombol")
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 56
+text = "Night work"
 alignment = 0
 
 [node name="OptionButton" type="Button" parent="Daftar"]
@@ -75,6 +93,8 @@ alignment = 0
 visible = false
 layout_mode = 1
 
+[connection signal="pressed" from="Daftar/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="pressed" from="Daftar/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="Daftar/NightButton" to="." method="_on_night_button_pressed"]
 [connection signal="pressed" from="Daftar/OptionButton" to="." method="_on_option_button_pressed"]
 [connection signal="pressed" from="Daftar/QuitButton" to="." method="_on_quit_button_pressed"]

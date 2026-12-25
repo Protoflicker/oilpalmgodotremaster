@@ -1,0 +1,368 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "d671feea75fc7c1ccc370f73e7ba47d0"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0,
+				1
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Badan"
+		},
+		{
+			"mesh": 1,
+			"name": "Bohlam",
+			"translation": [
+				0.550000011920929,
+				2.9000000953674316,
+				0
+			]
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		},
+		{
+			"doubleSided": true,
+			"name": "CukilNyala",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Badan",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		},
+		{
+			"name": "Bohlam",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 6,
+						"NORMAL": 7,
+						"TEXCOORD_0": 8,
+						"TEXCOORD_1": 9,
+						"COLOR_0": 10
+					},
+					"indices": 11,
+					"material": 0
+				},
+				{
+					"attributes": {
+						"POSITION": 12,
+						"NORMAL": 13,
+						"TEXCOORD_0": 14,
+						"TEXCOORD_1": 15,
+						"COLOR_0": 16
+					},
+					"indices": 17,
+					"material": 1
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1107,
+			"max": [
+				0.7400000095367432,
+				3.2089998722076416,
+				0.18806606531143188
+			],
+			"min": [
+				-0.14574435353279114,
+				-0.15159639716148376,
+				-0.18806606531143188
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1107,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1107,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 1107,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1107,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 1689,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5126,
+			"count": 36,
+			"max": [
+				0.020784609019756317,
+				0.07000000029802322,
+				0.024000000208616257
+			],
+			"min": [
+				-0.020784609019756317,
+				0.03500000014901161,
+				-0.024000000208616257
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5126,
+			"count": 36,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 8,
+			"componentType": 5126,
+			"count": 36,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 9,
+			"componentType": 5126,
+			"count": 36,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 10,
+			"componentType": 5123,
+			"count": 36,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 11,
+			"componentType": 5123,
+			"count": 60,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 12,
+			"componentType": 5126,
+			"count": 240,
+			"max": [
+				0.04755289480090141,
+				0.051500000059604645,
+				0.04999999701976776
+			],
+			"min": [
+				-0.04755289480090141,
+				-0.06350000202655792,
+				-0.04999999701976776
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 13,
+			"componentType": 5126,
+			"count": 240,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 14,
+			"componentType": 5126,
+			"count": 240,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 15,
+			"componentType": 5126,
+			"count": 240,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 16,
+			"componentType": 5123,
+			"count": 240,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 17,
+			"componentType": 5123,
+			"count": 240,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 13284,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 13284,
+			"byteOffset": 13284,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 8856,
+			"byteOffset": 26568,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 8856,
+			"byteOffset": 35424,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 8856,
+			"byteOffset": 44280,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3378,
+			"byteOffset": 53136,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 432,
+			"byteOffset": 56516,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 432,
+			"byteOffset": 56948,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 288,
+			"byteOffset": 57380,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 288,
+			"byteOffset": 57668,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 288,
+			"byteOffset": 57956,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 120,
+			"byteOffset": 58244,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 2880,
+			"byteOffset": 58364,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 2880,
+			"byteOffset": 61244,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1920,
+			"byteOffset": 64124,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1920,
+			"byteOffset": 66044,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1920,
+			"byteOffset": 67964,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 480,
+			"byteOffset": 69884,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 70364,
+			"uri": "Tiang_Lampu.bin"
+		}
+	]
+}

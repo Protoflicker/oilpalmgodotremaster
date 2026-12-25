@@ -2,7 +2,7 @@
 
 Seluruh game ini digambar sebagai cukil kayu. Kayu yang belum disayat berwarna hitam, dan cahaya adalah bagian yang sudah disayat. Cocok untuk ceritanya: malam di kebun sawit memang gelap dulu, lalu senter, bulan, atau lampu truk membuka sedikit demi sedikit apa yang ada di sana.
 
-Dokumen ini untuk siapa pun yang mau menambah model, layar, atau level tanpa merusak gayanya.
+Dokumen ini untuk siapa pun yang mau menambah model, layar, atau level tanpa merusak gayanya. Isi permainan rumah mandor ada di [RUMAH_MANDOR.md](RUMAH_MANDOR.md).
 
 ## Aturan gambar
 
@@ -14,17 +14,20 @@ Dokumen ini untuk siapa pun yang mau menambah model, layar, atau level tanpa mer
 6. **Takut berarti cetakannya rusak.** Tinta merapat dari tepi, pelat merah bergeser mengikuti detak jantung. Saat tertangkap, layar jadi cetakan tiga tinta berisi wajah penangkapnya.
 7. **Bentuk bersudut.** Model dibuat dari bidang datar yang kelihatan dipotong tangan. Jangan memakai tekstur foto, gradasi halus, atau kilau.
 
-## Empat cetakan dan satu sampul
+## Rumah, empat cetakan, dan satu sampul
 
 | Layar | Kunci di `Cukil.gd` | Suasana | Kertas nota |
 |---|---|---|---|
-| Menu utama | `menu` | Bulan besar di ujung jalan kontrol, tinta biru gelap | Putih, lembar asli |
+| Menu utama | `menu` | Bulan besar di belakang rumah mandor, tinta biru gelap | Putih, lembar asli |
+| Rumah mandor | `rumah` | Biru malam yang sama tiap kali. Jendela yang terang adalah satu-satunya warna hangat | Putih |
 | Level 1, sore | `sore` | Matahari tenggelam, merah bata dan kuning | Kuning |
 | Level 2, malam | `malam` | Hujan, biru | Biru abu |
 | Level 3, tengah malam | `tengah_malam` | Hijau botol, bulan hampir hilang | Hijau |
 | Level 4, dini hari | `dini_hari` | Ungu dan merah muda sebelum matahari terbit | Merah muda |
 
 Warna kertasnya meniru nota rangkap karbon: tiap level mendapat satu lembar.
+
+**Di dalam rumah.** Cahaya langit tidak sampai ke sana, jadi benda di dalam memakai bahan `cukil_dalam` dan hanya kelihatan kalau ada lampu, senter, atau bulan dari jendela. Tiap ruangan punya cat sendiri di `GAYA` (`Script/jelajah/Tukang.gd`): papan bawah berwarna tua, dinding atas pucat, supaya pemain tahu ia di ruang mana sebelum melihat perabotnya.
 
 ## Antarmuka
 
@@ -35,7 +38,7 @@ Ada dua bahan, papan tinta dan kertas nota. Papan hitam dipakai untuk hal yang b
 - Merah berarti cap atau bahaya. Kuning berarti ada yang curiga.
 - Bunyi pemain digambar sebagai jejak seismograf. Mata topeng terbuka mengikuti seberapa jelas pemain terlihat.
 - Semua bentuk UI digambar lewat `Script/Cetak.gd`. Pakai fungsi di sana, jangan menggambar kotak polos.
-- Setiap kalimat baru harus ada di `Script/Loc.gd` dalam dua bahasa.
+- Setiap kalimat baru harus ada dalam dua bahasa: di `Script/Loc.gd`, atau di `Script/jelajah/Cerita.gd` untuk rumah mandor.
 - Lembar tugas dibuka sebelum mulai dan dengan Tab. Kertasnya memakai warna level. Kejadian di tengah level diumumkan di papan sendiri: merah untuk masalah, kertas untuk yang menguntungkan.
 - Layar kalah menampilkan wajah yang menangkap pemain, sebabnya, dan satu saran. Layar menang adalah nota timbang dengan nilai satu sampai tiga tandan.
 
@@ -52,6 +55,8 @@ Ada dua bahan, papan tinta dan kertas nota. Papan hitam dipakai untuk hal yang b
 | Jalannya tujuan dan kejadian | `Script/Misi.gd` |
 | Lembar tugas, toko alat, petunjuk level 1 | `Script/ui/LembarTugas.gd`, `TokoAlat.gd`, `KartuPetunjuk.gd` |
 | Penata kebun: barisan sawit, jalan, parit, papan, pagar | `Script/Kebun.gd` |
+| Rumah mandor: dunia, mandor, benda, cerita | `Script/jelajah/` |
+| Adegan di balik menu | `Script/LatarMenu.gd` |
 | Pergantian layar | `Script/Transisi.gd` |
 | Sumber model Blender, huruf, dan ikon | `art_src/` (tidak dibaca Godot karena ada `.gdignore`) |
 
@@ -70,6 +75,12 @@ blender -b --factory-startup --python art_src/blender/makhluk.py -- --only=harim
 | `truk.py` | Truk, sopir, muatan |
 | `makhluk.py` | Penghuni kebun, babi berjanggut, harimau, kobra |
 | `kebun.py` | Pondok, jembatan, papan, pagar, semak, rumput |
+| `rumah.py` | Pintu, jendela, peti, dan lampu rumah mandor |
+| `perabot.py` | Perabot dan barang di semua bangunan, juga mesin pabrik, menara air, dan jebakan |
+| `halaman.py` | Gardu, genset, ranjang barak, loker, pagar halaman, dan yang ditinggalkan mandor di gardu |
+| `mandor.py` | Mandor, lentera, kunci, sandal, dan semua geraknya |
+
+Bunyi dibuat dengan cara yang sama: `python art_src/bunyi.py` untuk kebun dan `python art_src/bunyi_rumah.py` untuk rumah.
 
 Untuk model yang benar-benar baru, jalankan `python art_src/pasang_impor.py` sekali supaya bahannya tersambung ke `Art/bahan/`.
 

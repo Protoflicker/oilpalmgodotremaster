@@ -469,7 +469,11 @@ func _langkah(_delta: float) -> void:
 	NoiseManager.emit_noise(player_body.global_position, keras, "air" if di_air else ("lari" if move_state == MoveState.SPRINT else "langkah"))
 	if _redam_langkah() < 1.0:
 		db -= 5.0
-	Bunyi.ui("langkah_air" if di_air else "langkah", db + (4.0 if di_air else 0.0), randf_range(0.92, 1.08))
+	Bunyi.ui("langkah_air" if di_air else _bunyi_langkah(), db + (4.0 if di_air else 0.0), randf_range(0.92, 1.08))
+
+## Bunyi langkah di atas lantai yang sekarang; di kebun selalu tanah.
+func _bunyi_langkah() -> String:
+	return "langkah"
 
 func _redam_langkah() -> float:
 	return 0.55 if GameState.punya_alat("sepatu") else 1.0
@@ -663,6 +667,7 @@ func throw_stone() -> void:
 	var arah := -camera_node.global_basis.z
 	stone.global_position = camera_node.global_position + arah * 0.6
 	stone.linear_velocity = (arah + Vector3.UP * 0.30).normalized() * STONE_THROW_FORCE
+	stone.collision_mask = player_body.collision_mask
 	stone.reset_physics_interpolation()
 	_hentak.y += 0.02
 	Bunyi.ui("semak", -8.0, 1.3)
@@ -746,7 +751,7 @@ func masuk_semak(s: Node3D) -> void:
 	player_body.velocity = Vector3.ZERO
 	is_moving = false
 	_kuat_goyang = 0.0
-	Bunyi.ui("semak", -2.0)
+	_bunyi_sembunyi(true)
 
 func keluar_semak() -> void:
 	if semak == null or _keluar:
@@ -755,7 +760,10 @@ func keluar_semak() -> void:
 	_dari = player_body.global_position
 	_ke = _titik_keluar()
 	_waktu_pindah = 0.0
-	Bunyi.ui("semak", -4.0, 1.15)
+	_bunyi_sembunyi(false)
+
+func _bunyi_sembunyi(masuk: bool) -> void:
+	Bunyi.ui("semak", -2.0 if masuk else -4.0, 1.0 if masuk else 1.15)
 
 ## Keluar ke arah pandang bila kosong; kalau tidak, ke sisi terdekat yang kosong.
 func _titik_keluar() -> Vector3:
@@ -787,7 +795,7 @@ func _ikut_semak(delta: float) -> void:
 		_waktu_pindah = minf(_waktu_pindah + delta / LAMA_PINDAH, 1.0)
 		player_body.global_position = _dari.lerp(_ke, smoothstep(0.0, 1.0, _waktu_pindah))
 		if _waktu_pindah >= 1.0 and _keluar:
-			(semak as HidingBush).ditinggalkan()
+			semak.call("ditinggalkan")
 			semak = null
 			in_bush = false
 			_tadi_di_lantai = true

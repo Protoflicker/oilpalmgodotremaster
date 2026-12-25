@@ -1,0 +1,151 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "f675ccfce280c5b279b2f5f9f434cfec"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Badan"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Badan",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 242,
+			"max": [
+				0.0462859608232975,
+				0.03488093614578247,
+				0.1469999998807907
+			],
+			"min": [
+				-0.0462859608232975,
+				-0.11700974404811859,
+				-0.0029999997932463884
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 242,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 242,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 242,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 242,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 348,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 2904,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 2904,
+			"byteOffset": 2904,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1936,
+			"byteOffset": 5808,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1936,
+			"byteOffset": 7744,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1936,
+			"byteOffset": 9680,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 696,
+			"byteOffset": 11616,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 12312,
+			"uri": "Lonceng.bin"
+		}
+	]
+}

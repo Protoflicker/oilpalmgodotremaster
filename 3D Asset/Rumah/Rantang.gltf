@@ -1,0 +1,151 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "d18a2926e0cdf3611ad5ec94b0d68003"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Badan"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Badan",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1320,
+			"max": [
+				0.093718022108078,
+				0.3599952459335327,
+				0.08345849812030792
+			],
+			"min": [
+				-0.093718022108078,
+				0.003000000026077032,
+				-0.08343181014060974
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1320,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1320,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 1320,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1320,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 1974,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 15840,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 15840,
+			"byteOffset": 15840,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 10560,
+			"byteOffset": 31680,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 10560,
+			"byteOffset": 42240,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 10560,
+			"byteOffset": 52800,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3948,
+			"byteOffset": 63360,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 67308,
+			"uri": "Rantang.bin"
+		}
+	]
+}

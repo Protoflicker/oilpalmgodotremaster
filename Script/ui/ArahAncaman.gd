@@ -34,7 +34,9 @@ func _draw() -> void:
 		var p := c + arah * (JARI + dorong)
 		var warna := Cetak.MERAH if merah else Cetak.KUNING
 		var l := 34.0
+		# tepi terang tipis: tinta saja hilang di malam yang gelap
+		Cetak.isi(self, PackedVector2Array([p + arah * 38.0, p + samping * (l + 11.0) - arah * 12.0, p - arah * 4.0, p - samping * (l + 11.0) - arah * 12.0]), Cetak.terang(0.45))
 		Cetak.isi(self, PackedVector2Array([p + arah * 34.0, p + samping * (l + 5.0) - arah * 9.0, p - arah * 1.0, p - samping * (l + 5.0) - arah * 9.0]), tinta)
-		var isi := 1.0 if merah else clampf(float(a[1]), 0.12, 1.0)
+		var isi := 1.0 if merah else pow(clampf(float(a[1]), 0.08, 1.0), 0.6)
 		Cetak.isi(self, PackedVector2Array([p + arah * (3.0 + 25.0 * isi), p + samping * l * isi - arah * (6.0 * isi - 1.0), p + arah * 2.0, p - samping * l * isi - arah * (6.0 * isi - 1.0)]), warna)
 	Cetak.selesai()

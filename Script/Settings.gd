@@ -88,6 +88,10 @@ func key_name_for(action: String) -> String:
 
 func nama_tombol(action: String) -> String:
 	if not pakai_gamepad:
+		for ev in InputMap.action_get_events(action):
+			if ev is InputEventMouseButton and get_keycode_for(action) == 0:
+				var kanan := (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT
+				return ("Klik kanan" if kanan else "Klik") if Loc.lang == "id" else ("Right click" if kanan else "Click")
 		return key_name_for(action)
 	for ev in InputMap.action_get_events(action):
 		if ev is InputEventJoypadButton:

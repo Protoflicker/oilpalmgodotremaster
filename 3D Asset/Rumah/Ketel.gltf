@@ -1,0 +1,151 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "ca93f0e1247a16d8702ca553e90db2ad"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Badan"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Badan",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 3286,
+			"max": [
+				2.618908405303955,
+				4.0286946296691895,
+				1.6386208534240723
+			],
+			"min": [
+				-2.7699999809265137,
+				-0.006975099444389343,
+				-2.060450792312622
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 3286,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 3286,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 3286,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 3286,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 5046,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 39432,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 39432,
+			"byteOffset": 39432,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 26288,
+			"byteOffset": 78864,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 26288,
+			"byteOffset": 105152,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 26288,
+			"byteOffset": 131440,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 10092,
+			"byteOffset": 157728,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 167820,
+			"uri": "Ketel.bin"
+		}
+	]
+}

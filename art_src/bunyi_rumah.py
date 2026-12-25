@@ -1,0 +1,265 @@
+"""Sounds of the foreman's house: doors, tools, floor boards, machines, and four pieces of music.
+
+    python art_src/bunyi_rumah.py [output folder]        (default: soundeffect/)
+
+Everything is computed, nothing is recorded. Loops are written as Ogg Vorbis and need ffmpeg."""
+import os
+import subprocess
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bunyi as B  # noqa: E402
+from bunyi import SR, band, env, knock, metal, noise, place, save, t  # noqa: E402
+
+rng = np.random.default_rng(217)
+PI2 = 2 * np.pi
+
+
+def sapu(f0, f1, sec, p=1.0):
+    """A tone that slides from f0 to f1."""
+    return np.sin(PI2 * np.cumsum(f0 + (f1 - f0) * np.linspace(0, 1, int(SR * sec)) ** p) / SR)
+
+
+def gema(x, lama=0.35, banyak=0.25):
+    """A small wooden room."""
+    n = int(SR * lama)
+    h = rng.normal(0, 1, n) * np.exp(-np.arange(n) / SR / (lama / 5))
+    h = band(h, 150, 3200)
+    h /= np.sqrt((h ** 2).sum())
+    k = len(x) + n
+    y = np.fft.irfft(np.fft.rfft(x, k) * np.fft.rfft(h, k), k)[:len(x)]
+    return x + y * banyak
+
+
+def derit(sec, f, tarikan, kasar=0.5):
+    """Creak: dry wood sticks and slips. `tarikan` is how fast, `f` the note of the board."""
+    n = int(SR * sec)
+    u = np.linspace(0, 1, n)
+    laju = tarikan * (0.6 + 0.9 * np.sin(np.pi * u) + 0.35 * np.sin(PI2 * 2.3 * u + 1)) * (1 + 0.1 * np.cumsum(rng.normal(0, 1, n)) / np.sqrt(n))
+    fase = np.cumsum(np.maximum(laju, 4)) / SR
+    klik = np.diff(np.floor(fase), prepend=0) > 0
+    x = klik * rng.uniform(0.5, 1, n)
+    ring = np.zeros(int(SR * 0.05))
+    r = np.arange(len(ring)) / SR
+    for k, a in ((1, 1), (1.71, 0.7), (2.63, 0.55), (4.2, 0.3 * kasar), (6.1, 0.25 * kasar)):
+        ring += a * np.sin(PI2 * f * k * r) * np.exp(-r / (0.012 / k ** 0.4))
+    k = n + len(ring)
+    y = np.fft.irfft(np.fft.rfft(x, k) * np.fft.rfft(ring, k), k)[:n]
+    return y * np.sin(np.pi * np.clip(u, 0, 1)) ** 0.5
+
+
+def buk(low, sec=0.2, cepat=0.045, keras=0.7):
+    """A thud: something heavy meets something wooden."""
+    n = int(SR * sec)
+    return sapu(low, low * 0.55, sec) * env(n, 0.003, cepat) + band(noise(sec), 180, 1600) * env(n, 0.001, cepat * 0.35) * keras
+
+
+def palu(f=1900):
+    n = int(SR * 0.28)
+    return knock(330, 0.28) * 0.8 + metal(f, 0.28, 1.2) * 0.5 + band(noise(0.28), 1500, 7000) * env(n, 0.0006, 0.006)
+
+
+def rantai(sec, n, seed=0):
+    r = np.random.default_rng(seed)
+    return place(sec, [(r.uniform(0, sec - 0.13) ** 1.0, metal(r.uniform(1700, 3900), 0.12, 1.4) * r.uniform(0.3, 1)) for _ in range(n)])
+
+
+def kayu(low, bunyi, d=0.03):
+    """A step on hollow floor boards."""
+    n = int(SR * 0.3)
+    x = t(0.3)
+    papan = sum(a * np.sin(PI2 * low * k * x) * np.exp(-x / (d * m)) for k, a, m in ((1, 1, 1.6), (2.31, 0.6, 1), (3.77, 0.35, 0.7)))
+    y = papan * np.clip(x / 0.002, 0, 1) + band(noise(0.3), 300, 2600) * env(n, 0.002, 0.012) * 0.7
+    if bunyi:
+        y += np.roll(np.pad(derit(0.18, 520 * bunyi, 60), (0, n - int(SR * 0.18))), int(SR * 0.05)) * 0.22
+    return y
+
+
+def ulang(name, x, peak=0.6):
+    """A loop: the end already runs into the beginning."""
+    x = x / abs(x).max() * peak
+    raw = (x * 32767).astype('<i2').tobytes()
+    out = os.path.join(B.OUT, name + '.ogg')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libvorbis', '-q:a', '3', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', out], input=raw, check=True)
+    print('%-16s %.2f s loop, %d kB' % (name, len(x) / SR, os.path.getsize(out) // 1024))
+
+
+def lingkar(total, parts):
+    """place(), but whatever rings past the end comes back at the start."""
+    n = int(SR * total)
+    out = np.zeros(n)
+    for at, x in parts:
+        i = int(SR * at) % n
+        while len(x):
+            k = min(len(x), n - i)
+            out[i:i + k] += x[:k]
+            x, i = x[k:], 0
+    return out
+
+
+# ================================================================ single sounds
+def satuan():
+    save('pintu_buka', gema(place(1.05, [(0, knock(700, 0.1) * 0.35), (0.05, derit(0.9, 410, 52))])), 0.6)
+    save('pintu_tutup', gema(place(0.8, [(0, derit(0.32, 380, 48) * 0.5), (0.34, buk(105)), (0.4, knock(1100, 0.12) * 0.5)])), 0.7)
+    save('pintu_kunci', gema(place(0.6, [(k, buk(150, 0.12, 0.02) * a + metal(1500, 0.12) * 0.25) for k, a in ((0, 1), (0.09, 0.7), (0.24, 0.9), (0.31, 0.6))])), 0.6)
+    save('jendela', gema(place(0.75, [(0, knock(900, 0.1) * 0.5), (0.06, derit(0.5, 620, 80, 0.8)), (0.56, buk(170, 0.15, 0.02) * 0.7)])), 0.6)
+    pecahan = [(abs(rng.normal(0, 0.2)), metal(rng.uniform(2600, 6800), 0.22, 1.3) * rng.uniform(0.15, 0.7)) for _ in range(34)]
+    n = int(SR * 0.3)
+    save('kaca', place(1.2, [(0, band(noise(0.3), 2200, 10000) * env(n, 0.0008, 0.03) * 2.2), (0, knock(1300, 0.15))] + pecahan), 0.75)
+    paku = sapu(1250, 2100, 0.42, 1.6) * (0.5 + 0.5 * np.sign(np.sin(PI2 * 74 * t(0.42)))) * np.sin(np.pi * np.linspace(0, 1, int(SR * 0.42))) ** 0.6
+    save('cungkil', gema(place(0.95, [(0, derit(0.4, 300, 40)), (0.05, band(paku, 900, 6000) * 0.55), (0.45, knock(520, 0.3) * 1.1), (0.45, buk(130)), (0.6, buk(180, 0.15, 0.02) * 0.5)])), 0.75)
+    save('paku', gema(place(1.35, [(0, palu(1900)), (0.43, palu(1980)), (0.86, palu(2080) * 1.1)])), 0.75)
+    save('rantai_putus', place(1.3, [(0, derit(0.18, 900, 90) * 0.4), (0.18, metal(720, 0.5, 1.6) * 1.2), (0.18, palu(2600)), (0.3, rantai(0.9, 26, 3)), (0.62, buk(120) * 0.6)]), 0.75)
+    save('engkol', place(1.75, [(0.13 * k, knock(1250 + 30 * (k % 3), 0.09) * 0.8 + metal(2100, 0.09) * 0.35) for k in range(12)] + [(0.0, derit(1.6, 210, 28) * 0.35)]), 0.65)
+    berat = derit(1.9, 140, 34, 1.2) + 0.5 * derit(1.9, 233, 26, 1.0)
+    save('pintu_besi', gema(place(2.5, [(0, metal(210, 0.8, 1.2) * 0.7), (0.0, buk(70, 0.4, 0.09)), (0.18, berat), (2.05, buk(62, 0.4, 0.1)), (2.05, metal(150, 0.45) * 0.5)]), 0.7, 0.6), 0.85)
+    n = int(SR * 0.42)
+    save('kertas', band(noise(0.42), 1800, 9000) * np.abs(np.sin(t(0.42) * 47 + 3 * np.sin(t(0.42) * 21))) ** 1.5 * np.sin(np.pi * np.arange(n) / n) ** 0.7, 0.4)
+    save('ambil', place(0.28, [(0, band(noise(0.1), 700, 4200) * env(int(SR * 0.1), 0.004, 0.018)), (0.06, knock(760, 0.18) * 0.7)]), 0.5)
+    save('taruh', gema(place(0.4, [(0, buk(135, 0.25, 0.035)), (0.045, buk(190, 0.15, 0.015) * 0.5)])), 0.65)
+    save('kaleng', place(1.0, [(abs(rng.normal(0.1, 0.22)), metal(rng.uniform(820, 1900), 0.2, 1.7) * rng.uniform(0.3, 1)) for _ in range(19)]), 0.75)
+    n = int(SR * 0.25)
+    save('jerat', place(0.6, [(0, band(noise(0.25), 500, 3500) * np.linspace(0.1, 1, n) ** 3), (0.2, sapu(420, 180, 0.2) * env(int(SR * 0.2), 0.001, 0.04)), (0.2, knock(480, 0.3))]), 0.7)
+    save('lonceng', place(1.3, [(k, metal(1420 + 10 * i, 0.9, 1.1) * a) for i, (k, a) in enumerate(((0, 1), (0.17, 0.7), (0.36, 0.85), (0.6, 0.45)))]), 0.6)
+    save('kunci_gemerincing', rantai(0.8, 13, 9), 0.4)
+    save('sandal', place(0.25, [(0, band(noise(0.12), 350, 3800) * env(int(SR * 0.12), 0.001, 0.016)), (0, buk(210, 0.15, 0.018) * 0.7)]), 0.7)
+    ayam = []
+    for k, (at, f, s) in enumerate(((0, 620, 0.09), (0.13, 640, 0.08), (0.25, 660, 0.09), (0.38, 980, 0.34), (0.8, 640, 0.1), (0.95, 900, 0.26))):
+        x = t(s)
+        ph = PI2 * np.cumsum(f * (1 + 0.28 * np.sin(np.pi * x / s))) / SR
+        ayam.append((at, sum(np.sin(ph * h) / h ** 0.7 for h in range(1, 9)) * np.sin(np.pi * x / s) ** 0.6 * (1 + 0.4 * np.sin(PI2 * 60 * x))))
+    save('ayam', band(place(1.3, ayam), 500, 5500), 0.55)
+    save('siram', place(1.1, [(0, B.splash(0.4) * 0.9), (0.12, B.splash(0.4)), (0.05, band(noise(0.9), 900, 6500) * env(int(SR * 0.9), 0.06, 0.22) * 0.6)]), 0.55)
+    x = t(2.4)
+    tarik = np.clip(np.sin(np.pi * x / 1.15), 0, 1) * (x < 1.15)
+    hembus = np.clip(np.sin(np.pi * (x - 1.4) / 1.0), 0, 1) * (x > 1.4)
+    geletar = (0.5 + 0.5 * np.sin(PI2 * 24 * x)) ** 3
+    save('dengkur', band(noise(2.4), 140, 900) * tarik * (0.25 + geletar) * 1.4 + band(noise(2.4), 500, 2400) * hembus * 0.3, 0.45)
+    save('tali', gema(place(1.6, [(0, derit(1.1, 560, 44, 0.8) * 0.7), (0.05, band(noise(1.05), 400, 2600) * 0.16), (1.12, buk(120)), (1.2, knock(410, 0.3) * 0.7), (1.33, knock(380, 0.25) * 0.3)])), 0.65)
+    save('tanam', gema(place(0.6, [(0, band(noise(0.35), 500, 3400) * np.sin(np.pi * np.linspace(0, 1, int(SR * 0.35))) * 0.45), (0.3, buk(115, 0.25, 0.04))])), 0.55)
+    x = t(0.5)
+    ph = PI2 * np.cumsum(104 + 34 * np.clip(x / 0.4, 0, 1) ** 2) / SR
+    suara = sum(np.sin(ph * k) * a for k, a in ((1, 1), (2, 0.55), (3, 0.24), (4, 0.12), (8, 0.05)))
+    save('bisik', suara * np.sin(np.pi * np.clip(x / 0.5, 0, 1)) ** 0.8, 0.5)
+    for i, (f, d) in enumerate(((96, 0), (88, 0.9), (104, 0), (92, 1.2))):
+        save('langkah_kayu_%d' % (i + 1), gema(kayu(f, d), 0.2, 0.15), 0.6)
+    for i, f in enumerate((410, 455, 385)):
+        save('langkah_besi_%d' % (i + 1), metal(f, 0.45, 1.0) * 0.5 + np.pad(buk(130, 0.2, 0.03), (0, int(SR * 0.45) - int(SR * 0.2))), 0.55)
+
+
+# ================================================================ loops
+def mesin():
+    kt = [(0, 0)]
+    at, parts = 0.15, []
+    while at < 5.0:
+        parts.append((at, (knock(1700, 0.07) + metal(2400, 0.07) * 0.3 + buk(260, 0.07, 0.01)) * rng.uniform(0.6, 1)))
+        at += rng.uniform(0.11, 0.24) if rng.random() < 0.85 else rng.uniform(0.35, 0.7)
+    parts += [(5.05, metal(2093, 0.7, 0.7) * 0.55), (5.35, derit(0.4, 900, 95) * 0.7), (5.74, buk(200, 0.2, 0.02))]
+    ulang('ketik', lingkar(6.0, parts), 0.5)
+    ulang('jam_dinding', lingkar(2.0, [(0, knock(620, 0.2)), (0.004, metal(1800, 0.2) * 0.12), (1.0, knock(505, 0.2) * 0.85)]), 0.35)
+    parts = []
+    for k in range(12):
+        parts += [(k / 6, buk(74, 0.16, 0.035, 1.1) * (1 + 0.12 * (k % 2))), (k / 6 + 0.03, band(noise(0.1), 200, 1400) * env(int(SR * 0.1), 0.004, 0.025) * 0.5), (k / 6 + 0.085, metal(640, 0.08) * 0.13)]
+    ulang('genset', lingkar(2.0, parts), 0.6)
+    detak = sapu(68, 38, 0.2) * env(int(SR * 0.2), 0.008, 0.055)
+    ulang('jantung', lingkar(1.6, [(0.05, detak), (0.3, detak * 0.7)]), 0.7)
+
+
+def petik(f, sec, terang=0.5):
+    """A plucked string (Karplus-Strong), tuned by reading between two samples."""
+    n = int(SR * sec)
+    p = SR / f
+    k = int(p)
+    buf = band(rng.uniform(-1, 1, k + 1), 60, 900 + 5000 * terang) if k > 30 else rng.uniform(-1, 1, k + 1)
+    y = np.zeros(n + k + 2)
+    y[:k + 1] = buf
+    r, d = p - k, 0.996 if f < 300 else 0.993
+    a, b = (1 - r) * 0.5 + 0.25, 0
+    for i in range(k + 1, n, k):                    # one period at a time, vectorised
+        m = min(k, n - i)
+        j = np.arange(i, i + m)
+        y[j] = d * ((1 - r) * (0.5 * y[j - k] + 0.5 * y[j - k - 1]) + r * y[j - k - 1])
+    return y[:n] * np.exp(-t(sec) / (sec * 0.45))[:n]
+
+
+def suling(f, sec, keras=1.0):
+    x = t(sec)
+    getar = 1 + 0.006 * np.sin(PI2 * 5.2 * x) * np.clip((x - 0.25) / 0.3, 0, 1)
+    ph = PI2 * np.cumsum(f * getar) / SR
+    e = np.clip(x / 0.07, 0, 1) * np.clip((sec - x) / 0.09, 0, 1)
+    return (np.sin(ph) + 0.22 * np.sin(2 * ph) + 0.08 * np.sin(3 * ph) + band(noise(sec), f * 0.9, f * 2.4)[:len(x)] * 0.05) * e * keras
+
+
+def nada(n):
+    """Semitones from A3 = 220."""
+    return 220 * 2 ** (n / 12)
+
+
+# The estate's own tune: 16 bars of 4, in A minor leaning to C, slow. (beat, length, semitone from A3)
+LAGU = [(0, 3, 12), (3, 1, 15), (4, 2, 14), (6, 2, 12), (8, 3, 10), (11, 1, 8), (12, 4, 7), (16, 3, 8), (19, 1, 10), (20, 2, 12), (22, 2, 8), (24, 6, 7),
+        (32, 3, 15), (35, 1, 17), (36, 2, 19), (38, 2, 17), (40, 3, 15), (43, 1, 14), (44, 4, 12), (48, 2, 10), (50, 2, 12), (52, 2, 8), (54, 2, 7), (56, 7, 0 + 12)]
+KUNCI = [(0, 3, 7), (-2, 2, 5), (3, 7, 10), (-5, -1, 2), (-4, 0, 3), (5, 8, 12), (-5, -1, 2), (0, 3, 7), (3, 7, 10), (3, 7, 10), (5, 8, 12), (0, 3, 7), (-4, 0, 3), (5, 8, 12), (-5, -1, 2), (0, 3, 7)]
+
+
+def musik():
+    # an old transistor radio: guitar strums off the beat, a flute, crackle
+    b = 0.72
+    parts = []
+    for bar, ch in enumerate(KUNCI):
+        o = bar * 4 * b
+        parts.append((o, petik(nada(ch[0] - 12), 1.6, 0.2) * 1.2))
+        parts.append((o + 2 * b, petik(nada(ch[2] - 12), 1.4, 0.2)))
+        for q in (0.5, 1, 1.5, 2.5, 3, 3.5):
+            for i, c in enumerate(ch):
+                parts.append((o + q * b + i * 0.012, petik(nada(c), 0.35, 0.6) * (0.42 if q % 1 else 0.28)))
+    for at, l, n in LAGU:
+        parts.append((at * b + 0.02, suling(nada(n), l * b * 0.96) * 0.85))
+    x = lingkar(64 * b, parts)
+    x = band(np.tanh(x * 0.9), 330, 3300)
+    kresek = band(rng.uniform(-1, 1, len(x)), 1500, 5000) * 0.02 + (rng.random(len(x)) < 0.0005) * rng.uniform(-0.6, 0.6, len(x))
+    ulang('radio', x / abs(x).max() + band(kresek, 400, 5000), 0.55)
+
+    # the end: the same tune, one string, close by
+    b = 0.86
+    parts = []
+    for bar, ch in enumerate(KUNCI):
+        for q, c in ((0, ch[0] - 12), (1, ch[1]), (2, ch[2]), (3, ch[1])):
+            parts.append((((bar * 4) + q) * b, petik(nada(c), 2.6, 0.25) * (0.7 if q == 0 else 0.4)))
+    for at, l, n in LAGU:
+        parts.append((at * b, petik(nada(n), min(3.4, l * b + 1.6), 0.7) * 1.25))
+    ulang('penutup', gema(lingkar(64 * b, parts), 1.6, 0.35), 0.6)
+
+    # walking through the house: long pauses, a slendro of five bars, a drone that beats against itself
+    L = 64.0
+    x = np.arange(int(SR * L)) / SR
+    alas = sum(a * np.sin(PI2 * round(f * L) / L * x + p) for f, a, p in ((55, 1, 0), (55.42, 0.9, 1), (82.6, 0.42, 2), (110.3, 0.2, 0.5))) * (0.62 + 0.38 * np.sin(PI2 * 2 / L * x - 1))
+    tangga = [131, 150, 172, 198, 229, 262, 301, 345, 396]
+    parts = [(0, metal(65.5, 6, 0.35) * 1.5), (31.5, metal(65.5, 6, 0.3) * 1.1), (47, metal(49, 6, 0.3) * 1.2)]
+    for at, n in ((4, 6), (5.1, 5), (6.6, 3), (12.5, 7), (14, 5), (14.5, 6), (20.5, 4), (22, 2), (27, 8), (28.4, 7), (30, 5), (37, 6), (38.1, 4), (39.6, 3), (44, 1), (51.5, 7), (52, 8), (53.6, 6), (58, 3), (59.5, 2)):
+        parts.append((at, metal(tangga[n], 3.2, 0.35) * rng.uniform(0.3, 0.5)))
+    ulang('suasana_rumah', gema(alas * 0.32 + lingkar(L, parts), 1.8, 0.5), 0.5)
+
+    # the chase: slit drums in twelve, eight bars, 16 s
+    parts, b = [], 16.0 / (8 * 12)
+    pola = [1, 0, 0.5, 1, 0, 0.5, 0.8, 0.4, 0, 1, 0, 0.6]
+    lawan = [0, 0.7, 0, 0, 0.7, 0, 0, 0.7, 0.5, 0, 0.7, 0]
+    for bar in range(8):
+        for i in range(12):
+            at = (bar * 12 + i) * b
+            isi = bar in (3, 7) and i >= 6
+            if pola[i] or isi:
+                parts.append((at, knock(330 if i % 3 else 290, 0.22) * (pola[i] or 0.6)))
+            if lawan[i]:
+                parts.append((at, knock(505 + 60 * (bar % 2), 0.16) * lawan[i] * 0.6))
+            if i in (0, 6) or (isi and i % 2 == 0):
+                parts.append((at, buk(66, 0.4, 0.09, 0.3) * 1.9))
+        parts.append((bar * 12 * b, metal((98, 98, 110, 92)[bar % 4], 1.9, 0.5) * 0.45))
+    ulang('suasana_kejar', gema(lingkar(16.0, parts), 0.4, 0.3), 0.7)
+
+
+if __name__ == '__main__':
+    satuan()
+    mesin()
+    musik()

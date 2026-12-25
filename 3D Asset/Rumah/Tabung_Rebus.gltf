@@ -1,0 +1,259 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "9176f531923c1b923899b527dfb19669"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Badan"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		},
+		{
+			"doubleSided": true,
+			"name": "CukilCat",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Badan",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				},
+				{
+					"attributes": {
+						"POSITION": 6,
+						"NORMAL": 7,
+						"TEXCOORD_0": 8,
+						"TEXCOORD_1": 9,
+						"COLOR_0": 10
+					},
+					"indices": 11,
+					"material": 1
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 878,
+			"max": [
+				1.1682449579238892,
+				3.5999999046325684,
+				0.9800000190734863
+			],
+			"min": [
+				-0.8091901540756226,
+				0,
+				-0.8299999833106995
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 878,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 878,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 878,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 878,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 1380,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5126,
+			"count": 13,
+			"max": [
+				0.10000000149011612,
+				1.5951056480407715,
+				0.9850000143051147
+			],
+			"min": [
+				-0.10000000149011612,
+				1.4048943519592285,
+				0.9829999804496765
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5126,
+			"count": 13,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 8,
+			"componentType": 5126,
+			"count": 13,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 9,
+			"componentType": 5126,
+			"count": 13,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 10,
+			"componentType": 5123,
+			"count": 13,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 11,
+			"componentType": 5123,
+			"count": 27,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 10536,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 10536,
+			"byteOffset": 10536,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 7024,
+			"byteOffset": 21072,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 7024,
+			"byteOffset": 28096,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 7024,
+			"byteOffset": 35120,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 2760,
+			"byteOffset": 42144,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 156,
+			"byteOffset": 44904,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 156,
+			"byteOffset": 45060,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 104,
+			"byteOffset": 45216,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 104,
+			"byteOffset": 45320,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 104,
+			"byteOffset": 45424,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 54,
+			"byteOffset": 45528,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 45584,
+			"uri": "Tabung_Rebus.bin"
+		}
+	]
+}

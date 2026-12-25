@@ -1,0 +1,151 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "b664571cdbc5c8139a42b4326420d4da"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Badan"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Badan",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 964,
+			"max": [
+				0.8543626666069031,
+				0.11999999731779099,
+				0.41657596826553345
+			],
+			"min": [
+				-0.8543580174446106,
+				0,
+				-0.41706064343452454
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 964,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 964,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 964,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 964,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 1068,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 11568,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 11568,
+			"byteOffset": 11568,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 7712,
+			"byteOffset": 23136,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 7712,
+			"byteOffset": 30848,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 7712,
+			"byteOffset": 38560,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 2136,
+			"byteOffset": 46272,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 48408,
+			"uri": "Selimut.bin"
+		}
+	]
+}

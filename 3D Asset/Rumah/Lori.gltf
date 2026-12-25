@@ -1,0 +1,151 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.3.43",
+		"version": "2.0",
+		"extras": {
+			"bin_md5": "646add57c0df727f6b9ce02162030715"
+		}
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Badan"
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"name": "Cukil",
+			"pbrMetallicRoughness": {
+				"baseColorFactor": [
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Badan",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"TEXCOORD_1": 3,
+						"COLOR_0": 4
+					},
+					"indices": 5,
+					"material": 0
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1116,
+			"max": [
+				0.6349999904632568,
+				1.2999999523162842,
+				0.9750000238418579
+			],
+			"min": [
+				-0.6349999904632568,
+				0.028809815645217896,
+				-0.9750000238418579
+			],
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1116,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1116,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 1116,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1116,
+			"normalized": true,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5123,
+			"count": 1752,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 13392,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 13392,
+			"byteOffset": 13392,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 8928,
+			"byteOffset": 26784,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 8928,
+			"byteOffset": 35712,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 8928,
+			"byteOffset": 44640,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 3504,
+			"byteOffset": 53568,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 57072,
+			"uri": "Lori.bin"
+		}
+	]
+}

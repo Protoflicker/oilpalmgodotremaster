@@ -39,6 +39,9 @@ var tanah_y: float = 0.0
 var jarak_kabut: float = 90.0         # setelah jarak ini semuanya sudah larut dalam kabut
 var hujan: float = 0.0
 var sungai := Vector2.ZERO            # rentang z sungai (x: utara, y: selatan); nol = tidak ada
+var batas_x := BATAS_X                # pagar dan parit di tepi peta
+var batas_utara := BATAS_UTARA
+var batas_selatan := BATAS_SELATAN
 
 var _acak := RandomNumberGenerator.new()
 var _petak_pohon: Array[Dictionary] = []   # {pos, baris, luar}
@@ -46,11 +49,16 @@ var _pohon_panen: Array[Vector3] = []
 var _sela: Array[Vector3] = []             # titik di gawangan yang kosong
 var _kosong: Array[Vector3] = []           # xyz: x, z, jari-jari yang harus dibiarkan terbuka
 var _pondok := Vector3.ZERO
+var _halaman: Array[Rect2] = []            # tanah terbuka di sekitar bangunan
+var _setapak: Array = []                   # jalan setapak: [titik-titik Vector2, lebarnya]
+var _lubang := Rect2()                     # lubang di permukaan tanah untuk ruang bawah tanah
+var _petak_tanah := Vector2(150.0, 160.0)
 var _peta: Image
 
 
 ## Hitung letak semua petak. opsi: tanah_y, jarak_kabut, hujan, sungai, pohon (Array[Vector3]),
-## pondok, kosong (Array[Vector3] berisi x, z, jari-jari), benih.
+## pondok, kosong (Array[Vector3] berisi x, z, jari-jari), benih. Untuk peta rumah mandor juga:
+## batas (Rect2 x, z), halaman (Array[Rect2]), setapak, lubang (Rect2), petak_tanah (Vector2).
 func siapkan(opsi: Dictionary) -> void:
 	tanah_y = opsi.get("tanah_y", 0.0)
 	jarak_kabut = opsi.get("jarak_kabut", 90.0)
@@ -61,6 +69,15 @@ func siapkan(opsi: Dictionary) -> void:
 	_kosong.assign(opsi.get("kosong", []))
 	_kosong.append(Vector3(_pondok.x, _pondok.z, 14.0))
 	_pohon_panen.assign(opsi.get("pohon", []))
+	_halaman.assign(opsi.get("halaman", []))
+	_setapak = opsi.get("setapak", [])
+	_lubang = opsi.get("lubang", Rect2())
+	_petak_tanah = opsi.get("petak_tanah", _petak_tanah)
+	if opsi.has("batas"):
+		var b: Rect2 = opsi["batas"]
+		batas_x = b.end.x
+		batas_utara = b.position.y
+		batas_selatan = b.end.y
 	_hitung_petak()
 
 
@@ -92,10 +109,12 @@ func _hitung_petak() -> void:
 					continue
 				if blok == 0 and x > -11.5:
 					continue
-				if absf(x) > 305.0:
+				if absf(x) > batas_x + 68.6:
 					continue
-				var luar := absf(x) > BATAS_X or z < BATAS_UTARA or z > BATAS_SELATAN
-				if luar and z < BATAS_UTARA - 70.0:
+				var luar := absf(x) > batas_x or z < batas_utara or z > batas_selatan
+				if luar and z < batas_utara - 70.0:
+					continue
+				if not luar and _di_halaman(Vector2(x, z), 1.6):
 					continue
 				# sela antarbaris di selatan pohon ini
 				if not luar and i >= 0 and i < 11 and (posmod(i, 3) == 2 or i == 10) and _bebas(x + 5.0, z + 5.0, 3.0) \
@@ -103,7 +122,7 @@ func _hitung_petak() -> void:
 					_sela.append(Vector3(x + 5.0, tanah_y, z + 5.0))
 				if kosong_sungai or panen.has(Vector2i(roundi(x / 4.0), roundi(z / 4.0))):
 					continue
-				if absf(absf(x) - BATAS_X) < 1.6 or not _bebas(x, z, 0.0):
+				if absf(absf(x) - batas_x) < 1.6 or not _bebas(x, z, 0.0):
 					continue
 				_petak_pohon.append({"pos": Vector3(x, tanah_y, z), "baris": i, "luar": luar})
 
@@ -113,6 +132,18 @@ func _bebas(x: float, z: float, tambahan: float) -> bool:
 		if Vector2(x - k.x, z - k.y).length() < k.z + tambahan:
 			return false
 	return true
+
+
+func _di_halaman(p: Vector2, tambahan: float) -> bool:
+	for h in _halaman:
+		if h.grow(tambahan).has_point(p):
+			return true
+	for j: Array in _setapak:
+		var titik: PackedVector2Array = j[0]
+		for i in titik.size() - 1:
+			if Geometry2D.get_closest_point_to_segment(p, titik[i], titik[i + 1]).distance_to(p) < float(j[1]) * 0.5 + 0.9:
+				return true
+	return false
 
 
 ## Ambil n petak pohon secara acak untuk dijadikan pohon panen. Hanya di utara jalan utama: di selatan
@@ -225,8 +256,8 @@ func _lukis_peta() -> void:
 	# pasar pikul: jalur panen di selatan setiap baris panen
 	for i in [0, 3, 6, 9]:
 		var z := (_z_baris(i) + _z_baris(i + 1)) * 0.5
-		_kotak(-BATAS_X + 4.0, z - 0.65, JALAN_X - 3.0, z + 0.65, TANAH)
-		_kotak(JALAN_X + 3.0, z - 0.65, BATAS_X - 4.0, z + 0.65, TANAH)
+		_kotak(-batas_x + 4.0, z - 0.65, JALAN_X - 3.0, z + 0.65, TANAH)
+		_kotak(JALAN_X + 3.0, z - 0.65, batas_x - 4.0, z + 0.65, TANAH)
 
 	# piringan: setiap pohon berdiri di lingkaran yang bersih dari rumput
 	var kecil := _cap_bulat(1.55)
@@ -245,10 +276,10 @@ func _lukis_peta() -> void:
 	for sisi in [-1.0, 1.0]:
 		_kotak(kiri, s + sisi * 6.6 - 0.45, kanan, s + sisi * 6.6 + 0.45, AIR)
 	_kotak(JALAN_X + 5.0, _pondok.z + 13.0, JALAN_X + 5.8, s - 6.2, AIR)
-	_kotak(-BATAS_X + 1.6, BATAS_UTARA + 1.6, BATAS_X - 1.6, BATAS_UTARA + 3.4, AIR)
-	_kotak(-BATAS_X + 1.6, BATAS_UTARA + 1.6, -BATAS_X + 3.4, BATAS_SELATAN - 1.6, AIR)
-	_kotak(BATAS_X - 3.4, BATAS_UTARA + 1.6, BATAS_X - 1.6, BATAS_SELATAN - 1.6, AIR)
-	_kotak(-BATAS_X + 1.6, BATAS_SELATAN - 3.4, BATAS_X - 1.6, BATAS_SELATAN - 1.6, AIR)
+	_kotak(-batas_x + 1.6, batas_utara + 1.6, batas_x - 1.6, batas_utara + 3.4, AIR)
+	_kotak(-batas_x + 1.6, batas_utara + 1.6, -batas_x + 3.4, batas_selatan - 1.6, AIR)
+	_kotak(batas_x - 3.4, batas_utara + 1.6, batas_x - 1.6, batas_selatan - 1.6, AIR)
+	_kotak(-batas_x + 1.6, batas_selatan - 3.4, batas_x - 1.6, batas_selatan - 1.6, AIR)
 
 	# tepi sungai: tanah yang tergerus, lebarnya berubah-ubah
 	if sungai != Vector2.ZERO:
@@ -271,15 +302,18 @@ func _lukis_peta() -> void:
 
 	# jalan kontrol: lurus dari jalan utama ke pintu pondok, lalu lanjut ke batas utara
 	_kotak(JALAN_X - 2.6, _pondok.z + 6.0, JALAN_X + 2.6, s - 3.0, TANAH_US)
-	_kotak(JALAN_X - 2.0, BATAS_UTARA, JALAN_X + 2.0, _pondok.z - 8.0, TANAH_US)
-	_kotak(JALAN_X - 2.6, s + 3.0, JALAN_X + 2.6, BATAS_SELATAN + 8.0, TANAH_US)
+	_kotak(JALAN_X - 2.0, batas_utara, JALAN_X + 2.0, _pondok.z - 8.0, TANAH_US)
+	_kotak(JALAN_X - 2.6, s + 3.0, JALAN_X + 2.6, batas_selatan + 8.0, TANAH_US)
 	for o in [-0.95, 0.75]:
 		_kotak(JALAN_X + o - 0.22, _pondok.z + 6.0, JALAN_X + o + 0.22, s - 3.4, RODA_US)
-		_kotak(JALAN_X + o - 0.22, s + 3.4, JALAN_X + o + 0.22, BATAS_SELATAN + 8.0, RODA_US)
-	var halaman := _cap_bulat(9.5)
-	var w_halaman := Image.create(halaman.get_width(), halaman.get_height(), false, Image.FORMAT_RGBA8)
-	w_halaman.fill(TANAH)
-	_lingkaran(halaman, w_halaman, _pondok.x, _pondok.z + 1.0)
+		_kotak(JALAN_X + o - 0.22, s + 3.4, JALAN_X + o + 0.22, batas_selatan + 8.0, RODA_US)
+	if _halaman.is_empty():
+		var halaman := _cap_bulat(9.5)
+		var w_halaman := Image.create(halaman.get_width(), halaman.get_height(), false, Image.FORMAT_RGBA8)
+		w_halaman.fill(TANAH)
+		_lingkaran(halaman, w_halaman, _pondok.x, _pondok.z + 1.0)
+	else:
+		_lukis_halaman()
 
 	# genangan hujan di bekas roda; torehannya melintang jalan supaya terlihat mendatar saat dilewati
 	if hujan > 0.0:
@@ -296,6 +330,26 @@ func _lukis_peta() -> void:
 			var p2 := _acak.randf_range(1.0, 3.0)
 			_genangan(Vector2(JALAN_X + o2, z), Vector2(0.0, p2), AIR)
 			z += p2 + _acak.randf_range(3.0, 10.0)
+
+
+## Halaman dan jalan setapak: tanah yang gundul karena diinjak, tepinya tidak rata.
+func _lukis_halaman() -> void:
+	for h in _halaman:
+		var z := h.position.y
+		while z < h.end.y:
+			var p := minf(_acak.randf_range(0.8, 2.6), h.end.y - z)
+			_kotak(h.position.x - _acak.randf_range(-0.6, 0.9), z, h.end.x + _acak.randf_range(-0.6, 0.9), z + p, TANAH)
+			z += p
+	for j: Array in _setapak:
+		var cap := _cap_bulat(float(j[1]) * 0.5)
+		var warna := Image.create(cap.get_width(), cap.get_height(), false, Image.FORMAT_RGBA8)
+		warna.fill(TANAH_US)
+		var titik: PackedVector2Array = j[0]
+		for i in titik.size() - 1:
+			var n := maxi(int(titik[i].distance_to(titik[i + 1]) / 0.3), 1)
+			for k in n + 1:
+				var p := titik[i].lerp(titik[i + 1], float(k) / n)
+				_lingkaran(cap, warna, p.x + _acak.randf_range(-0.12, 0.12), p.y + _acak.randf_range(-0.12, 0.12))
 
 
 ## Genangan lonjong dengan tepi tidak rata, memanjang ke arah `panjang`.
@@ -319,17 +373,43 @@ func _tanah() -> void:
 	# Dipecah menjadi beberapa bidang karena satu mesh hanya boleh terkena delapan lampu.
 	var bidang := PlaneMesh.new()
 	bidang.size = Vector2(150.0, 160.0)
+	var rapat := Rect2()
+	if _petak_tanah != bidang.size:
+		# peta rumah mandor: di dalam pagar petaknya kecil, karena di sana banyak lampu
+		rapat = Rect2(-150.0, -190.0, 300.0, 320.0)
+		var kecil := PlaneMesh.new()
+		kecil.size = _petak_tanah
+		var x := rapat.position.x
+		while x < rapat.end.x - 0.1:
+			var z := rapat.position.y
+			while z < rapat.end.y - 0.1:
+				var r := Rect2(x, z, _petak_tanah.x, _petak_tanah.y)
+				if r.intersects(_lubang):
+					for q in Tukang.kurangi(r, [_lubang]):
+						var sisa := PlaneMesh.new()
+						sisa.size = q.size
+						_bidang_tanah(sisa, m, q.get_center())
+				else:
+					_bidang_tanah(kecil, m, r.get_center())
+				z += _petak_tanah.y
+			x += _petak_tanah.x
 	for i in 6:
 		for j in 4:
-			var mi := MeshInstance3D.new()
-			mi.name = "Tanah"
-			mi.mesh = bidang
-			mi.material_override = m
-			mi.position = Vector3(-375.0 + 150.0 * i, tanah_y, -270.0 + 160.0 * j)
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(mi, true)
+			var c := Vector2(-375.0 + 150.0 * i, -270.0 + 160.0 * j)
+			if not rapat.has_point(c):
+				_bidang_tanah(bidang, m, c)
 	if sungai != Vector2.ZERO:
 		_tebing(m)
+
+
+func _bidang_tanah(mesh: Mesh, bahan: Material, pusat: Vector2) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "Tanah"
+	mi.mesh = mesh
+	mi.material_override = bahan
+	mi.position = Vector3(pusat.x, tanah_y, pusat.y)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi, true)
 
 
 ## Tebing sungai: gundukan rendah yang memakai bahan tanah yang sama, jadi menyatu dengan sekitarnya.
@@ -443,7 +523,7 @@ func _tumpukan_dan_tumbang() -> void:
 		var x := -228.0
 		while x < 228.0:
 			var px := x + _acak.randf_range(-0.8, 0.8)
-			if (px < -11.0 or px > 7.0) and _bebas(px, z, 1.5) and _acak.randf() < 0.86:
+			if (px < -11.0 or px > 7.0) and _bebas(px, z, 1.5) and _acak.randf() < 0.86 and not _di_halaman(Vector2(px, z), 3.2):
 				tumpuk.append(Transform3D(Basis(Vector3.UP, _acak.randf_range(-0.14, 0.14) + (PI if _acak.randf() < 0.5 else 0.0)), Vector3(px, tanah_y, z + _acak.randf_range(-0.5, 0.5))))
 			x += LANGKAH if _acak.randf() < 0.7 else 5.6
 	_sebar("Tumpukan", ambil_mesh("Tumpukan_Pelepah.gltf"), tumpuk, 0.0, minf(jarak_kabut * 0.7, 75.0), true)
@@ -477,8 +557,8 @@ func _rumput() -> void:
 	var mesh := {"Rumput": ambil_mesh("Rumput.gltf"), "Pakis": ambil_mesh("Pakis.gltf"), "Ilalang": ambil_mesh("Ilalang.gltf")}
 	var jauh: float = clampf(jarak_kabut * 0.36, 27.0, 44.0)
 	var per_petak := int(PETAK * PETAK * 0.62)
-	for kx in range(floori(-BATAS_X / PETAK) - 1, ceili(BATAS_X / PETAK) + 1):
-		for kz in range(floori((BATAS_UTARA - 14.0) / PETAK), ceili((BATAS_SELATAN + 12.0) / PETAK)):
+	for kx in range(floori(-batas_x / PETAK) - 1, ceili(batas_x / PETAK) + 1):
+		for kz in range(floori((batas_utara - 14.0) / PETAK), ceili((batas_selatan + 12.0) / PETAK)):
 			var c := _pusat(Vector2i(kx, kz))
 			var rumput := PackedFloat32Array()
 			var pakis := PackedFloat32Array()
@@ -526,26 +606,26 @@ func _rumput() -> void:
 func _batas_dan_papan() -> void:
 	var pagar: Array[Transform3D] = []
 	var putar := Basis(Vector3.UP, PI * 0.5)
-	var x := -BATAS_X + 2.5
-	while x < BATAS_X:
+	var x := -batas_x + 2.5
+	while x < batas_x:
 		if absf(x - JALAN_X) > 6.0:
-			pagar.append(Transform3D(Basis(), Vector3(x, tanah_y, BATAS_UTARA)))
-			pagar.append(Transform3D(Basis(), Vector3(x, tanah_y, BATAS_SELATAN)))
+			pagar.append(Transform3D(Basis(), Vector3(x, tanah_y, batas_utara)))
+			pagar.append(Transform3D(Basis(), Vector3(x, tanah_y, batas_selatan)))
 		x += 5.0
-	var z := BATAS_UTARA + 2.5
-	while z < BATAS_SELATAN:
+	var z := batas_utara + 2.5
+	while z < batas_selatan:
 		# pagar samping berhenti di tepi sungai
 		if absf(z - JALAN_Z) > 6.0 and (sungai == Vector2.ZERO or z < sungai.x - 2.0 or z > sungai.y + 2.0):
-			pagar.append(Transform3D(putar, Vector3(-BATAS_X, tanah_y, z)))
-			pagar.append(Transform3D(putar, Vector3(BATAS_X, tanah_y, z)))
+			pagar.append(Transform3D(putar, Vector3(-batas_x, tanah_y, z)))
+			pagar.append(Transform3D(putar, Vector3(batas_x, tanah_y, z)))
 		z += 5.0
 	_sebar("Pagar", ambil_mesh("Pagar.gltf"), pagar, 0.0, minf(jarak_kabut, 90.0), false)
 
 	var jauh := jarak_kabut * 1.1
 	var portal: Array[Transform3D] = [
-		Transform3D(putar, Vector3(-BATAS_X, tanah_y, JALAN_Z)), Transform3D(putar, Vector3(BATAS_X, tanah_y, JALAN_Z)),
-		Transform3D(Basis(), Vector3(JALAN_X, tanah_y, BATAS_UTARA)),
-		Transform3D(Basis(), Vector3(JALAN_X, tanah_y, BATAS_SELATAN - 0.5))]
+		Transform3D(putar, Vector3(-batas_x, tanah_y, JALAN_Z)), Transform3D(putar, Vector3(batas_x, tanah_y, JALAN_Z)),
+		Transform3D(Basis(), Vector3(JALAN_X, tanah_y, batas_utara)),
+		Transform3D(Basis(), Vector3(JALAN_X, tanah_y, batas_selatan - 0.5))]
 	_sebar("Portal", ambil_mesh("Portal.gltf"), portal, 0.0, jauh, true)
 
 	# papan blok di empat sudut persimpangan, menghadap ke jalan

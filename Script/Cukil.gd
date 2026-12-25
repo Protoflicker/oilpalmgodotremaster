@@ -18,6 +18,16 @@ const WAKTU: Dictionary = {
 		"bulan": Color(0.965, 0.935, 0.790), "besar": 0.150, "sinar": 0.85, "mega": 0.50, "bintang": 0.35, "lampu": 0.0,
 		"kertas": Color(0.850, 0.865, 0.855),
 	},
+	# Rumah mandor: malam yang sama setiap kali. Bulan rendah di belakang rumahnya, kabut jauh, dan
+	# jendela yang terang adalah satu-satunya warna hangat.
+	"rumah": {
+		"ink": Color(0.032, 0.036, 0.060), "sky_tint": Color(0.38, 0.47, 0.64), "sky_amount": 0.50,
+		"haze": Color(0.150, 0.188, 0.290), "haze_max": 0.96, "haze_from": 10.0, "haze_to": 112.0,
+		"light": Color(0.90, 0.92, 0.84), "energy": 0.74, "arah": Vector3(-24.0, 142.0, 0.0),
+		"puncak": Color(0.028, 0.036, 0.074), "tengah": Color(0.080, 0.104, 0.178), "awan": Color(0.165, 0.198, 0.298),
+		"bulan": Color(0.945, 0.930, 0.815), "besar": 0.075, "sinar": 0.62, "mega": 0.55, "bintang": 0.60, "lampu": 0.0,
+		"kertas": Color(0.862, 0.846, 0.776),
+	},
 	# Level 1: matahari hampir hilang, seluruh kebun tersinari dari belakang
 	"sore": {
 		"ink": Color(0.150, 0.070, 0.085), "sky_tint": Color(0.86, 0.55, 0.44), "sky_amount": 0.86,

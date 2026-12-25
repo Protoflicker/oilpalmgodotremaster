@@ -444,7 +444,19 @@ def export(path, objects, anim=False, blend=None):
         stamp(path)
     if blend:
         os.makedirs(os.path.dirname(blend), exist_ok=True)
+        forget_folder()
         bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
+
+
+def forget_folder():
+    """Blender stores the last folder of its file browser in every .blend, and with it the name of whoever
+    made it. The slashes write over the old text; setting a short path alone leaves the rest behind."""
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            for space in area.spaces:
+                if space.type == 'FILE_BROWSER' and space.params:
+                    space.params.directory = b'/' * 1000
+                    space.params.directory = b'//'
 
 
 def stamp(path):

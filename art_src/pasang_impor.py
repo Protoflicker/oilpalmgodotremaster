@@ -19,6 +19,8 @@ BAHAN = {
     'CukilMentah': 'cukil_mentah.tres', 'CukilTangan': 'cukil_tangan.tres', 'CukilMata': 'cukil_mata.tres',
     'CukilCat': 'cukil_cat.tres',
 }
+LINGKAR = ('Jalan', 'Lari', 'Diam', 'Idle', 'Chase', 'RunAway', 'Celingak', 'Duduk', 'Mengetik', 'Makan', 'Memasak', 'Tidur', 'Mandi', 'Panen',
+           'Paku', 'Pintu_Besi', 'Duduk_Tangga')              # animations that repeat
 TEMPLATE = '''[remap]
 
 importer="scene"
@@ -70,7 +72,7 @@ def gltf_json(path):
 
 
 def loop_animations(names):
-    return ''.join('"%s": {\n"settings/loop_mode": 1\n},\n' % n for n in names if n in ('Jalan', 'Lari', 'Diam', 'Idle', 'Chase', 'RunAway'))
+    return ''.join('"%s": {\n"settings/loop_mode": 1\n},\n' % n for n in names if n in LINGKAR)
 
 
 done = 0
