@@ -25,6 +25,13 @@ func tampilkan(t: String, k: Array[String], n: int, dari: int) -> void:
 	visible = true
 	queue_redraw()
 
+## Kalimat dan tombolnya saja, tanpa memunculkan kartunya lagi: bahasa atau tombolnya diganti di tengah langkah.
+func tulis(t: String, k: Array[String]) -> void:
+	if t != teks or k != tombol:
+		teks = t
+		tombol = k
+		queue_redraw()
+
 func centang() -> void:
 	_beres = 0.001
 	queue_redraw()

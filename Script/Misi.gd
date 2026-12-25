@@ -339,7 +339,7 @@ func _gerbang_ditutup() -> void:
 		return
 	gerbang.tutup()
 	gmm.truk.gerbang_terkunci = true
-	gmm.ui_manager.tempat.tunjuk(kunci.global_position, Loc.t("mark_key"))
+	gmm.ui_manager.tempat.tunjuk(kunci.global_position, "mark_key")
 	Bunyi.ui("kentongan", -8.0)
 	_umumkan("gerbang")
 

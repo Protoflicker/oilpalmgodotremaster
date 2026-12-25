@@ -39,6 +39,7 @@ func _process(delta: float) -> void:
 		_berikutnya()
 		return
 	_ukur(delta)
+	gmm.ui_manager.petunjuk.tulis(Loc.t("train_" + _kini), _tombol(_kini))
 	if _sudah():
 		selesai[_kini] = true
 		gmm.ui_manager.petunjuk.centang()
@@ -67,7 +68,9 @@ func _tombol(langkah: String) -> Array[String]:
 	}.get(langkah, [])
 	var hasil: Array[String] = []
 	for n: String in nama:
-		hasil.append(Settings.nama_tombol(n))
+		var t := Settings.nama_tombol(n)
+		if not hasil.has(t):           # di gamepad keempat arah adalah satu stik
+			hasil.append(t)
 	return hasil
 
 func _mulai(langkah: String) -> void:
@@ -79,7 +82,7 @@ func _mulai(langkah: String) -> void:
 	if langkah in ["jalan", "potong"]:
 		_pohon = _pohon_terdekat()
 	if langkah == "jalan" and _pohon:
-		gmm.ui_manager.tempat.tunjuk(_pohon.global_position + Vector3.UP * 3.1, Loc.t("mark_palm"))
+		gmm.ui_manager.tempat.tunjuk(_pohon.global_position + Vector3.UP * 3.1, "mark_palm")
 
 func _pohon_terdekat() -> PalmTree:
 	var baik: PalmTree = null

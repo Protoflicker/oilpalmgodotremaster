@@ -6,7 +6,7 @@ extends Control
 const TEPI := Vector2(150.0, 230.0)
 
 var titik := Vector3.INF
-var nama: String = ""
+var nama: String = ""                  # kunci teks di Loc
 var _letak := Vector2.ZERO
 var _luar := false
 var _jarak := 0
@@ -14,9 +14,9 @@ var _jarak := 0
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-func tunjuk(t: Vector3, teks: String) -> void:
+func tunjuk(t: Vector3, kunci: String) -> void:
 	titik = t
-	nama = teks
+	nama = kunci
 	visible = true
 
 func hapus() -> void:
@@ -40,7 +40,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if titik == Vector3.INF or _jarak < 4:
 		return
-	var teks := "%s, %d m" % [nama, _jarak]
+	var teks := "%s, %d m" % [Loc.t(nama), _jarak]
 	var w := Cetak.lebar_teks(Cetak.TEKS, teks, 25) + 34.0
 	var r := Rect2(_letak - Vector2(w * 0.5, 74.0), Vector2(w, 44.0))
 	Cetak.papan(self, r, Cetak.kertas(), 19, 2.4, 0.0)
