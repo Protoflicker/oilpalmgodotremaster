@@ -12,6 +12,10 @@ const NAMA := {
 	"dulah": ["Dulah", "Dulah"], "ngatijo": ["Ngatijo", "Ngatijo"], "parlin": ["Parlin", "Parlin"], "bakri": ["Bakri", "Bakri"], "tumino": ["Tumino", "Tumino"],
 	"usman": ["Usman", "Usman"], "marsan": ["Marsan", "Marsan"], "giran": ["Giran", "Giran"], "rusli": ["Rusli", "Rusli"], "paimin": ["Paimin", "Paimin"],
 	"hotman": ["Hotman", "Hotman"], "jumadi": ["Jumadi", "Jumadi"], "sahrul": ["Sahrul", "Sahrul"],
+	"sri": ["Mbok Sri", "Mbok Sri"], "rohim": ["Rohim", "Rohim"], "rahmat": ["Rahmat", "Rahmat"], "opung": ["Opung", "Opung"], "aisyah": ["Aisyah", "Aisyah"],
+	"agus": ["Agus", "Agus"], "halimah": ["Halimah", "Halimah"], "giarto": ["Giarto", "Giarto"], "bapak_marsan": ["Marsan's father", "Bapaknya Marsan"],
+	"lastri": ["Lastri", "Lastri"], "nur": ["Nur", "Nur"], "hasan": ["Hasan", "Hasan"], "husin": ["Husin", "Husin"], "sari": ["Sari", "Sari"], "tio": ["Tio", "Tio"],
+	"mak_ijah": ["Mak Ijah", "Mak Ijah"], "ibu_tua": ["Ibu", "Ibu"], "bagus": ["Bagus", "Bagus"], "endang": ["Endang", "Endang"], "dewi": ["Dewi", "Dewi"], "yanto_tua": ["Yanto", "Yanto"],
 }
 
 # ===================== BERTATAP MUKA =====================
@@ -327,6 +331,10 @@ const CAKAP := {
 		["kardi", "Would you do it for me? The keys are in the hall. It's only fourteen.", "Tolong kamu saja, ya. Kuncinya di aula. Cuma empat belas."],
 		["kardi", "Say good evening when you go in. You don't have to. I always do.", "Kalau masuk, bilang permisi. Tidak wajib. Aku saja yang biasa begitu."],
 	],
+	"akhir_ranjang_lagi": [
+		["kardi", "The keys are in the hall, on the hook.", "Kuncinya di aula, di gantungan."],
+		["kardi", "Start wherever you like. I start with Giran.", "Mulai dari mana saja boleh. Aku biasanya dari Giran."],
+	],
 	"akhir_gerobak": [
 		["kardi", "They're here. I saw the headlights. No, I'm up, I'm up. I've had worse.", "Mereka datang. Kelihatan lampu mobilnya. Aku bisa bangun kok. Pernah lebih parah dari ini.", {"bunyi": "batuk"}],
 		["kardi", "Bring the boxes up to the kitchen door. I've put the handcart there. I'll stack them.", "Bawa kotaknya ke pintu dapur. Gerobaknya sudah kutaruh di situ. Aku yang menyusun."],
@@ -336,11 +344,66 @@ const CAKAP := {
 		["kardi", "That's the last of them. Now down to the bus stop, before it gets light.", "Sudah semua. Sekarang ke halte, sebelum terang."],
 		["kardi", "I'll go in front with the lantern off. Push slowly on the way down, it runs away from you.", "Aku jalan di depan, lenteranya kumatikan. Di turunan dorongnya pelan-pelan, suka lari sendiri."],
 	],
+	# baris kedua disisipkan MalamAkhir: kotak siapa saja yang hilang
+	"akhir_sebagian": [
+		["kardi", "That's all, then. Which ones are missing?", "Berarti cuma ini. Yang tidak dapat punya siapa?"],
+		["kardi", "I know their addresses by heart. I'll tell them myself that I lost them.", "Alamatnya aku hafal semua. Nanti aku sendiri yang bilang kalau hilang."],
+		["kardi", "Down to the bus stop now, before it gets light.", "Sekarang ke halte, sebelum terang."],
+		["kardi", "I'll go in front with the lantern off. Push slowly on the way down, it runs away from you.", "Aku jalan di depan, lenteranya kumatikan. Di turunan dorongnya pelan-pelan, suka lari sendiri."],
+	],
+	"akhir_kosong": [
+		["kardi", "All of them?", "Semuanya?"],
+		["aku", "All of them.", "Semuanya, Pak."],
+		["kardi", "Well. I still know what was in them.", "Ya sudah. Isinya masih kuingat.", {"jeda": 0.8}],
+		["kardi", "Take the typewriter, at least. Then the cart isn't for nothing.", "Bawa mesin tiknya saja. Biar gerobaknya tidak percuma."],
+		["kardi", "Down to the bus stop now, before it gets light.", "Sekarang ke halte, sebelum terang."],
+		["kardi", "I'll go in front with the lantern off. Push slowly on the way down, it runs away from you.", "Aku jalan di depan, lenteranya kumatikan. Di turunan dorongnya pelan-pelan, suka lari sendiri."],
+	],
+	"akhir_cukup": [
+		["kardi", "There are more down there.", "Di bawah masih ada."],
+		["?", [["I'm getting them.", "Kuambil dulu.", ""], ["We can't wait any longer. Let's go.", "Tidak bisa nunggu lagi, Pak. Ayo berangkat.", "akhir_pergi"]], "sekali"],
+	],
+	"akhir_pergi": [
+		["kardi", "You're sure? Whatever we leave, they'll burn.", "Yakin? Yang ditinggal pasti mereka bakar."],
+		["?", [["I'm sure.", "Yakin.", "akhir_yakin"], ["Wait. One more trip.", "Sebentar. Sekali lagi.", ""]], "sekali"],
+	],
+	"akhir_ampun": [
+		["rendi", "Got you. Keep still, will you? I'm not going to hurt you.", "Nah, kena. Diam dulu, ya. Tidak diapa-apakan kok."],
+		["rendi", "How old are you?", "Umurmu berapa?"],
+		["aku", "Nineteen. My father worked here. There's a box downstairs with his name on it.", "Sembilan belas. Bapakku dulu kerja di sini. Di bawah ada kotak yang ada namanya."],
+		["rendi", "He told me it was old invoices.", "Kata Pak Gunadi cuma kuitansi lama."],
+		["aku", "It's letters.", "Itu surat."],
+		["rendi", "Go on, then. I didn't see you. I can do that once.", "Ya sudah, sana. Aku tidak lihat kamu. Tapi sekali ini saja.", {"jeda": 0.5}],
+	],
+	"akhir_tangkap_lagi": [
+		["rendi", "I told you, once.", "Kan sudah kubilang, sekali saja."],
+		["aku", "There are only a few boxes left.", "Kotaknya tinggal sedikit."],
+		["rendi", "He's counting them now. I'm sorry. Come on.", "Sekarang dia hitung. Maaf, ya. Ayo."],
+	],
+	"akhir_tangkap_dua": [
+		["gunadi", "You again.", "Kamu lagi."],
+		["gunadi", "Rendi, the warehouse. And shut the door properly this time.", "Rendi, ke gudang. Kali ini pintunya yang benar."],
+		["rendi", "Yes, Pak.", "Iya, Pak."],
+	],
+	"akhir_tangkap_tiga": [
+		["rendi", "You again. Look, I've got a family.", "Kamu lagi. Aku punya keluarga, lho."],
+		["aku", "How many boxes has he got?", "Dia sudah dapat berapa kotak?"],
+		["rendi", "Don't ask me that.", "Jangan tanya aku."],
+	],
 	"akhir_tangkap": [
 		["gunadi", "And who are you supposed to be?", "Lho, kamu ini siapa?"],
 		["aku", "Sarman's child.", "Anaknya Sarman."],
 		["gunadi", "I don't know any Sarman. Rendi, put this one in the warehouse until we're done.", "Saya tidak kenal Sarman. Rendi, taruh di gudang dulu sampai kita selesai."],
 		["rendi", "Sorry about this. It's only for a bit.", "Maaf, ya. Sebentar saja kok."],
+	],
+	"fajar_bangku": [
+		["kardi", "So this is the bench. A hundred and twenty-nine times I've posted letters from here, and I never sat down.", "Ini dia bangkunya. Seratus dua puluh sembilan kali aku kirim surat dari sini, duduknya baru sekarang."],
+		["kardi", "I found this in my jacket. It's from Endang, 2004.", "Ini ketemu di jaketku. Dari Endang, tahun 2004."],
+		["aku", "You haven't opened it.", "Belum dibuka."],
+		["kardi", "I wrote \"tomorrow\" on the back.", "Di belakangnya kutulis \"besok\"."],
+		["aku", "That's five years ago.", "Itu lima tahun yang lalu, Pak."],
+		["kardi", "I can count.", "Aku bisa ngitung.", {"jeda": 0.6}],
+		["kardi", "There he is. On time, for once.", "Nah, itu busnya. Tumben tepat waktu."],
 	],
 	"fajar": [
 		["yanto", "Sei Ranggas! Anyone for", "Sei Ranggas! Yang Sei"],
@@ -372,9 +435,473 @@ const CAKAP := {
 		["gunadi", "It's only old paper.", "Itu cuma kertas lama."],
 		["kardi", "Then you won't miss it.", "Kalau begitu Bapak tidak rugi apa-apa."],
 	],
+	"fajar_gunadi_kosong": [
+		["gunadi", "Pak Kardi. You were supposed to be off the site by last night.", "Pak Kardi. Mestinya dari semalam Bapak sudah keluar dari lahan ini."],
+		["kardi", "This is the bus stop, Pak. Public road.", "Ini halte, Pak. Jalan umum."],
+		["gunadi", "And the papers?", "Kertas-kertas itu?"],
+		["kardi", "You've burnt them. But I'm the one who typed them. I know what's in them.", "Sudah Bapak bakar. Tapi yang mengetik kan aku. Isinya aku hafal."],
+	],
+	"fajar_rendi": [
+		["rendi", "I'll take the bus, Pak.", "Saya naik bus saja, Pak."],
+		["gunadi", "You're my driver.", "Kamu kan sopir saya."],
+		["rendi", "The key's in the car.", "Kuncinya di mobil."],
+	],
 	"fajar_tanya": [
 		["kardi", "So. It's the first of July. By rights I should be posting fourteen letters today.", "Nah. Ini tanggal satu Juli. Mestinya hari ini aku mengirim empat belas surat."],
 		["kardi", "I've decided these things on my own for eleven years, and look how that went. You say it.", "Sebelas tahun aku memutuskan sendiri terus, hasilnya begini. Sekarang kamu saja."],
+	],
+	"fajar_pilihan": [
+		["?", [["We tell them. We go to their houses.", "Kita bilang. Kita datangi rumahnya satu-satu.", "pilih_bilang"], ["We keep writing.", "Kita terus menulis.", "pilih_tulis"],
+			["We ask them all to come here.", "Kita undang semuanya ke sini.", "pilih_undang"]]],
+	],
+	"pilih_bilang": [
+		["kardi", "Then Sri first. If I can look Sri in the face I can manage the others.", "Kalau begitu Sri dulu. Kalau aku berani ketemu Sri, yang lain juga bisa."],
+		["yanto", "Wonogiri. That's two days and a ferry. I'll have to ring my boss.", "Wonogiri. Dua hari, pakai feri. Aku telepon bosku dulu."],
+	],
+	"pilih_tulis": [
+		["ratna", "You can't be serious.", "Yang benar saja."],
+		["aku", "Your grandmother's eighty-one. Do you want to be the one who tells her?", "Opungmu delapan puluh satu. Kamu mau yang bilang?"],
+		["ratna", "No.", "Tidak.", {"jeda": 0.6}],
+		["kardi", "You'll need the typewriter, then. The e sticks.", "Kalau begitu kamu perlu mesin tiknya. Huruf e-nya suka macet."],
+	],
+	# "pilih_undang" sengaja tidak ada: jawabannya tergantung kotaknya lengkap atau tidak
+	"pilih_undang_tidak": [
+		["kardi", "If I had all fourteen boxes I'd ask them to come and fetch them. But I can't let somebody travel two days and then show them an empty shelf.", "Kalau kotaknya lengkap, kuundang mereka ambil sendiri. Tapi masa orang sudah jalan dua hari, sampai sini kotaknya tidak ada."],
+	],
+	"pilih_undang_ya": [
+		["kardi", "Here? All of them at once?", "Ke sini? Semuanya sekaligus?"],
+		["ratna", "On the seventeenth of August. They'll know what day that was.", "Tanggal tujuh belas Agustus. Mereka pasti ingat itu hari apa."],
+		["yanto", "I've got forty seats.", "Busku kursinya empat puluh."],
+		["kardi", "The machines come in today.", "Hari ini alat beratnya masuk."],
+		["yanto", "I know the man on the excavator. Tell him there are graves on that hill and he'll sit and smoke until somebody shows him a permit.", "Operatornya aku kenal. Bilang saja di bukit itu ada kuburan. Dia pasti duduk merokok sampai ada surat izinnya."],
+	],
+	# --- 17 Agustus 2009: di halte ---
+	"k09_awal": [
+		["ibu_tua", "So that's him. I thought he'd be taller.", "Jadi itu orangnya. Ibu kira lebih tinggi."],
+		["aku", "Bu. He can hear you.", "Bu, kedengaran, lho."],
+		["kardi", "Is this shirt all right?", "Bajuku begini pantas, tidak?"],
+		["aku", "You've asked me that twice.", "Sudah dua kali Bapak tanya."],
+		["ibu_tua", "You've done it up wrong, Pak. There's a button left over at the top.", "Kancingnya salah, Pak. Itu di atas lebih satu."],
+		["kardi", "Oh. So there is.", "Oh. Iya."],
+		["kardi", "I wrote fourteen letters in July and signed them with my own name. That took me three weeks. I used to do fourteen in an evening.", "Bulan Juli aku nulis empat belas surat pakai namaku sendiri. Tiga minggu baru jadi. Biasanya satu malam juga selesai."],
+		["kardi", "What if nobody gets off?", "Kalau tidak ada yang turun, bagaimana?"],
+		["ibu_tua", "Then there'll be rice left over.", "Ya nasinya sisa banyak."],
+	],
+	"k09_turun_sri": [
+		["sri", "Which one of you is Kardi?", "Yang namanya Kardi yang mana?"],
+		["kardi", "I am, Bu.", "Saya, Bu."],
+		["sri", "Where's my pan?", "Wajan saya mana?"],
+		["kardi", "In the kitchen. I've scrubbed it for you.", "Di dapur. Sudah saya gosok sampai bersih."],
+		["sri", "Scrubbed it? It took Jo and me nine years to get it that black!", "Digosok? Sembilan tahun saya sama Jo bikin wajan itu hitam!"],
+		["kardi", "I'm sorry, Bu.", "Maaf, Bu.", {"jeda": 0.8}],
+		["sri", "Well, don't stand there. There's rice for forty in the back of this bus and my knees are bad.", "Ya sudah, jangan berdiri saja. Di bagasi ada nasi buat empat puluh orang, lutut saya sakit."],
+	],
+	"k09_turun": [
+		["hasan", "First!", "Duluan!"],
+		["husin", "You pushed me!", "Kamu dorong aku!"],
+		["nur", "Hasan! Husin! Walk!", "Hasan! Husin! Jangan lari!"],
+		["ratna", "Mind the step, Opung.", "Awas tangganya, Pung."],
+		["bapak_marsan", "Is that the field? Who's been looking after that goal?", "Itu lapangannya? Gawangnya kok begitu."],
+		["mak_ijah", "Have you eaten, child?", "Sudah makan, Nak?"],
+	],
+	# --- di bukit; yang k09_m_* terdengar sambil lewat ---
+	"k09_bukit": [
+		["kardi", "You go on up. They don't need me in the middle of it.", "Kamu saja yang naik. Jangan ada aku di tengah-tengah mereka."],
+		["kardi", "Your mother's at the end on the left.", "Ibumu paling kiri."],
+	],
+	"k09_makam": [
+		["ibu_tua", "He'd have made a joke by now.", "Kalau dia ada, dari tadi sudah bercanda."],
+		["aku", "You've known since 2001.", "Ibu tahu dari tahun 2001."],
+		["ibu_tua", "Before that. The first letter asked me how I was. Your father never asked. He'd come in, look at my face, and put the kettle on.", "Sebelum itu. Surat yang pertama tanya kabar Ibu. Bapakmu tidak pernah tanya. Dia masuk, lihat muka Ibu, terus masak air."],
+		["aku", "Why didn't you tell me?", "Kenapa aku tidak dibilangi?"],
+		["ibu_tua", "You were eight. You read them out to the neighbours. Then you were twelve, and then you had exams.", "Umurmu delapan. Suratnya kamu bacakan ke tetangga-tetangga. Terus umurmu dua belas, terus kamu ujian."],
+		["ibu_tua", "I kept putting it off. I'm as bad as he is.", "Ibu tunda terus. Sama saja sama Pak Kardi."],
+		["?", [["I'd have wanted to know, Bu.", "Aku lebih suka tahu, Bu.", "k09_makam_a"], ["I liked those letters.", "Aku suka surat-suratnya.", "k09_makam_b"]], "sekali"],
+		["ibu_tua", "Now go and get that man. He's been standing down there for half an hour.", "Sana, panggil orang itu. Sudah setengah jam dia berdiri di bawah."],
+	],
+	"k09_makam_a": [
+		["ibu_tua", "I know. I told you not to go, and you went. You've got that from him.", "Ibu tahu. Dilarang pergi, malah pergi. Itu turunan bapakmu."],
+	],
+	"k09_makam_b": [
+		["ibu_tua", "So did I. I've kept them all. Don't tell him, he'll want to correct them.", "Ibu juga. Masih Ibu simpan semua. Jangan bilang dia, nanti mau dia betulkan."],
+	],
+	"k09_m_dulah": [
+		["rahmat", "You first.", "Kamu duluan."],
+		["rohim", "You've been talking since Palembang. Now say something.", "Dari Palembang kamu ngomong terus. Sekarang ngomong."],
+		["rahmat", "Pak, the wooden truck's all right. I glued a wheel back on, that's all.", "Pak, truk kayunya tidak apa-apa. Rodanya satu kulem, itu saja."],
+	],
+	"k09_m_ngatijo": [
+		["sri", "Look at that. Crooked. He can't even be a tree properly.", "Lihat itu, miring. Jadi pohon saja tidak bisa lurus."],
+		["sri", "The roof's done, Mas. Parjo's boy did it.", "Atapnya sudah beres, Mas. Anaknya Parjo yang ngerjakan."],
+	],
+	"k09_m_parlin": [
+		["opung", "Nunga ro hami, amang.", "Nunga ro hami, amang."],
+		["ratna", "She's telling him we're here. Next comes the hen. It'll be a while.", "Opung bilang kami sudah datang. Habis ini soal ayam. Bakal lama."],
+	],
+	"k09_m_bakri": [
+		["aisyah", "Assalamualaikum, Pak. It's Aisyah. Hasan isn't here, he missed the bus. He does that.", "Assalamualaikum, Pak. Ini Aisyah. Hasan tidak ikut, ketinggalan bus. Orangnya begitu."],
+	],
+	"k09_m_tumino": [
+		["agus", "I've brought you another one, Pak. It hasn't sung yet. The man said to give it a week.", "Aku bawakan yang baru, Pak. Belum mau bunyi. Kata penjualnya tunggu seminggu."],
+	],
+	"k09_m_usman": [
+		["halimah", "U, S, M, A, N. They've spelt it right.", "U, S, M, A, N. Betul tulisannya."],
+		["giarto", "The S is falling over, Bu. I'll make him a better one.", "S-nya mau jatuh, Bu. Nanti kubikinkan yang lebih bagus."],
+	],
+	"k09_m_marsan": [
+		["bapak_marsan", "I've got the whole season with me, San. Sit down, it's long.", "Bapak bawa hasil satu musim, San. Duduk dulu, panjang ini."],
+	],
+	"k09_m_giran": [
+		["lastri", "The pump at number six still knocks, Bang. I've brought you a drawing.", "Pompa rumah nomor enam masih bunyi, Bang. Ini kubawakan gambarnya."],
+	],
+	"k09_m_rusli": [
+		["husin", "Can he hear us?", "Bapak dengar, tidak?"],
+		["nur", "If you speak up.", "Kalau ngomongnya keras."],
+		["hasan", "PAK! HUSIN BROKE HIS ARM!", "PAK! TANGAN HUSIN PATAH!"],
+		["husin", "You fell first!", "Kan kamu yang jatuh duluan!"],
+	],
+	"k09_m_paimin": [
+		["sari", "Hello. I'm Sari.", "Halo, Pak. Aku Sari."],
+		["sari", "I don't know what to say now.", "Terus aku ngomong apa, ya."],
+	],
+	"k09_m_hotman": [
+		["tio", "That was the second line. Is it all right like that?", "Itu tadi baris keduanya. Begitu boleh, Pak?"],
+	],
+	"k09_m_jumadi": [
+		["mak_ijah", "They told me he'd be up here.", "Katanya dia di atas sini."],
+		["bagus", "This one, Mak. It's got his name on it.", "Yang ini, Mak. Ada namanya."],
+		["mak_ijah", "It's only small. Tell them to water it.", "Kecil begini. Suruh mereka siram."],
+	],
+	"k09_m_sahrul": [
+		["yanto_tua", "Nineteen terminals, Rul. I've found three Yantis. One of them sells tickets in Lampung, she's ringing on Thursday.", "Sembilan belas terminal, Rul. Yanti ketemu tiga. Yang satu jual tiket di Lampung, hari Kamis mau telepon."],
+	],
+	"k09_jemput": [
+		["kardi", "Are they angry?", "Mereka marah?"],
+		["aku", "Rohim is. The twins are shouting, but that's about an arm.", "Rohim marah. Si kembar teriak-teriak, tapi itu soal tangan patah."],
+		["aku", "Ibu says you're to come up.", "Kata Ibu, Bapak disuruh naik."],
+		["kardi", "All right. You go in front.", "Ya. Kamu di depan."],
+	],
+	"k09_rohim_bukit": [
+		["rohim", "So it's you.", "Jadi Bapak orangnya."],
+		["kardi", "Yes.", "Iya."],
+		["rohim", "I told you about my first trip to Jambi. There are things in there my mother doesn't know.", "Soal pertama kali ke Jambi kuceritakan semua ke Bapak. Ada yang ibuku saja tidak tahu."],
+		["kardi", "The fridge.", "Kulkasnya."],
+		["rahmat", "What fridge?", "Kulkas apa?"],
+		["rohim", "When I wanted to give up driving you wrote back, \"Sleep on it first, then decide.\" I tell that to the boys who ride with me. I tell them it's what my father says.", "Waktu aku mau berhenti nyetir, Bapak balas, \"Tidur dulu, baru putuskan.\" Kernet-kernetku kubilangi begitu. Kubilang itu kata bapakku."],
+		["kardi", "It is. He said it about everything. I got it from him.", "Itu kata dia. Soal apa saja dia bilang begitu. Aku dapatnya dari dia."],
+		["rohim", "Don't. Not now.", "Jangan. Jangan sekarang.", {"jeda": 0.7}],
+	],
+	"k09_rohim_pergi": [
+		["rahmat", "He'll be all right, Pak. He's the one who booked our seats.", "Tidak apa-apa, Pak. Yang pesan kursi busnya dia, kok."],
+		["sri", "Right. We haven't eaten since Jambi. Who's carrying the rice?", "Sudah, sudah. Dari Jambi kita belum makan. Nasinya siapa yang angkat?"],
+	],
+	# --- sore di lapangan ---
+	"k09_kardi": [
+		["kardi", "Nobody's hit me. I'd got myself ready for that.", "Tidak ada yang mukul aku. Padahal aku sudah siap-siap."],
+		["aku", "Have you eaten?", "Bapak sudah makan?"],
+		["kardi", "Sri put a plate in front of me and stood there until it was empty.", "Dikasih piring sama Sri. Ditunggui sampai habis."],
+		["kardi", "Twelve of them have got their boxes. Dulah's is still here, and the boy's.", "Yang sudah diambil dua belas. Punya Dulah masih di sini, sama punya Sahrul."],
+	],
+	"k09_kardi_lagi": [
+		["kardi", "They've all got their boxes now. Only the boy's is left.", "Sudah diambil semua sekarang. Tinggal punya Sahrul."],
+		["kardi", "I'll take it with me. If that girl in Lampung is his sister, she'll want it.", "Kubawa saja. Kalau yang di Lampung itu betul kakaknya, pasti dia mau."],
+	],
+	"k09_sri": [
+		["sri", "Here, hold this ladle. Don't stir. Hold it.", "Ini, pegang sendoknya. Jangan diaduk. Dipegang saja."],
+		["sri", "He wrote me once that the food was good here. That was Jo's cooking! He praised my husband's cooking to me, in my husband's name.", "Pernah dia tulis di sini makanannya enak. Itu kan masakan Jo! Jadi dia memuji masakan suamiku, ke aku, pakai nama suamiku."],
+		["aku", "Was it good?", "Memangnya enak, Bu?"],
+		["sri", "Too much salt.", "Keasinan."],
+		["sri", "Take this plate to the old lady on the bench. She's asked thirty people if they've eaten, and nobody's asked her.", "Ini antar ke ibu tua yang di bangku. Dari tadi dia tanya semua orang sudah makan belum. Dia sendiri belum ada yang tanya."],
+	],
+	"k09_mak_ijah_dulu": [
+		["mak_ijah", "Have you eaten, child?", "Sudah makan, Nak?"],
+		["aku", "Not yet, Mak. Have you?", "Belum, Mak. Mak sudah?"],
+		["mak_ijah", "There's a woman cooking over there. She's got a very clean pan.", "Itu di sana ada yang masak. Wajannya bersih sekali."],
+	],
+	"k09_mak_ijah": [
+		["mak_ijah", "Have you eaten, child?", "Sudah makan, Nak?"],
+		["aku", "This one's for you, Mak.", "Ini buat Mak."],
+		["mak_ijah", "So much! Di eats like this. He writes that he's eaten, so I know he's well.", "Banyak sekali! Di makannya segini. Di suratnya dia bilang sudah makan, jadi aku tahu dia sehat."],
+		["mak_ijah", "Is he coming for his dinner?", "Dia ke sini makan, tidak?"],
+		["?", [["He died, Mak. Eleven years ago, in the mill.", "Mas Jumadi sudah meninggal, Mak. Sebelas tahun lalu, di pabrik itu.", "k09_ijah_a"], ["He's on the night shift, Mak.", "Dia masuk malam, Mak.", "k09_ijah_b"]], "sekali"],
+	],
+	"k09_ijah_a": [
+		["mak_ijah", "Yes. The girl next door read me that one.", "Iya. Sudah dibacakan anak sebelah.", {"jeda": 0.6}],
+		["mak_ijah", "I had her read it twice. Sit down, child, this is too much for one.", "Kusuruh baca dua kali. Duduk sini, Nak, ini kebanyakan buat sendiri."],
+	],
+	"k09_ijah_b": [
+		["mak_ijah", "Then keep some back for him. Put a plate on top, or the cats will have it.", "Kalau begitu sisakan. Ditutup piring, nanti dimakan kucing."],
+	],
+	"k09_rohim": [
+		["rohim", "What?", "Apa?"],
+		["aku", "Nothing. I'm Sarman's.", "Tidak apa-apa. Aku anaknya Sarman."],
+		["rohim", "The one who found him out. Weren't you angry?", "Yang membongkar itu, ya. Kamu tidak marah?"],
+		["?", [["I threw stones at him for a week.", "Seminggu dia kulempari batu.", "k09_rohim_a"], ["Some days I still am.", "Kadang masih.", "k09_rohim_b"]], "sekali"],
+		["rohim", "He did answer, though. Mother read them out at dinner, and Rahmat wasn't allowed to chew.", "Tapi suratku dibalas terus. Ibu yang bacakan waktu makan malam. Rahmat sampai tidak boleh ngunyah."],
+		["rohim", "Which box is ours?", "Kotak kami yang mana?"],
+		["aku", "On the table, the left one. There's a truck drawn on it.", "Di meja, yang kiri. Ada gambar truknya."],
+	],
+	"k09_rohim_a": [
+		["rohim", "Did you hit him?", "Kena?"],
+		["aku", "Twice.", "Dua kali."],
+	],
+	"k09_rohim_b": [
+		["rohim", "But you do up his buttons for him.", "Tapi kancing bajunya kalian yang betulkan."],
+		["aku", "That was my mother.", "Itu ibuku."],
+	],
+	"k09_rohim_ambil": [
+		["kardi", "Careful, it's heavy.", "Awas, berat."],
+		["rohim", "I load cement, Pak.", "Aku biasa muat semen, Pak."],
+	],
+	"k09_rahmat": [
+		["rahmat", "He kept every truck I ever drew. Look at this one, the wheels are square.", "Semua truk yang pernah kugambar dia simpan. Lihat, yang ini rodanya kotak."],
+		["rahmat", "I dropped the wooden one once and said it had always been cracked. Rohim told on me in a letter. And back came the answer: \"That's how I remember it too.\"", "Yang kayu pernah kujatuhkan. Kubilang dari dulu memang retak. Rohim mengadu lewat surat. Eh, dibalas, \"Seingat Bapak juga begitu.\""],
+		["aku", "He took your side.", "Kamu dibela."],
+		["rahmat", "Best letter in the box.", "Itu surat paling bagus satu kotak."],
+	],
+	"k09_opung": [
+		["opung", "Ise do on?", "Ise do on?"],
+		["ratna", "She wants to know who you are. Sarman's, Opung. The one in the red shirt.", "Opung tanya kamu siapa. Anaknya Sarman, Pung. Yang baju merah di foto."],
+		["opung", "Sarman! He owes my Parlin a packet of cigarettes.", "Sarman! Dia utang rokok sebungkus sama Parlin."],
+		["aku", "I'll pay, Opung.", "Nanti kubayar, Pung."],
+		["opung", "With interest. It's eleven years.", "Pakai bunga. Sebelas tahun itu."],
+		["ratna", "She's enjoying this. Don't smile, or she'll put it up.", "Opung lagi senang. Jangan senyum, nanti bunganya dinaikkan."],
+	],
+	"k09_ratna": [
+		["ratna", "I got three toes in. The left one.", "Yang kiri masuk tiga jari."],
+		["aku", "The shoes?", "Sepatunya?"],
+		["ratna", "They're a twenty-nine. I'm a thirty-nine. He only got one number wrong.", "Nomornya dua sembilan. Kakiku tiga sembilan. Salahnya cuma satu angka."],
+		["ratna", "Listen, I wrote to his daughter in Semarang. Two pages and a map. Don't tell him.", "Eh, aku nulis ke anaknya di Semarang. Dua halaman sama peta. Jangan bilang dia."],
+		["aku", "What did she say?", "Dibalas apa?"],
+		["ratna", "Nothing yet.", "Belum dibalas."],
+	],
+	"k09_karet": [
+		["aku", "Can I borrow your hair tie?", "Boleh pinjam ikat rambut?"],
+		["ratna", "What for?", "Buat apa?"],
+		["aku", "Giran's radio.", "Radionya Pak Giran."],
+		["ratna", "I want it back. With no oil on it.", "Nanti balikin, ya. Jangan kena oli."],
+	],
+	"k09_aisyah": [
+		["aisyah", "According to the religious office my father's still alive.", "Menurut KUA, bapakku masih hidup."],
+		["aku", "How?", "Kok bisa?"],
+		["aisyah", "The company never reported any of them. So I need his permission to get married, and he's up there.", "Perusahaan tidak pernah lapor. Jadi untuk nikah aku perlu izin dia, padahal dia di atas situ."],
+		["aisyah", "Pak Kardi's coming to the registry with me on Wednesday. He wants to show them the boiler log.", "Rabu Pak Kardi ikut aku ke catatan sipil. Buku ketelnya mau dia tunjukkan."],
+		["aisyah", "Father reported that valve at midnight, and again at one. It's all in there. His handwriting's better than mine.", "Soal katup itu Bapak lapor jam dua belas, jam satu lapor lagi. Ada semua di situ. Tulisannya lebih rapi dari tulisanku."],
+	],
+	"k09_agus": [
+		["agus", "In his letters the dove went quiet, and then it got away. So I bought another one.", "Di suratnya perkutut itu diam, habis itu lepas. Jadi kubelikan lagi."],
+		["agus", "I'd already paid when the other letter came. The one with your Pak Kardi's name on it.", "Sudah telanjur kubayar waktu surat yang satu lagi datang. Yang pakai nama Pak Kardi."],
+		["aku", "And you still brought it.", "Tetap kamu bawa."],
+		["agus", "I've got a cat at home.", "Di rumah ada kucing."],
+		["agus", "Do you know where he used to hang the cage?", "Dulu sangkarnya digantung di mana, ya?"],
+		["aku", "On that pole, next to the flag.", "Di tiang itu, sebelah bendera."],
+	],
+	"k09_halimah": [
+		["halimah", "I learnt to read because of those letters. I wanted to know if Bu Nining was adding things.", "Aku belajar baca gara-gara surat itu. Mau tahu, Bu Nining bacanya ditambah-tambahi apa tidak."],
+		["halimah", "It wasn't Bu Nining.", "Ternyata bukan Bu Nining yang nambah-nambahi."],
+		["aku", "Are you angry with him?", "Ibu marah sama dia?"],
+		["halimah", "I was for two weeks. I underlined things.", "Dua minggu. Sampai suratnya kugaris-garisi."],
+		["halimah", "This morning on the bus the old lady asked who could read her one of Jumadi's. I put my hand up. Me!", "Tadi di bus Mak Ijah tanya siapa yang bisa bacakan surat Jumadi. Aku angkat tangan. Aku, lho!"],
+	],
+	"k09_giarto": [
+		["giarto", "Careful, don't tread on Bakri. He's still wet.", "Awas, Bakri jangan diinjak. Belum kering."],
+		["giarto", "I paint signs for food stalls. Fried rice, meatballs. I've never had to be this careful with a G.", "Aku biasanya bikin papan warung. Nasi goreng, bakso. Belum pernah ngecat huruf G sehati-hati ini."],
+		["giarto", "Father once sent me a whole page of them, all with the belly on the wrong side.", "Dulu Bapak pernah kirim satu halaman penuh, perutnya di sebelah yang salah semua."],
+		["giarto", "Your father's next. Do you want to do it yourself?", "Habis ini punya bapakmu. Mau kamu cat sendiri?"],
+		["?", [["Give me the brush.", "Sini kuasnya.", "k09_cat"], ["You do it. I'd spill the paint.", "Kamu saja. Nanti catnya tumpah.", "k09_cat_dia"]], "sekali"],
+	],
+	"k09_cat": [
+		["giarto", "Not too much paint, and don't hurry. Start with the S.", "Catnya jangan kebanyakan, jangan buru-buru. Mulai dari S."],
+	],
+	"k09_cat_dia": [
+		["giarto", "All right. I'll give him a straight R.", "Ya sudah. R-nya kubikin tegak."],
+	],
+	"k09_papan_jadi": [
+		["giarto", "The R's leaning.", "R-nya miring."],
+		["aku", "Shall I do it again?", "Kuulang?"],
+		["giarto", "No, leave it. You can tell it wasn't done in a shop.", "Tidak usah. Jadi kelihatan kalau bukan bikinan toko."],
+	],
+	"k09_bapak_marsan": [
+		["bapak_marsan", "Seven! In one match! He told me two.", "Tujuh! Sekali main! Dia bilangnya dua."],
+		["aku", "They were village kids. He let a few in so they'd go on playing.", "Lawannya anak kampung, Pak. Sebagian sengaja dia lepas, biar mereka main terus."],
+		["bapak_marsan", "He would say that.", "Ya, dia pasti bilang begitu."],
+		["bapak_marsan", "Well, shoot. Sixteen years I kept goal for the post office.", "Ayo tendang. Enam belas tahun aku kiper kantor pos."],
+	],
+	"k09_gol": [
+		["bapak_marsan", "Offside!", "Offside!"],
+		["aku", "There are only two of us, Pak.", "Kita cuma berdua, Pak."],
+		["bapak_marsan", "And one of us was offside.", "Nah, yang satu offside."],
+	],
+	"k09_lastri": [
+		["lastri", "It's the belt. It's gone soft. He's had this radio for eleven years and never took the back off.", "Karetnya lembek. Sebelas tahun radio ini dia yang pegang, tutup belakangnya tidak pernah dibuka."],
+		["aku", "It says don't touch the dial.", "Kan ada tulisannya, gelombang jangan dipindah."],
+		["lastri", "The dial. This is the belt.", "Itu gelombang. Ini karet."],
+		["lastri", "There's a tape in it from the party in '98. I need something that stretches. A rubber band, a hair tie.", "Di dalamnya ada kaset pesta tahun 98. Aku perlu yang melar. Karet gelang, ikat rambut."],
+	],
+	"k09_radio": [
+		["lastri", "That'll do. Hold this screw. Don't drop it, it's the only one.", "Nah, bisa ini. Pegang bautnya. Jangan sampai jatuh, cuma satu."],
+		["lastri", "Right. Sari, press the red one. No, next to it.", "Sudah. Sari, pencet yang merah. Bukan, sebelahnya."],
+	],
+	"k09_kaset": [
+		["giran", "Is it recording? The light's on.", "Sudah merekam belum? Lampunya nyala."],
+		["hotman", "Say something for Sari, Min.", "Ngomong dong buat Sari, Min."],
+		["paimin", "Like what? What am I supposed to say?", "Ngomong apa? Aku disuruh ngomong apa?"],
+		["marsan", "Tell her you're coming home!", "Bilang saja mau pulang!"],
+	],
+	"k09_kaset_sesudah": [
+		["sari", "Is that him? The squeaky one?", "Itu Bapak? Yang suaranya cempreng?"],
+		["lastri", "I think he's got a cold.", "Lagi pilek, kayaknya."],
+		["sari", "I wrote that it was deep. I got an eight for it.", "Padahal kutulis suaranya berat. Dapat delapan."],
+		["sari", "Can we play it again?", "Boleh diulang, Bu?"],
+		["lastri", "As often as you like. The cough at the beginning is Giran.", "Sesukamu. Yang batuk di awal itu Giran."],
+	],
+	"k09_sari": [
+		["sari", "Bu Lastri says there's a tape in that radio, from the party.", "Kata Bu Lastri di radio itu ada kaset pesta dulu."],
+		["sari", "I've never heard him. I wrote a page about his voice for school.", "Aku belum pernah dengar suara Bapak. Di sekolah pernah kutulis satu halaman soal suaranya."],
+		["aku", "What did you write?", "Kamu tulis apa?"],
+		["sari", "That it was deep.", "Kutulis suaranya berat."],
+	],
+	"k09_nur": [
+		["husin", "Is it true he ran towards it?", "Benar, Bapak malah lari ke sana?"],
+		["aku", "From the hut by the gate. He heard the bang and he ran.", "Dari gardu dekat gerbang itu. Dengar ledakannya, terus lari."],
+		["hasan", "How far is that?", "Jauhnya berapa?"],
+		["aku", "A hundred metres, and then the creek.", "Seratus meteran, habis itu nyeberang kali."],
+		["husin", "I'd have been faster.", "Aku pasti lebih cepat."],
+		["nur", "With that arm? Go on, then. Twice round the field.", "Pakai tangan begitu? Ya sudah, sana. Dua kali keliling lapangan."],
+	],
+	"k09_nur_sesudah": [
+		["nur", "He had the gate that night. He could have stayed there.", "Malam itu dia jaga gerbang. Bisa saja dia tetap di situ."],
+		["nur", "I was angry about that for five weeks. Then Husin jumped out of a tree to see how his brother had fallen, and I thought, well, there you are.", "Lima minggu aku marah soal itu. Terus kuingat Husin loncat dari pohon cuma mau lihat caranya Hasan jatuh. Ya sudah, turunan."],
+	],
+	"k09_tio": [
+		["tio", "There's a line in this song that isn't his, and it isn't mine either.", "Di lagu ini ada satu baris yang bukan punya Bapak, bukan punyaku juga."],
+		["tio", "Pak Kardi copied it out wrong. I sang his mistake on the radio.", "Pak Kardi salah salin. Yang kunyanyikan di radio itu salahnya dia."],
+		["aku", "Which one are you singing tonight?", "Nanti malam yang mana yang kamu nyanyikan?"],
+		["tio", "All three, one after the other.", "Tiga-tiganya, gantian."],
+		["tio", "Father wrote at the top, \"for when it's dark\". So I'm waiting.", "Di atasnya Bapak tulis, \"dinyanyikan kalau sudah gelap\". Jadi aku nunggu."],
+	],
+	"k09_yanto_tua": [
+		["yanto_tua", "Bagus is eleven tomorrow. He's been asking why I'm no fun on his birthday. I told him on the way here, all of it.", "Bagus besok sebelas tahun. Dari dulu dia tanya kenapa tiap ulang tahunnya aku murung. Tadi di jalan kuceritakan semuanya."],
+		["aku", "What did he say?", "Terus dia bilang apa?"],
+		["yanto_tua", "He asked if there'd still be a cake.", "Dia tanya, kuenya jadi apa tidak."],
+		["bagus", "Will there?", "Jadi, kan?"],
+		["yanto_tua", "There will.", "Jadi."],
+	],
+	"k09_ibu_tua": [
+		["ibu_tua", "He asked if I'd been to the doctor in Jalan Pasar. That was in March! He says he's been worrying since March.", "Dia tanya Ibu sudah ke dokter yang di Jalan Pasar apa belum. Itu kan bulan Maret! Katanya dari Maret kepikiran terus."],
+		["aku", "And have you?", "Memangnya sudah?"],
+		["ibu_tua", "Don't you start.", "Kamu jangan ikut-ikutan."],
+	],
+	"k09_rendi": [
+		["rendi", "I do the tickets for Mas Yanto now. The pay's worse.", "Sekarang aku kernetnya Mas Yanto. Gajinya lebih kecil."],
+		["rendi", "Pak Gunadi still rings me. He can't find the jack.", "Pak Gunadi masih suka telepon. Dongkraknya tidak ketemu."],
+		["aku", "Where is it?", "Memangnya di mana?"],
+		["rendi", "Under the seat he's sitting on.", "Di bawah kursi yang dia duduki."],
+	],
+	"k09_daftar": [
+		["kardi", "This is the shift list from that night. Would you hold the lantern for me? After sunset I can't read my own writing.", "Ini daftar regu malam yang dulu. Tolong pegangi lenteranya, ya. Habis magrib tulisanku sendiri tidak kelihatan."],
+		["?", [["All right, Pak.", "Ya, Pak.", "k09_mulai"], ["In a minute. I haven't been round everybody.", "Sebentar, Pak. Aku belum selesai keliling.", ""]], "sekali"],
+	],
+	"k09_mulai": [
+		["kardi", "Up here, next to me.", "Naik sini, di sebelahku."],
+	],
+	# --- absen di panggung; jawaban Sari dan nama yang terakhir disusun KenanganAgustus ---
+	"k09_absen": [
+		["kardi", "At ten o'clock I used to read this out, before the night shift went in. I'd like to read it once more, if you'll let me.", "Dulu tiap jam sepuluh, sebelum regu malam masuk, kubacakan ini. Kalau boleh, sekali lagi."],
+		["sri", "Louder! We can't hear you at the back!", "Yang keras! Di belakang tidak dengar!"],
+		["kardi", "Sarman.", "Sarman."],
+		["?", [["Here.", "Hadir.", ""]]],
+		["kardi", "Dulah.", "Dulah."],
+		["rahmat", "Here.", "Hadir.", {"jeda": 0.7}],
+		["rohim", "Here.", "Hadir.", {"jeda": 0.5}],
+		["kardi", "Ngatijo.", "Ngatijo."],
+		["sri", "Here.", "Hadir."],
+		["kardi", "Parlin.", "Parlin."],
+		["opung", "Adong.", "Adong."],
+		["ratna", "That's Batak for here.", "Itu bahasa Batak, artinya ada."],
+		["kardi", "Bakri.", "Bakri."],
+		["aisyah", "Here.", "Hadir."],
+		["kardi", "Tumino.", "Tumino."],
+		["agus", "Here.", "Hadir.", {"bunyi": "perkutut", "dari": "sangkar"}],
+		["agus", "Oh, now he sings!", "Lho, baru sekarang dia bunyi!"],
+		["kardi", "Usman.", "Usman."],
+		["halimah", "Here. With one S.", "Hadir. S-nya satu."],
+		["kardi", "Marsan.", "Marsan."],
+		["bapak_marsan", "Here! Goalkeeper!", "Hadir! Kiper!"],
+		["kardi", "Giran.", "Giran."],
+		["lastri", "Here.", "Hadir."],
+		["kardi", "Rusli. He had the gate that night, so he isn't on the list. I've written him in.", "Rusli. Malam itu dia jaga gerbang, jadi di daftar tidak ada. Sudah kutambahkan."],
+		["hasan", "HERE!", "HADIR!"],
+		["husin", "I wanted to say it!", "Kan aku yang mau bilang!"],
+		["kardi", "Paimin.", "Paimin."],
+		["sari", "Here.", "Hadir."],
+		["kardi", "Hotman.", "Hotman."],
+		["tio", "Here.", "Hadir.", {"bunyi": "petikan"}],
+		["kardi", "Jumadi.", "Jumadi."],
+		["mak_ijah", "He's coming. He's washing his hands.", "Sebentar, dia masih cuci tangan.", {"jeda": 0.9}],
+		["kardi", "Yes, Mak.", "Iya, Mak."],
+		["kardi", "Sahrul.", "Sahrul.", {"jeda": 0.6}],
+	],
+	"k09_sari_pilek": [
+		["sari", "Here. He's got a cold.", "Hadir. Lagi pilek."],
+	],
+	"k09_absen_rul": [
+		["?", [["Here.", "Hadir.", "k09_rul_a"], ["(Say nothing.)", "(Diam.)", "k09_rul_b"]], "sekali"],
+	],
+	"k09_rul_a": [
+		["kardi", "You've already been Sarman.", "Kamu tadi sudah jadi Sarman."],
+		["sri", "Then put me down. That boy ate with my husband every night.", "Ya sudah, aku saja. Anak itu tiap malam makan sama suamiku."],
+	],
+	"k09_rul_sri": [
+		["sri", "Here. That boy ate with my husband every night.", "Hadir. Anak itu tiap malam makan sama suamiku."],
+	],
+	"k09_absen_akhir": [
+		["kardi", "Fourteen. That's all of them.", "Empat belas. Lengkap."],
+		["kardi", "Nobody's going in tonight.", "Malam ini tidak ada yang masuk.", {"jeda": 1.0}],
+		["sri", "I should think not. There's still rice.", "Ya jelas tidak. Nasinya masih banyak."],
+	],
+	# --- lampu di barak; k09_lampu_* terdengar waktu jendelanya menyala ---
+	"k09_kamar": [
+		["ibu_tua", "He wrote that he had a big room.", "Dia pernah tulis kamarnya besar."],
+		["aku", "You can touch both walls.", "Direntangkan tangan sudah mentok, Bu."],
+		["ibu_tua", "Go on, you light it. I'd only burn my fingers.", "Kamu yang nyalakan. Ibu nanti malah kena api."],
+	],
+	"k09_lampu_1": [["lastri", "Evening, Bang. It's me this time.", "Permisi, Bang. Sekarang aku yang nyalakan."]],
+	"k09_lampu_2": [["aisyah", "Assalamualaikum.", "Assalamualaikum."]],
+	"k09_lampu_3": [["sri", "Slippers in the middle of the floor. I knew it.", "Sandal di tengah jalan. Sudah kuduga."]],
+	"k09_lampu_4": [["rohim", "You do it.", "Kamu saja."], ["rahmat", "You're the oldest.", "Kan kamu kakaknya."]],
+	"k09_lampu_5": [["ibu_tua", "You hold a match the way he did.", "Cara pegang koreknya sama."]],
+	"k09_lampu_6": [["opung", "It's tidy. My Parlin was never tidy.", "Rapi begini. Parlin mana pernah rapi."]],
+	"k09_lampu_7": [["halimah", "Lower, Giarto. You'll singe your hair.", "Agak ke bawah, Giarto. Nanti rambutmu kena."]],
+	"k09_lampu_8": [["bapak_marsan", "There you are, keeper.", "Nah, terang, kiper."]],
+	"k09_lampu_9": [["agus", "Evening, Pak.", "Permisi, Pak."]],
+	"k09_lampu_10": [["mak_ijah", "He's not back yet. Leave it on for him.", "Belum pulang dia. Biar nyala saja."]],
+	"k09_lampu_11": [["husin", "Me! Let me!", "Aku! Aku saja!"], ["nur", "With the good arm.", "Pakai tangan yang sehat."]],
+	"k09_lampu_13": [["sari", "It smells of mothballs.", "Bau kapur barus."]],
+	"k09_kamar_akhir": [
+		["kardi", "The boy's was always the last. He'd be reading comics under his blanket, and I'd pretend I hadn't seen.", "Punya Sahrul selalu paling akhir. Dia baca komik di bawah selimut, aku pura-pura tidak lihat."],
+		["kardi", "You light it. I've never seen them come on from out here.", "Kamu yang nyalakan. Aku belum pernah lihat dari luar begini."],
+	],
+	"k09_endang": [
+		["ratna", "They went past the stop. My map was wrong.", "Mereka kebablasan. Petaku salah."],
+		["endang", "Pak.", "Pak."],
+		["kardi", "You've cut your hair.", "Rambutmu dipotong.", {"jeda": 0.9}],
+		["endang", "In 1997.", "Dari tahun 1997, Pak."],
+		["dewi", "Bu, he's got my ears.", "Bu, kupingnya kayak kupingku."],
+		["kardi", "There's a letter of yours I haven't opened. From 2004.", "Ada suratmu yang belum kubuka. Yang tahun 2004."],
+		["endang", "It says there's a room for you. You only have to say when.", "Isinya, di rumah ada kamar buat Bapak. Tinggal bilang kapan."],
+		["kardi", "Tomorrow.", "Besok.", {"jeda": 0.7}],
+		["aku", "That's what it says on the envelope, Pak.", "Di amplopnya juga tulisannya begitu, Pak."],
+		["kardi", "Yes, but tomorrow there's a bus.", "Iya, tapi besok ada bus."],
+	],
+	"k09_malam": [
+		["yanto_tua", "Half past six, everybody! The bus doesn't wait!", "Setengah tujuh, ya! Busnya tidak nunggu!"],
+		["rohim", "It does if I've got the key.", "Nunggu, kalau kuncinya di aku."],
+		["dewi", "Grandpa, can you wiggle yours?", "Kek, kupingnya bisa goyang, tidak?"],
+		["kardi", "Only the left one.", "Cuma yang kiri."],
+		["sri", "Who's got my pan?", "Wajanku mana?"],
+		["rahmat", "I'm washing it, Bu!", "Lagi kucuci, Bu!"],
+		["sri", "DON'T WASH IT!", "JANGAN DICUCI!"],
 	],
 }
 
@@ -527,15 +1054,7 @@ const GUMAM := {
 		["That's what you came to hear. Now come out, slowly. That floor won't hold.", "Itu yang kamu cari. Sudah. Keluar pelan-pelan, lantainya rapuh."],
 		["And leave that iron door of mine alone. There's nothing behind it that would do you any good.", "Satu lagi. Pintu besi di aula jangan diutak-atik. Di baliknya tidak ada yang bagus buat kamu."],
 	],
-	# malam terakhir, di teras dan di halaman
-	"teras": [
-		["gunadi", "You look well, Pak Kardi.", "Pak Kardi kelihatan sehat."],
-		["kardi", "I look like a corpse. Sit down, there's tea.", "Saya kelihatan seperti mayat. Duduk, ada teh."],
-		["gunadi", "I'd rather get on. We only want to tidy up. It's better for everyone, and for you most of all.", "Kami mau langsung kerja saja. Cuma merapikan. Ini demi kebaikan semua, terutama Bapak."],
-		["kardi", "You said that last time.", "Dulu Bapak juga bilang begitu."],
-		["gunadi", "And have I been wrong? Eleven years and not one reporter.", "Dan betul, kan? Sebelas tahun tidak ada satu wartawan pun."],
-		["kardi", "Eleven years, and not one of them has a father.", "Sebelas tahun, dan anak-anak itu tidak ada yang punya bapak."],
-	],
+	# malam terakhir, di halaman kantor lalu di jalan ke halte
 	"mobil": [
 		["gunadi", "Start with the office. Weigh books, pay lists, anything with a name on it.", "Mulai dari kantor. Buku timbang, daftar gaji, semua yang ada namanya."],
 		["rendi", "Are we burning all of it, Pak?", "Dibakar semua, Pak?"],
@@ -544,8 +1063,95 @@ const GUMAM := {
 		["gunadi", "One caretaker. Old and ill. There's nothing to be afraid of.", "Cuma penjaganya. Sudah tua, sakit-sakitan. Tidak usah takut."],
 		["rendi", "I'm not afraid. I was only asking.", "Saya tidak takut, Pak. Cuma tanya."],
 	],
+	"jalan": [
+		["kardi", "We'll go round by the field. They can see the road from upstairs.", "Kita lewat lapangan saja. Dari atas sana jalannya kelihatan."],
+		["kardi", "Keep left here. There's a hole I've been meaning to fill since 2003.", "Ambil kiri. Di situ ada lubang, dari 2003 mau kutimbun belum sempat."],
+		["aku", "How's the fever?", "Demamnya gimana, Pak?"],
+		["kardi", "Sweated it out. That's one good thing about running away.", "Sudah keluar keringat. Ada gunanya juga kabur malam-malam."],
+		["aku", "What do you do on the thirtieth, other months?", "Biasanya tanggal tiga puluh Bapak ngapain?"],
+		["kardi", "Stamps. I stick them on after dinner, all fourteen, and in the morning I walk them down to Yanto's bus.", "Perangko. Habis makan kutempel empat belas-empat belasnya, paginya kubawa turun ke bus Yanto."],
+	],
+	"jalan_barak": [
+		["kardi", "Look over there for a second. You get the best view of it from here.", "Coba lihat ke sana sebentar. Dari sini paling kelihatan."],
+		["aku", "It looks as if they're all at home.", "Kayak orangnya di rumah semua."],
+		["kardi", "The first few years I used to stand here and wait to see if one of them would go out.", "Tahun-tahun pertama aku suka berdiri di sini, nunggu siapa tahu ada yang padam sendiri."],
+		["kardi", "Come on. It'll be light soon.", "Ayo jalan. Sebentar lagi terang."],
+	],
+	"jalan_turun": [
+		["kardi", "I've got Rusli's flask with me. He only lent it.", "Termos Rusli kubawa. Dia cuma meminjamkan."],
+		["aku", "Have you got somewhere to go?", "Bapak nanti tinggal di mana?"],
+		["kardi", "I've a daughter in Semarang. The bus stops two streets from her house. I looked it up in 2004.", "Ada anakku di Semarang. Bus berhenti dua gang dari rumahnya. Sudah kucari tahu dari 2004."],
+	],
 }
 
+# ===================== MALAM TERAKHIR =====================
+## Salam pemain di tiap kamar: tanpa kabar, dengan kabar dari surat balasannya, dan untuk Parlin satu
+## lagi kalau Ratna sendiri yang memberi kabar.
+const PERMISI := {
+	"giran": [["Evening, Pak Giran.", "Permisi, Pak Giran."], ["The pump's running. Your wife put the valve in herself.", "Pompanya sudah jalan. Klepnya Bu Lastri pasang sendiri."]],
+	"bakri": [["Assalamualaikum, Pak Bakri.", "Assalamualaikum, Pak Bakri."], ["Aisyah's getting married. He sells spare parts.", "Aisyah mau nikah. Calonnya jualan suku cadang."]],
+	"ngatijo": [["Evening, Pak Ngatijo.", "Permisi, Pak Ngatijo."], ["Bu Sri would like her pan back.", "Kata Bu Sri, wajannya kapan dibawa pulang?"]],
+	"dulah": [["Evening, Pak Dulah.", "Permisi, Pak Dulah."], ["Rohim's got his licence. He sleeps in the cab with his feet out of the window.", "Rohim sudah punya SIM. Tidurnya di kabin, kakinya keluar jendela."]],
+	"sarman": [["Evening, Bapak. It's me.", "Permisi, Pak. Ini aku."], ["I'm doing the lamps tonight.", "Malam ini lampunya aku yang nyalakan."]],
+	"parlin": [["Evening, Pak Parlin.", "Permisi, Pak Parlin."], ["Ratna passed. Her grandmother killed the brown hen.", "Ratna lulus. Opungnya potong ayam yang cokelat."],
+		["Ratna passed. She takes a 39 now.", "Ratna lulus. Sepatunya sekarang nomor 39."]],
+	"usman": [["Evening, Pak Usman.", "Permisi, Pak Usman."], ["Bu Halimah writes her own letters now.", "Bu Halimah sekarang nulis surat sendiri."]],
+	"marsan": [["Evening, Marsan.", "Permisi, Mas Marsan."], ["Two one. Your father says it was offside.", "Dua satu. Kata bapaknya, offside."]],
+	"tumino": [["Evening, Pak Tumino.", "Permisi, Pak Tumino."], ["Agus sent you lozenges. He says don't chew them.", "Agus kirim permen jahe. Katanya jangan dikunyah."]],
+	"jumadi": [["Evening, Jumadi.", "Permisi, Mas Jumadi."], ["Your mother's asking if you've eaten.", "Mak Ijah tanya, sudah makan belum."]],
+	"rusli": [["Evening, Pak Rusli.", "Permisi, Pak Rusli."], ["The twins fell out of the jackfruit tree. Both of them.", "Si kembar jatuh dari pohon nangka. Dua-duanya."]],
+	"hotman": [["Evening, Pak Hotman.", "Permisi, Pak Hotman."], ["Tio sang on the radio. She's changed your second line.", "Tio nyanyi di radio. Baris keduanya dia ganti."]],
+	"paimin": [["Evening, Paimin.", "Permisi, Mas Paimin."], ["Sari told her class you've got a deep voice.", "Kata Sari di kelas, suara bapaknya berat."]],
+	"sahrul": [["Evening, Sahrul.", "Permisi, Rul."], ["I'm older than you now.", "Sekarang aku lebih tua dari kamu."]],
+}
+
+## Kata Kardi waktu sebuah kotak ditaruh di gerobak.
+const KOTAK := {
+	"sarman": ["Your mother's. She never wastes a page.", "Punya ibumu. Suratnya pendek-pendek, tapi kena semua."],
+	"dulah": ["Dulah's. The boys draw trucks in the margins. The wheels got rounder with the years.", "Punya Dulah. Di pinggirnya banyak gambar truk. Rodanya makin lama makin bulat."],
+	"ngatijo": ["Jo's. Careful, Sri packs peanuts in with the letters.", "Punya Jo. Hati-hati, di dalamnya ada kacang. Sri suka nyelipkan."],
+	"parlin": ["Parlin's. The old lady writes in Batak when she's angry. I had to ask the fruit dealer to read those.", "Punya Parlin. Kalau marah ibunya nulis pakai bahasa Batak. Terpaksa kuminta dibacakan pengepul sawit."],
+	"bakri": ["Bakri's. Three girls, three handwritings, and they all misspell \"receipt\".", "Punya Bakri. Anaknya tiga, tulisannya beda-beda, tapi \"kuitansi\" salah semua."],
+	"tumino": ["Tumino's. The lightest one. Agus doesn't say much.", "Punya Tumino. Paling enteng. Agus memang irit ngomong."],
+	"usman": ["Usman's. The old ones are in Bu Nining's hand. After that it's Halimah herself.", "Punya Usman. Yang lama tulisan Bu Nining. Sesudah itu Halimah sendiri."],
+	"marsan": ["Marsan's. Match reports. Eleven seasons, and I still don't know what the team's called.", "Punya Marsan. Isinya laporan pertandingan. Sebelas musim, nama timnya aku masih tidak tahu."],
+	"giran": ["Giran's. There are drawings of a pump in there. Leave them in, she might want them.", "Punya Giran. Ada gambar pompa di dalamnya. Biarkan, siapa tahu Lastri perlu."],
+	"rusli": ["Rusli's. There are baby teeth in it, two boys' worth. Don't shake it.", "Punya Rusli. Ada gigi susu di dalamnya, punya dua anak. Jangan digoyang."],
+	"paimin": ["Paimin's. Every birthday Sari traces her hand on the paper, so he can see how big it's got.", "Punya Paimin. Tiap ulang tahun Sari menjiplak tangannya di kertas, biar bapaknya lihat sudah sebesar apa."],
+	"hotman": ["Hotman's. Tio sends songs. I can't read music, so I wrote back that they were lovely.", "Punya Hotman. Tio kirim lagu. Aku tidak bisa baca not, jadi kubalas bagus."],
+	"jumadi": ["Jumadi's. A hundred and twenty-nine letters and one question.", "Punya Jumadi. Seratus dua puluh sembilan surat, pertanyaannya satu."],
+	"sahrul": ["The boy's. They all came back. Nobody opened one.", "Punya Sahrul. Ini balik semua, tidak ada yang buka."],
+}
+
+## Yang terdengar dari Gunadi dan Rendi, dan bisikan Kardi dari dekat gerobak. Tiap kunci beberapa pilihan.
+const TAMU := {
+	"rendi_dengar": [["What was that?", "Apa itu?"], ["Pak? Did you hear that?", "Pak? Dengar tidak?"], ["Is somebody there?", "Ada orang, ya?"]],
+	"rendi_telepon": [["There's a phone ringing. Who'd be ringing here?", "Ada telepon bunyi. Siapa yang nelepon ke sini?"]],
+	"rendi_bedug": [["Somebody's drumming. You said this place was empty, Pak.", "Ada yang mukul bedug. Katanya kosong, Pak."]],
+	"rendi_keran": [["There's water running somewhere.", "Kok ada suara air."]],
+	"rendi_lori": [["Something's rolling down there.", "Ada yang menggelinding di bawah sana."]],
+	"rendi_listrik": [["The lights have gone. I'll have a look.", "Lampunya mati. Aku lihat dulu."]],
+	"rendi_kosong": [["Must have been a cat. Please let it be a cat.", "Paling kucing. Semoga kucing."], ["Nothing. I'm going back.", "Tidak ada apa-apa. Balik, ah."]],
+	"rendi_lihat": [["Hey! Hey, stop!", "Hei! Hei, berhenti!"], ["Somebody's here! Hey!", "Ada orang! Hei!"]],
+	"rendi_hilang": [["Where did you go? I only want to talk.", "Ke mana tadi? Aku cuma mau ngomong."]],
+	"rendi_capek": [["I can't run any more. I'm a driver.", "Sudah, tidak kuat. Aku ini sopir."]],
+	"rendi_batu": [["Ow! Who's throwing things?", "Aduh! Siapa yang lempar-lempar?"]],
+	"rendi_halo": [["Hello? There's nobody there.", "Halo? Tidak ada orangnya."]],
+	"rendi_lagi": [["That again. I'm not going.", "Itu lagi. Malas, ah."]],
+	"rendi_kardi": [["Oh. Evening, Pak.", "Eh. Malam, Pak."]],
+	"gunadi_lihat": [["Rendi! There's somebody in here!", "Rendi! Ada orang di sini!"]],
+	"gunadi_barak": [["That's the office done. Where did they sleep?", "Kantor beres. Mereka tidurnya di mana?"]],
+	"gunadi_kerja": [["Nothing but socks. Now the old man's house.", "Isinya kaus kaki semua. Sekarang rumah si Bapak."]],
+	"gunadi_surat": [["Carbon copies. He kept the carbon copies. Look upstairs.", "Tembusan. Tembusannya dia simpan. Coba lihat di atas."]],
+	"gunadi_bawah": [["This isn't all of it. There must be a cellar.", "Ini belum semua. Pasti ada ruang bawah tanah."]],
+	"gunadi_karung": [["Good Lord. Rendi, bring the sacks.", "Astaga. Rendi, bawa karungnya ke sini."]],
+	"gunadi_hilang": [["There was a box here a minute ago.", "Tadi di sini ada kotak."]],
+	"kardi_barak": [["They're going over to the barracks. That gives us a few minutes.", "Mereka ke barak. Lumayan, ada beberapa menit."]],
+	"kardi_kerja": [["They're coming up to the house. Careful in the hall.", "Mereka naik ke rumah. Hati-hati di aula."]],
+}
+
+
+# ===================== PESAN DI HP =====================
 # ===================== PESAN DI HP =====================
 ## tahap -> baris: ["r", Inggris, Indonesia] dari Ratna, ["i", ...] dari Ibu, ["a", ...] dari pemain, atau pilihan
 ## ["?", [[Inggris, Indonesia, cabang], ...]]. Cabangnya di PESAN_CABANG.
@@ -568,7 +1174,7 @@ const PESAN := {
 	],
 	"cari": [
 		["r", "have you found my dad yet?", "udah ketemu bapakku belum?"],
-		["?", [["Not yet. I'm still looking.", "Belum. Masih kucari.", "cari_a"], ["I found the shoes. Red, size 29.", "Ketemu sepatunya. Merah, nomor 29.", "cari_b"]]],
+		["?", [["Not yet. I'm still looking.", "Belum. Masih kucari.", "cari_a"], ["I found the shoes. Red, size 29.", "Ketemu sepatunya. Merah, nomor 29.", "cari_b", "milik:parlin"]]],
 	],
 	"tanya": [
 		["r", "hey", "eh"],
@@ -602,6 +1208,22 @@ static func _b(b: Array, dari: int) -> String:
 
 static func nama(siapa: String) -> String:
 	return _b(NAMA[siapa], 0) if NAMA.has(siapa) else ""
+
+
+## Nama-nama pemilik kotak dalam satu kalimat jawaban pemain: [Inggris, Indonesia].
+static func sebut(siapa: Array[String]) -> Array:
+	if siapa.size() > 5:
+		return ["%d of them." % siapa.size(), "%d kotak, Pak." % siapa.size()]
+	var en: Array[String] = []
+	var id: Array[String] = []
+	for n in siapa:
+		en.append(NAMA[n][0] + "'s")
+		id.append(NAMA[n][1])
+	if siapa.size() == 1:
+		return [en[0] + ".", "Punya " + id[0] + "."]
+	var akhir_en: String = en.pop_back()
+	var akhir_id: String = id.pop_back()
+	return [", ".join(en) + " and " + akhir_en + ".", "Punya " + ", ".join(id) + (", sama " if id.size() > 1 else " sama ") + akhir_id + "."]
 
 
 ## Kalimat satu baris percakapan (kolom 1 dan 2) atau gumaman (kolom 0 dan 1).

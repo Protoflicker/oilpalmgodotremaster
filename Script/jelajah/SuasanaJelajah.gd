@@ -48,17 +48,18 @@ func _process(delta: float) -> void:
 		return
 	var p := j.badan.global_position
 	var di_dalam := not j.ruang_di(p).is_empty() and j.ruang_rumah(p) != "beranda"
-	var jarak := j.mandor.global_position.distance_to(p)
-	var dikejar := j.mandor.is_chasing()
+	var m := j.penjaga()
+	var jarak := m.global_position.distance_to(p)
+	var dikejar: bool = m.call("is_chasing")
 	_tahan_kejar = 2.5 if dikejar else maxf(_tahan_kejar - delta, 0.0)
 	var terakhir := Alur.bab() == 5
 	var hujan := j.cuaca() == "hujan"
-	var berteman := j.mandor.tahap == Mandor.Tahap.ADEGAN
+	var berteman := m == j.mandor and j.mandor.tahap == Mandor.Tahap.ADEGAN
 	_atur("malam", 0.0 if hujan else (0.45 if di_dalam else 1.0), delta, 0.8)
 	_atur("hujan", (0.5 if di_dalam else 1.0) if hujan else 0.0, delta, 0.8)
 	_atur("akhir", 1.0 if terakhir else 0.0, delta, 0.3)
 	_atur("rumah", 0.0 if _tahan_kejar > 0.0 or terakhir else (1.0 if di_dalam else 0.35), delta, 0.5)
-	_atur("jantung", 0.0 if dikejar or berteman else clampf(1.25 - jarak / 8.0, 0.0, 1.0) * (1.0 if j.mandor.mencari() or j.pemain.semak != null else 0.55), delta, 1.4)
+	_atur("jantung", 0.0 if dikejar or berteman else clampf(1.25 - jarak / 8.0, 0.0, 1.0) * (1.0 if m.call("mencari") or j.pemain.semak != null else 0.55), delta, 1.4)
 	_atur("kejar", 1.0 if _tahan_kejar > 0.0 else 0.0, delta, 2.6 if dikejar else 0.6)
 
 

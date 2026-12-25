@@ -87,8 +87,8 @@ func _process(delta: float) -> void:
 		return
 	_dering -= delta
 	_lagi -= delta
-	var m := Jelajah.ini.mandor
-	var ia_datang := m.mendatangi(global_position)
+	var m := Jelajah.ini.penjaga()
+	var ia_datang: bool = m.call("mendatangi", global_position)
 	if ia_datang:
 		_dering = maxf(_dering, 1.0)       # berdering terus selama ia masih di jalan
 	if _gagang:
@@ -99,7 +99,7 @@ func _process(delta: float) -> void:
 		if not ia_datang:
 			NoiseManager.emit_noise(global_position, KERAS[id], "telepon")
 	var d := m.global_position - global_position
-	if absf(d.y) < 1.3 and Vector2(d.x, d.z).length() < 1.7 and m.angkat_telepon(global_position):
+	if absf(d.y) < 1.3 and Vector2(d.x, d.z).length() < 1.7 and m.call("angkat_telepon", global_position):
 		diam()
 		# di ujung satunya kedengaran napasnya
 		var t := _lain()

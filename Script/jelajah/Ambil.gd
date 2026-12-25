@@ -34,7 +34,7 @@ func pakai(p: PemainJelajah) -> void:
 			Jelajah.ini.ambil_alat(isi)
 			Bunyi.ui("kunci_gemerincing" if isi.begins_with("kunci") else "ambil", -5.0)
 			visible = false
-			p.hentak_tusuk()
+			p.hentakkan()
 		"milik":
 			Bunyi.ui("ambil", -8.0)
 			Jelajah.ini.lihat_milik(isi)

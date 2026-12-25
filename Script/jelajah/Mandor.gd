@@ -428,6 +428,13 @@ func gaya(nama: String) -> void:
 	_gaya = nama if _anim and _anim.has_animation(nama) else "Diam"
 
 
+## Gerak selama ia mengucapkan sesuatu. Kalau sedang duduk, ia tetap duduk.
+func gaya_bicara(nama: String) -> void:
+	if _gaya in ["Duduk", "Duduk_Bicara"]:
+		nama = "Duduk_Bicara" if nama == "Bicara" else "Duduk"
+	gaya(nama)
+
+
 func _berbicara(delta: float) -> void:
 	var kaki := Jelajah.ini.badan.global_position
 	_bawa_lentera(_ruang == "" or not Jelajah.ini.listrik)

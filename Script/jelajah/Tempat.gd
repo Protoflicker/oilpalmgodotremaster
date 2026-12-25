@@ -186,7 +186,7 @@ static func _lapangan(j: Jelajah) -> void:
 	for u: Vector2 in [Vector2(-55.6, 13.4), Vector2(-49.4, 14.6), Vector2(-43.2, 14.8), Vector2(-37.0, 14.6), Vector2(-30.8, 14.7), Vector2(-24.6, 13.6), Vector2(-42.6, -5.9), Vector2(-38.4, -5.9)]:
 		umbul.append(Transform3D(Basis(Vector3.UP, sin(u.x * 3.1) * 0.7) * Basis(Vector3.BACK, 0.07 * sin(u.x)), Medan.di(u.x, u.y)))
 	Halaman._banyak(j, "Umbul", umbul, 80.0)
-	var baru := Halaman.tahun != 2009
+	var baru := Halaman.pesta()
 	for i in 5:                            # sebelas tahun kemudian satu sudah hilang dan satu jatuh
 		if i == 2 and not baru:
 			continue

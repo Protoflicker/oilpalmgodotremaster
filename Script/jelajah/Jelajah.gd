@@ -8,7 +8,7 @@ extends Node3D
 ## dihitung Alur.gd. Yang diucapkan orang ada di Naskah.gd, kalimat lainnya di Cerita.gd.
 
 static var ini: Jelajah = null
-## Cara malam ini dimulai: "" (melanjutkan), "baru", "tertangkap", "tidur", atau "terakhir".
+## Cara malam ini dimulai: "" (melanjutkan), "baru", "tertangkap", atau "tidur".
 static var mulai: String = ""
 ## Kenangan yang akan dijalani ("k97", "k98", "kg", "ks"), atau "" untuk malam biasa.
 static var kenangan: String = ""
@@ -31,6 +31,7 @@ var suasana: SuasanaJelajah = null
 var kebun: Kebun = null
 var babak: Babak = null
 var kisah: Kenangan = null             # hanya ada selama sebuah kenangan
+var akhir: MalamAkhir = null           # hanya ada pada malam terakhir
 
 ## Diisi Halaman.bangun.
 var bangunan: Dictionary = {}          # nama -> akar bangunan (Node3D)
@@ -69,6 +70,7 @@ static func data_kosong() -> Dictionary:
 		"meja": {},                    # kursi di meja makan yang kabarnya sudah didengar
 		"balasan": {},                 # surat balasan di ruang bawah tanah yang sudah dibaca
 		"pesan": {},                   # SMS: tahap -> cabang yang dipilih
+		"hp_baru": false,              # ada SMS yang belum dibaca
 		"hadiah": {},                  # bingkisan yang sudah dibuka
 		"lanjut": {},                  # sesudah sebuah kenangan: {pos, arah, detik} untuk meneruskan malamnya
 		"akhir": {},                   # malam terakhir, lihat MalamAkhir.gd
@@ -93,6 +95,8 @@ static func hapus_simpanan() -> void:
 static func masuk(baru: bool) -> void:
 	if baru:
 		hapus_simpanan()
+		kenangan = ""
+		dari_kenangan = ""
 	mulai = "baru" if baru or not ada_simpanan() else ""
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	Transisi.ganti(ADEGAN)
@@ -135,9 +139,13 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	_muat()
 	add_to_group("jelajah")
+	if kenangan == "" and str(data["akhir"].get("tahap", "")) == "undang":
+		kenangan = "k09"                   # ditinggal di tengah harinya: lanjut dari bagiannya yang terakhir
 	if kenangan != "":
 		kisah = Kenangan.new()
 		kisah.name = "Kenangan"
+	elif Alur.bab() == 5:
+		MalamAkhir.siapkan_data(data)
 	NoiseManager.redam = 0.6 if cuaca() == "hujan" and kisah == null else 1.0
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
@@ -185,6 +193,14 @@ func _ready() -> void:
 	mulai = ""
 	data["lanjut"] = {}
 	babak.mulai()
+	if Alur.bab() == 5:
+		akhir = MalamAkhir.new()
+		akhir.name = "MalamAkhir"
+		add_child(akhir)
+		if akhir.tahap() == "fajar":
+			akhir.lanjut_fajar()
+			return
+		cara = "terakhir"
 	hud.awal_malam(cara)
 
 
@@ -228,7 +244,9 @@ func _process(delta: float) -> void:
 	data["waktu"] = float(data["waktu"]) + delta
 	detik_malam += delta
 	_warna_lagi -= delta
-	if _warna_lagi <= 0.0:
+	if akhir != null and akhir.atur_langit(delta):
+		pass
+	elif _warna_lagi <= 0.0:
 		_warna_lagi = 0.4 if detik_malam < 280.0 else 4.0
 		Cukil.geser(Cukil.malam_pada(detik_malam, cuaca()), bulan)
 	if _simpan_lagi > 0.0:
@@ -404,7 +422,15 @@ func atur_listrik(hidup: bool, oleh_pemain: bool) -> void:
 		catat_jejak("genset", "mati")
 		amati("genset")
 	hud.kabar(Cerita.t("k_listrik_hidup" if hidup else "k_listrik_mati"), 2.6)
-	mandor.listrik_berubah(hidup)
+	if akhir != null:
+		akhir.listrik_berubah(hidup)
+	else:
+		mandor.listrik_berubah(hidup)
+
+
+## Yang malam ini mendengar dan mencari: mandor, atau Rendi pada malam terakhir.
+func penjaga() -> Node3D:
+	return akhir.penjaga() if akhir != null and akhir.penjaga() != null else mandor
 
 
 ## Bedug di surau: kedengaran sampai ke rumah, dan Mandor tahu tidak ada orang lain yang memukulnya.
@@ -416,7 +442,9 @@ func pukul_bedug(b: Node3D) -> void:
 
 ## Lampu kamar barak yang ditiup atau dinyalakan pemain.
 func lampu_barak(l: LampuMinyak) -> void:
-	if not l.nyala:
+	if akhir != null:
+		akhir.lampu_barak(l)
+	elif not l.nyala:
 		catat_jejak("lampu", l.ruang)
 		mandor.lampu_padam(l)
 
@@ -445,6 +473,9 @@ func _on_tertangkap(_sebab: String, _data: Dictionary) -> void:
 ## Tidur di gardu: malam berganti tanpa kehilangan apa-apa.
 func tidur() -> void:
 	if selesai:
+		return
+	if akhir != null:
+		hud.kabar(Cerita.t("k_tidak_tidur"), 2.4)
 		return
 	if mandor.mencari():
 		hud.kabar(Cerita.t("k_belum_aman"), 2.4)

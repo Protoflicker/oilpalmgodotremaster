@@ -110,6 +110,18 @@ static func ikon(ci: CanvasItem, nama: String, p: Vector2, t: float, warna: Colo
 			Cetak.isi(ci, PackedVector2Array([p + Vector2(0.10, 0.36) * t, p + Vector2(0.10, -0.26) * t, p + Vector2(0.22, -0.26) * t, p + Vector2(0.22, 0.36) * t]), warna)
 			Cetak.isi(ci, PackedVector2Array([p + Vector2(0.14, -0.38) * t, p + Vector2(0.46, -0.36) * t, p + Vector2(0.46, -0.20) * t, p + Vector2(0.14, -0.20) * t]), warna)
 			Cetak.isi(ci, PackedVector2Array([p + Vector2(-0.44, 0.18) * t, p + Vector2(-0.26, 0.18) * t, p + Vector2(-0.26, 0.42) * t, p + Vector2(-0.44, 0.42) * t]), warna)
+		"jam_tangan":
+			for s: float in [-1.0, 1.0]:
+				Cetak.isi(ci, PackedVector2Array([p + Vector2(-0.13, 0.22 * s) * t, p + Vector2(0.13, 0.22 * s) * t, p + Vector2(0.10, 0.50 * s) * t, p + Vector2(-0.10, 0.50 * s) * t]), warna)
+			var luar := PackedVector2Array()
+			var dalam := PackedVector2Array()
+			for i in 14:
+				luar.append(p + Vector2.from_angle(TAU * i / 14.0) * 0.29 * t)
+				dalam.append(p + Vector2.from_angle(TAU * i / 14.0) * 0.21 * t)
+			Cetak.isi(ci, luar, warna)
+			Cetak.isi(ci, dalam, dasar)
+			ci.draw_line(p, p + Vector2(0.0, -0.16) * t, warna, 0.055 * t, true)
+			ci.draw_line(p, p + Vector2(0.11, 0.05) * t, warna, 0.055 * t, true)
 		_:
 			# anak kunci: gelang, batang, dan giginya
 			var besar := nama in ["kunci_besar", "kunci_gudang"]

@@ -21,6 +21,7 @@ const OCEHAN := [
 
 var k: Kenangan
 var j: Jelajah
+var kiper := "marsan"
 var _fase := ""                        # "", "pesta", "pidato", "yanto", "malam"
 var _waktu := 0.0
 var _sejak := 0.0                      # detik sejak obrolan terakhir
@@ -63,7 +64,11 @@ func _panggung() -> void:
 	var duduk := _hias("Peti", Vector3(0.75, 0.82, -0.1), 8.0, p)
 	duduk.scale = Vector3(1.0, 0.78, 1.0)
 	_hias("Kursi", Medan.di(-51.0, -0.6), 42.0)
-	# lampu warna-warni dari atap panggung ke tiang di tengah lapangan, lalu ke umbul-umbul di selatan
+	_lampu_hias(p)
+
+
+## Lampu warna-warni dari atap panggung ke tiang di tengah lapangan, lalu ke umbul-umbul di selatan.
+func _lampu_hias(p: Node3D) -> void:
 	var tiang := Medan.di(-40.6, 5.2)
 	_hiasan.append(Rakit.tabung(j, 0.05, 3.9, tiang + Vector3.UP * 1.95, Color("#8c7354"), "cukil"))
 	var puncak := tiang + Vector3.UP * 3.75
@@ -163,10 +168,10 @@ func _jalankan_bola(delta: float) -> void:
 		p.y = tanah
 		_laju_bola = Vector3(_laju_bola.x * 0.72, absf(_laju_bola.y) * 0.45, _laju_bola.z * 0.72)
 	_bola.rotate_x(_laju_bola.length() * delta * 2.0)
-	var m := k.orang["marsan"] as Tokoh
+	var m := k.orang[kiper] as Tokoh
 	var garis := GAWANG_X - 1.1
 	if _laju_bola.x > 1.0 and p.x < garis:
-		# Marsan bergeser ke arah bolanya, tapi tidak secepat bolanya
+		# kipernya bergeser ke arah bolanya, tapi tidak secepat bolanya
 		var tuju := clampf(p.z + _laju_bola.z * (garis - p.x) / _laju_bola.x, 3.1, 6.9)
 		m.position.z = move_toward(m.position.z, tuju, delta * 1.9)
 	if _bola.global_position.x < garis and p.x >= garis and _gol >= 0:
@@ -190,14 +195,19 @@ func _jalankan_bola(delta: float) -> void:
 
 
 func _kembalikan(masuk: bool) -> void:
-	var m := k.orang["marsan"] as Tokoh
+	var m := k.orang[kiper] as Tokoh
 	var tw := create_tween()
 	var asal := _bola.global_position
 	var tuju := Medan.di(BOLA.x, BOLA.y)
 	tw.tween_method(func(t: float) -> void: _bola.global_position = asal.lerp(tuju, t) + Vector3.UP * sin(t * PI) * 1.6, 0.0, 1.0, 1.1)
 	tw.parallel().tween_property(m, "position:z", 5.0, 1.1)
 	await tw.finished
-	if is_inside_tree() and masuk and not _sudah.has("marsan_lagi") and _fase == "pesta" and not j.hud.cakap.berjalan:
+	if is_inside_tree() and masuk and _fase == "pesta" and not j.hud.cakap.berjalan:
+		_sesudah_gol()
+
+
+func _sesudah_gol() -> void:
+	if not _sudah.has("marsan_lagi"):
 		_sudah["marsan_lagi"] = true
 		await k.bicara("k98_marsan_lagi")
 

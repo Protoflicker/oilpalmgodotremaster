@@ -77,6 +77,11 @@ static var _navigasi: NavigationMesh = null
 static var tahun := 2009
 
 
+## Lapangannya dirapikan untuk 17 Agustus: 1998, dan sekali lagi waktu semua keluarga datang.
+static func pesta() -> bool:
+	return tahun == 1998 or Jelajah.kenangan == "k09"
+
+
 static func bangun(j: Jelajah) -> void:
 	tahun = int(Kenangan.TAHUN.get(Jelajah.kenangan, 2009))
 	_kebun(j)
@@ -93,7 +98,7 @@ static func bangun(j: Jelajah) -> void:
 	_halaman_rumah(j)
 	Tempat.bangun(j)
 	_semak(j)
-	if tahun == 2009:
+	if Jelajah.kenangan == "":             # di dalam kenangan tidak ada jebakan, dan orang berjalan lurus
 		_titik_jebak(j)
 		pasang_navigasi(j)
 
@@ -430,15 +435,23 @@ static func _hadiah(j: Jelajah, nama: String, isi: String) -> Node3D:
 ## Kotak di bawah tiap foto di ruang bawah tanah: satu surat balasan dari keluarganya.
 static func _balasan(j: Jelajah, nama: String, siapa: String) -> Node3D:
 	var n := model(nama, true)
-	var p := Perangkat.baru(n, Vector3(0, 0.14, 0), func(_p: PemainJelajah) -> String: return Cerita.t("kotak_balasan"),
+	n.add_to_group("kotak_balasan")
+	n.set_meta("siapa", siapa)
+	var angkut := func() -> bool: return j.akhir != null and j.akhir.boleh_ambil()
+	var p := Perangkat.baru(n, Vector3(0, 0.14, 0), func(_p: PemainJelajah) -> String: return j.akhir.ajakan_kotak(siapa) if angkut.call() else Cerita.t("kotak_balasan"),
 		func(_p: PemainJelajah) -> void:
+			if angkut.call():
+				j.akhir.ambil_kotak(siapa)
+				return
 			j.data["balasan"][siapa] = true
 			if siapa == "sarman":
 				j.baca("surat_ibu")
 				return
 			Bunyi.ui("kertas", -6.0)
 			j.hud.baca_surat(siapa)
-			j._nanti_simpan())
+			j._nanti_simpan(),
+		func(_p: PemainJelajah) -> float: return j.akhir.tahan_kotak() if angkut.call() else 0.0,
+		func(_p: PemainJelajah) -> bool: return n.visible)
 	p.j_jari = 0.16
 	return n
 
@@ -501,7 +514,7 @@ static func _papan_lepas(j: Jelajah, induk: Node3D, id: String, pos: Vector3, le
 				Bunyi.ui("pintu_kunci", -12.0, 1.4)
 				j.amati(id)
 				return
-			p.hentak_tusuk()
+			p.hentakkan()
 			Bunyi.di(n.global_position, "cungkil", 0.0, 44.0)
 			NoiseManager.emit_noise(n.global_position, 14.0, "cungkil")
 			j.catat_buka(id)

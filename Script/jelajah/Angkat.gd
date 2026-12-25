@@ -50,7 +50,7 @@ func besar() -> bool:
 	return _ukuran.x > 0.38 and _ukuran.y > 0.3
 
 func bisa(p: PemainJelajah) -> bool:
-	return not dibawa and p.bawaan == null
+	return not dibawa and p.bawaan == null and not p.tangan_penuh()
 
 func titik() -> Vector3:
 	return to_global(Vector3(0, _ukuran.y * 0.55, 0))
@@ -119,12 +119,12 @@ func _physics_process(delta: float) -> void:
 
 ## Mandor bukan benda fisika, jadi lemparan yang mengenainya diperiksa di sini.
 func _cek_mandor() -> void:
-	var m := Jelajah.ini.mandor
+	var m := Jelajah.ini.penjaga()
 	var ke := titik() - m.global_position
 	if _oleh_mandor or ke.y < 0.1 or ke.y > 2.0 or Vector2(ke.x, ke.z).length() > 0.42 + _ukuran.x * 0.5:
 		return
 	_dilempar = false
-	m.kena_batu(2.6 if besar() else 1.9)
+	m.call("kena_batu", 2.6 if besar() else 1.9)
 	if model in ["Botol", "Guci"]:
 		_pecah()
 		return

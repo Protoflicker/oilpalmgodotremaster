@@ -4,7 +4,7 @@ extends Node3D
 ## sama, yang berbeda hanya kepala, warna kulit, dan pakaian yang ditampakkan.
 
 const MODEL := "Orang"
-## nama -> [kulit, kepala, atas (atau "Daster"), bawah, kaki]
+## nama -> [kulit, kepala, atas, bawah, kaki]. Tanpa bawah: atasnya baju terusan.
 const RUPA := {
 	"sarman": [1, "Sarman", "Merah", "Celana", "Sandal"], "dulah": [2, "Dulah", "Biru", "Coklat", "Sandal"], "ngatijo": [2, "Ngatijo", "Putih", "Sarung", "Sandal"],
 	"parlin": [1, "Parlin", "Hijau", "Celana", "Sepatu"], "bakri": [1, "Bakri", "Putih", "Sarung", "Sandal"], "tumino": [2, "Tumino", "Batik", "Celana", "Sandal"],
@@ -13,7 +13,20 @@ const RUPA := {
 	"jumadi": [3, "Jumadi", "Kemeja", "Celana", "Sepatu"], "sahrul": [2, "Sahrul", "Merah", "Pendek", "Sandal"],
 	"yanto": [1, "Yanto", "Biru", "Celana", "Sandal"], "yanto_tua": [1, "Yanto_Tua", "Supir", "Celana", "Sandal"], "supir": [1, "Yanto_Tua", "Supir", "Celana", "Sandal"],
 	"gunadi": [3, "Gunadi", "Safari", "Celana", "Sepatu"], "rendi": [3, "Rendi", "Jaket", "Celana", "Sepatu"],
-	"ibu": [1, "Ibu", "Daster", "", "Sandal"], "ibu_tua": [1, "Ibu_Tua", "Daster2", "", "Sandal"], "ratna": [3, "Ratna", "Jaket", "Celana", "Sepatu"],
+	"ibu": [1, "Ibu", "Daster", "", "Sandal"], "ibu_tua": [1, "Ibu_Tua", "Daster2", "", "Sandal"], "ratna": [3, "Ratna", "Blus", "Jin", "Sepatu"],
+	# keluarga yang datang pada 17 Agustus 2009
+	"sri": [2, "Sri", "Kebaya", "", "Sandal"], "rohim": [2, "Rohim", "Kotak", "Jin", "Sepatu"], "rahmat": [2, "Rahmat", "Hijau", "Jin", "Sandal"],
+	"opung": [1, "Opung", "Kebaya3", "", "Sandal"], "aisyah": [1, "Aisyah", "Gamis2", "", "Sandal"], "agus": [2, "Agus", "Kemeja", "Coklat", "Sepatu"],
+	"halimah": [2, "Halimah", "Gamis", "", "Sandal"], "giarto": [2, "Giarto", "Putih", "Jin", "Sandal"], "bapak_marsan": [3, "Bapak_Marsan", "Hijau", "Pendek", "Sepatu"],
+	"lastri": [1, "Lastri", "Lurik", "Rok2", "Sandal"], "nur": [2, "Nur", "Daster3", "", "Sandal"], "hasan": [2, "Kembar", "Merah", "Pendek", "Sandal"],
+	"husin": [2, "Kembar", "Biru", "Pendek", "Sandal"], "sari": [3, "Sari", "Blus2", "Rok", "Sepatu"], "tio": [1, "Tio", "Blus4", "Rok", "Sepatu"],
+	"mak_ijah": [3, "Mak_Ijah", "Kebaya2", "", "Sandal"], "bagus": [1, "Bagus", "Biru", "Pendek", "Sepatu"], "endang": [1, "Endang", "Blus3", "Rok", "Sepatu"],
+	"dewi": [1, "Dewi", "Blus4", "Rok", "Sepatu"],
+}
+## Yang tidak setinggi orang dewasa kebanyakan.
+const UKURAN := {
+	"hasan": 0.8, "husin": 0.8, "bagus": 0.75, "sari": 0.88, "dewi": 0.7, "opung": 0.9, "mak_ijah": 0.92, "sri": 0.94, "halimah": 0.95, "nur": 0.95,
+	"aisyah": 0.95, "lastri": 0.94, "ratna": 0.95, "tio": 0.95, "endang": 0.96, "ibu": 0.95, "ibu_tua": 0.94,
 }
 const SEKALI: Array[String] = []
 
@@ -31,16 +44,18 @@ var _y_lantai := NAN
 signal sampai
 
 
-## seragam: "" pakaian sehari-hari, "kerja" baju kerja pabrik dan sepatu bot.
-static func buat(nama: String, seragam: String = "") -> Tokoh:
-	var t := Tokoh.new()
+## seragam: "" pakaian sehari-hari, "kerja" baju kerja pabrik dan sepatu bot. t: dari kelas turunannya.
+static func buat(nama: String, seragam: String = "", t: Tokoh = null) -> Tokoh:
+	if t == null:
+		t = Tokoh.new()
 	t.siapa = nama
 	t.name = nama.capitalize().replace(" ", "")
 	var m := Aset.buat(MODEL)
 	t.add_child(m)
+	m.scale = Vector3.ONE * t.tinggi()
 	var r: Array = RUPA[nama]
 	var pakai := {"Kulit_%d" % r[0]: true, "Kepala_" + str(r[1]): true}
-	if str(r[2]).begins_with("Daster"):
+	if r[3] == "":
 		pakai["Badan_" + str(r[2])] = true
 	else:
 		pakai["Atas_" + (str(r[2]) if seragam != "kerja" else "Kerja")] = true
@@ -56,6 +71,11 @@ static func buat(nama: String, seragam: String = "") -> Tokoh:
 		for n in t._anim.get_animation_list():
 			t._anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	return t
+
+
+## Tinggi badannya, 1 untuk orang dewasa.
+func tinggi() -> float:
+	return UKURAN.get(siapa, 1.0)
 
 
 func _ready() -> void:
@@ -174,7 +194,7 @@ func _langkah(delta: float) -> void:
 # ===================== DIAJAK BICARA =====================
 ## Pasang ajakan "Bicara dengan ..." di badannya. pakai: func(). bisa: func() -> bool.
 func ajak_bicara(pakai_: Callable, bisa_: Callable = Callable()) -> Perangkat:
-	var p := Perangkat.baru(self, Vector3(0, 1.25, 0.1), func(_p: PemainJelajah) -> String: return Cerita.t("bicara") % Naskah.nama(siapa),
+	var p := Perangkat.baru(self, Vector3(0, 1.25 * tinggi(), 0.1), func(_p: PemainJelajah) -> String: return Cerita.t("bicara") % Naskah.nama(siapa),
 		func(_p: PemainJelajah) -> void: pakai_.call(), Callable(), func(_p: PemainJelajah) -> bool: return not bisa_.is_valid() or bool(bisa_.call()))
 	p.j_jari = 0.42
 	p.j_jauh = 3.0
@@ -198,10 +218,11 @@ func padatkan(tinggi: float = 1.7) -> Tokoh:
 
 
 func mulut() -> Vector3:
-	return global_position + Vector3.UP * (1.1 if _gerak in ["Duduk", "Sila", "Duduk_Tangga", "Makan", "Gitar", "Nyetir"] else 1.62)
+	return global_position + Vector3.UP * tinggi() * (1.1 if _gerak in ["Duduk", "Sila", "Duduk_Tangga", "Makan", "Gitar", "Nyetir"] else 1.62)
 
 
 ## Sesuatu di tangan kirinya (tulang "Lentera"): senter, mikrofon, gelas.
+## Tulang tangannya menunjuk ke bawah: putar (180, 0, 0) membuat bendanya tegak, dan y positif berarti turun.
 func pegang(n: Node3D, geser: Vector3 = Vector3.ZERO, putar: Vector3 = Vector3.ZERO) -> void:
 	for r in find_children("*", "Skeleton3D", true, false):
 		var rangka := r as Skeleton3D

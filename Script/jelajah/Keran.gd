@@ -74,14 +74,14 @@ func _process(delta: float) -> void:
 		Bunyi.di(titik(), "siram", -4.0, 60.0, 0.8)
 	_air.scale.x = 1.0 + 0.16 * sin(Time.get_ticks_msec() * 0.031)
 	_air.scale.z = 1.0 + 0.16 * sin(Time.get_ticks_msec() * 0.043)
-	var m := Jelajah.ini.mandor
+	var m := Jelajah.ini.penjaga()
 	_lagi -= delta
 	if _lagi <= 0.0:
 		_lagi = 4.5
-		if not m.mendatangi(global_position):
+		if not m.call("mendatangi", global_position):
 			NoiseManager.emit_noise(global_position, KERAS, "keran")
 	var d := m.global_position - global_position
-	if absf(d.y) < 1.8 and Vector2(d.x, d.z).length() < 2.6 and not m.is_chasing():
+	if absf(d.y) < 1.8 and Vector2(d.x, d.z).length() < 2.6 and not m.call("is_chasing"):
 		_di_sini += delta
 		if _di_sini > 1.2:
 			_atur(false)

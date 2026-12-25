@@ -18,6 +18,7 @@ const KECIL_LAJU := 0.78
 var bawaan: Angkat = null
 var terang := 0.0                      # cahaya lampu yang mengenai badan, 0..1
 var lantai := "tanah"                  # "tanah", "kayu", "semen", atau "besi"
+var duduk := false                     # di bangku: hanya bisa menoleh
 
 var _memegang_ketapel := false
 var _jalur: Array[Vector3] = []        # gerak yang dijalankan sendiri: panjat, tangga, jendela
@@ -66,6 +67,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		_putar_mouse(event as InputEventMouseMotion)
+	elif duduk:
+		return
 	elif event.is_action_pressed("jump"):
 		if not _coba_panjat():
 			_tunda_lompat = TUNGGU_LOMPAT
@@ -84,8 +87,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		taruh()
 
 
+## Gerakan kecil waktu tangannya mengambil atau mencungkil sesuatu.
+func hentakkan() -> void:
+	_hentak.y -= 0.04
+
+
+## Pada malam terakhir tangannya dipakai untuk kotak surat, lalu untuk gerobaknya.
+func tangan_penuh() -> bool:
+	return Jelajah.ini.akhir != null and Jelajah.ini.akhir.tangan_penuh()
+
+
 func pilih_ketapel(ya: bool) -> void:
-	if ya and (not Jelajah.ini.punya("ketapel") or bawaan != null):
+	if ya and (not Jelajah.ini.punya("ketapel") or bawaan != null or tangan_penuh()):
 		return
 	if ya == _memegang_ketapel:
 		return
@@ -118,13 +131,15 @@ func _physics_process(delta: float) -> void:
 
 
 func faktor_langkah() -> float:
-	if _jatuh > 0.0:
+	if _jatuh > 0.0 or duduk:
 		return 0.0
 	var f := 0.45 if _lambat > 0.0 else 1.0
 	if Jelajah.kenangan == "k97":
 		f *= KECIL_LAJU
 	if bawaan != null and bawaan.besar():
 		f *= 0.86
+	if Jelajah.ini.akhir != null:
+		f *= Jelajah.ini.akhir.faktor_langkah()
 	return f
 
 
@@ -323,7 +338,7 @@ func _sapuan_ketapel() -> Dictionary:
 			lampu.pecahkan()
 			NoiseManager.emit_noise(lampu.global_position, 15.0, "kaca")
 			return {}
-	var m := Jelajah.ini.mandor
+	var m := Jelajah.ini.penjaga()
 	if m and m.visible:
 		var ke := m.global_position + Vector3.UP * 1.2 - asal
 		if ke.length() < batas + 0.6 and arah.angle_to(ke) - atan(0.42 / maxf(ke.length(), 0.5)) < deg_to_rad(3.0):
@@ -537,6 +552,8 @@ func _tinggi_mata() -> float:
 		return (semak as Sembunyi).mata
 	if _jatuh > 0.0 and not input_locked:
 		return 0.42
+	if duduk:
+		return 1.14
 	return super() * (KECIL_MATA if Jelajah.kenangan == "k97" else 1.0)
 
 
@@ -581,7 +598,7 @@ func masuk_semak(s: Node3D) -> void:
 		if not (s as Sembunyi).kolong:
 			yaw = wrapf(s.global_rotation.y + PI, -PI, PI)
 			pitch = 0.0
-	Jelajah.ini.mandor.pemain_sembunyi(s)
+	Jelajah.ini.penjaga().call("pemain_sembunyi", s)
 
 
 func _bunyi_sembunyi(masuk: bool) -> void:

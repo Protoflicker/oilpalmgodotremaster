@@ -20,7 +20,7 @@ const PETA_ASAL := Vector2(-256.0, -128.0)
 const PETA_UKURAN := Vector2(512.0, 200.0)
 const PETA_SKALA := 4.0               # piksel per meter
 const LANTAI_PABRIK := Rect2(-51.4, -78.4, 18.8, 12.8)   # selagi pabriknya bekerja tidak ada rumput di dalamnya
-const LAPANGAN := Rect2(-57.0, -9.0, 35.0, 23.5)          # rumputnya dipotong untuk 17 Agustus 1998
+const LAPANGAN := Rect2(-57.0, -9.0, 35.0, 23.5)          # rumputnya dipotong untuk 17 Agustus
 
 # Isi peta tanah (dibaca Art/cukil_tanah.gdshader): merah = tanah terbuka, hijau = bekas roda,
 # biru = air, alfa = goresan searah utara-selatan.
@@ -461,7 +461,7 @@ func _rumput() -> void:
 				var s := _acak.randf_range(0.8, 1.35)
 				var cs := cos(a) * s
 				var sn := sin(a) * s
-				if Halaman.tahun == 1998 and LAPANGAN.has_point(Vector2(wx, wz)):
+				if Halaman.pesta() and LAPANGAN.has_point(Vector2(wx, wz)):
 					if r < 0.5:
 						rumput.append_array(PackedFloat32Array([cs * 0.6, 0.0, sn * 0.6, lx, 0.0, s * 0.42, 0.0, Medan.tinggi(wx, wz) - 0.02, -sn * 0.6, 0.0, cs * 0.6, lz]))
 					continue

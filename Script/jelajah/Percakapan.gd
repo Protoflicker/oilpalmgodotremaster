@@ -13,7 +13,9 @@ const PITA := Rect2(330, 812, 1260, 178)
 const UKURAN := 35
 const LAJU := 62.0                     # huruf per detik
 const NADA := {"mandor": 0.74, "kardi": 0.74, "sarman": 0.92, "supir": 0.88, "yanto": 0.9, "aku": 1.22, "ibu": 1.4, "ratna": 1.46, "sahrul": 1.16, "gunadi": 0.96,
-	"rendi": 1.06, "tumino": 0.8, "ngatijo": 0.82, "hotman": 0.84}
+	"rendi": 1.06, "tumino": 0.8, "ngatijo": 0.82, "hotman": 0.84,
+	"sri": 1.26, "opung": 1.18, "halimah": 1.32, "lastri": 1.28, "nur": 1.36, "mak_ijah": 1.24, "aisyah": 1.44, "tio": 1.42, "sari": 1.56, "endang": 1.34, "dewi": 1.68,
+	"rohim": 0.9, "rahmat": 1.02, "agus": 0.96, "giarto": 1.08, "bapak_marsan": 0.84, "hasan": 1.52, "husin": 1.58, "bagus": 1.62}
 
 var berjalan := false
 var pelaku: Dictionary = {}            # nama -> Node3D yang punya mulut()
@@ -115,8 +117,8 @@ func _gerakkan(n: Node3D, gerak: String) -> void:
 			return
 		if gerak in ["Bicara", "Diam", "Jongkok", "Lambai", "Tepuk", "Telepon"]:
 			t.main(gerak)
-	elif n.has_method("gaya"):
-		n.call("gaya", gerak)
+	elif n.has_method("gaya_bicara"):
+		n.call("gaya_bicara", gerak)
 
 
 # ===================== PILIHAN =====================

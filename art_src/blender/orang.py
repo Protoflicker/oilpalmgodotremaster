@@ -48,9 +48,12 @@ def kulit(b, no, kaki=True):
 
 
 # ================================================================ clothes
-def atas(b, c1, c2, panjang=False, kerah=True, perut=0.0, garis=None, motif=None, saku=False, nama=False, kancing=True):
+def atas(b, c1, c2, panjang=False, kerah=True, perut=0.0, garis=None, motif=None, saku=False, nama=False, kancing=True, ramping=0.0):
     sp = [((0, 0.93, 0.02 * perut), 0.152 + 0.03 * perut, {'Pinggul': 1}), ((0, 1.03, 0.035 * perut), 0.146 + 0.05 * perut, {'Pinggul': 0.6, 'Punggung': 0.4}), ((0, 1.16, 0.03 * perut), 0.155 + 0.035 * perut, {'Punggung': 1}),
           ((0, 1.29, 0.01), 0.174 + 0.01 * perut, {'Dada': 1}), ((0, 1.395, 0.02), 0.166, {'Dada': 1}), ((0, 1.448, 0.025), 0.078, {'Dada': 1})]
+    # ramping: taken in at the waist and the shoulders, with thinner sleeves
+    sp = [(p, w * (1 - ramping * r), t) for (p, w, t), r in zip(sp, (0.0, 0.17, 0.12, 0.09, 0.1, 0.0))]
+    tipis = 1 - 0.16 * ramping
     n = 14
 
     def warna(i, k):
@@ -81,7 +84,7 @@ def atas(b, c1, c2, panjang=False, kerah=True, perut=0.0, garis=None, motif=None
                 return motif
             return shade(mix(c1, c2, 0.8 * (k % 2)), b.rng.uniform(0.94, 1.06))
         # the first ring sits inside the collar so the shoulder comes out round
-        titik, jari = [a + V(-0.065 * s, 0.03, 0), a + V(-0.012 * s, 0.002, 0), a.lerp(e, 0.3), a.lerp(e, 0.72)], [0.026, 0.053, 0.057, 0.06]
+        titik, jari = [a + V(-0.065 * s, 0.03, 0), a + V(-0.012 * s, 0.002, 0), a.lerp(e, 0.3), a.lerp(e, 0.72)], [0.026, 0.053 * tipis, 0.057 * tipis, 0.06 * tipis]
         tul = [{'Dada': 0.9, 'Lengan' + q: 0.1}, {'Dada': 0.4, 'Lengan' + q: 0.6}, {'Lengan' + q: 1}, {'Lengan' + q: 1}]
         if panjang:
             titik += [e + V(0, 0.03, 0), e - V(0, 0.03, 0), e.lerp(g, 0.5), e.lerp(g, 0.94)]
@@ -121,9 +124,10 @@ def sepatu(b, c, bot=False, sol='#2a2530'):
             b.tube([t + V(0, -0.02, 0), t + V(0, 0.1, 0), t.lerp(sisi(LUTUT, s), 0.62)], [0.052, 0.056, 0.07], 8, lambda i, k: c if k % 2 else shade(c, 0.82))
 
 
-def daster(b, c, c2, motif):
-    """A long house dress; the skirt follows both legs like the sarong does."""
-    rows = [(1.02, 0.135, 0.11), (0.93, 0.155, 0.125), (0.8, 0.17, 0.142), (0.62, 0.18, 0.155), (0.44, 0.192, 0.166), (0.27, 0.206, 0.178)]
+def rok(b, c, c2, motif, bawah=0.27, garis=False):
+    """The skirt follows both legs like the sarong does. bawah: how far down it goes."""
+    rows = [(1.02, 0.135, 0.11), (0.93, 0.155, 0.125), (0.8, 0.17, 0.142), (0.62, 0.18, 0.155), (0.44, 0.192, 0.166), (0.27, 0.206, 0.178), (0.13, 0.212, 0.184)]
+    rows = [r for r in rows if r[0] >= bawah - 0.001]
     n, rings = 16, []
     for y, rx, rz in rows:
         ids = []
@@ -142,13 +146,47 @@ def daster(b, c, c2, motif):
     for i in range(len(rows) - 1):
         for k in range(n):
             k2 = (k + 1) % n
-            col = motif if (i * 5 + k * 3) % 8 == 0 else (c if k % 2 else c2)
+            if garis:
+                col = motif if i == len(rows) - 2 else (c if k % 2 else c2)
+            else:
+                col = motif if (i * 5 + k * 3) % 8 == 0 else (c if k % 2 else c2)
             b.face((rings[i + 1][k], rings[i + 1][k2], rings[i][k2], rings[i][k]), shade(col, b.rng.uniform(0.94, 1.06)), UP)
-    atas(b, c, c2, kerah=False, motif=motif, kancing=False)
+
+
+def selendang(b, c, c2, garis):
+    """A woven shawl over the left shoulder: down the front, across the back, and hanging at the other hip."""
+    b.bone = 'Dada'
+    lebar = 0.085
+    jalur = [((0.10, 0.98, 0.155), 'Pinggul'), ((0.105, 1.12, 0.158), 'Punggung'), ((0.11, 1.28, 0.148), 'Dada'), ((0.115, 1.405, 0.09), 'Dada'), ((0.115, 1.455, 0.01), 'Dada'),
+             ((0.10, 1.40, -0.085), 'Dada'), ((0.05, 1.27, -0.142), 'Dada'), ((-0.02, 1.12, -0.146), 'Punggung'), ((-0.08, 0.97, -0.142), 'Pinggul')]
+    rr = []
+    for i, (p, t) in enumerate(jalur):
+        rr.append([b.vert((p[0] + (u - 0.5) * 2 * lebar * (0.8 if i in (3, 4, 5) else 1.0), p[1] + (0.012 if i == 4 else 0) - 0.02 * abs(u - 0.5), p[2]), bone={t: 1}) for u in (0, 0.22, 0.5, 0.78, 1)])
+    for i in range(len(rr) - 1):
+        for k in range(4):
+            col = garis if k in (0, 3) else (c if (i + k) % 2 else c2)
+            q = (rr[i][k], rr[i][k + 1], rr[i + 1][k + 1], rr[i + 1][k])
+            b.face(q, col, UP)
+            b.face(tuple(reversed(q)), shade(INK.get(col, col), 0.7), UP)
+    for k in range(6):                       # the fringe
+        x = 0.10 - lebar + 2 * lebar * (k + 0.5) / 6
+        b.bone = 'Pinggul'
+        b.box((0.012, 0.06, 0.006), (x, 0.952, 0.156), (0, 0, 0), garis if k % 2 else c)
+
+
+def daster(b, c, c2, motif, bawah=0.27, panjang=False, kain=None, polos=False, ulos=None):
+    """A long house dress. kain: (light, dark, pattern) of another cloth below the waist."""
+    rok(b, *(kain or (c, c2, c2 if polos else motif)), bawah=bawah)
+    atas(b, c, c2, kerah=False, motif=None if polos else motif, kancing=False, panjang=panjang, ramping=0.8)
+    if kain:                                 # the hem of the blouse falls over it
+        b.bone = 'Pinggul'
+        b.tube([(0, 0.9, 0), (0, 0.97, 0), (0, 1.05, 0.005)], [0.176, 0.162, 0.142], 14, lambda i, k: c if k % 2 else c2, flat=0.82, up=(0, 0, 1))
+    if ulos:
+        selendang(b, *ulos)
 
 
 # ================================================================ heads
-def kepala(b, no=1, lebar=1.0, panjang=1.0, hidung=1.0, rambut='pendek', warna=HITAM, kumis=0, jenggot=False, alis=1.0, topi=None, warna_topi='paint_red', kacamata=False, senyum=0.0, tua=False, handuk=None):
+def kepala(b, no=1, lebar=1.0, panjang=1.0, hidung=1.0, rambut='pendek', warna=HITAM, kumis=0, jenggot=False, alis=1.0, topi=None, warna_topi='paint_red', kacamata=False, senyum=0.0, tua=False, handuk=None, bibir=None, kuping=1.0, anting=None, ikat='#a8483c', helai=True):
     k1, k2 = KULIT[no]
     b.bone = 'Kepala'
     b.tube([(0, 1.42, 0.02), (0, 1.53, 0.045)], [0.056, 0.05], 8, k2)
@@ -169,8 +207,12 @@ def kepala(b, no=1, lebar=1.0, panjang=1.0, hidung=1.0, rambut='pendek', warna=H
             return q if s > 0 else list(reversed(q))
         b.poly(m([(s * 0.015, 0.006, 0.0945), (s * 0.05, 0.005, 0.083), (s * 0.052, 0.03, 0.081), (s * 0.016, 0.032, 0.0955)]), 'paint_white', (1, 0, 0))
         b.poly(m([(s * 0.023, 0.006, 0.0958), (s * 0.04, 0.006, 0.0905), (s * 0.04, 0.03, 0.0905), (s * 0.023, 0.031, 0.0958)]), '#17131c', (1, 0, 0))
-        b.box((0.05, 0.007 + 0.007 * alis, 0.018), (s * 0.034, 0.046, 0.088), (0, s * 14, s * (-6 if not senyum else 5)), warna if not tua else mix(warna, 'paint_white', 0.5), (1, 0, 0))
-        b.box((0.014, 0.048, 0.03), (s * 0.082, 0.0, -0.005), (0, s * 14, 0), k1, taper=1.2)
+        b.box((0.05, 0.007 + 0.007 * alis, 0.018), (s * 0.034, 0.05 if bibir else 0.046, 0.088), (0, s * 14, s * (-5 if bibir else -6 if not senyum else 5)), warna if not tua else mix(warna, 'paint_white', 0.5), (1, 0, 0))
+        b.box((0.014 * (1 if kuping < 1.2 else 1.5), 0.048 * kuping, 0.03 * kuping), (s * (0.082 + 0.012 * (kuping - 1)), 0.004 * (kuping - 1), -0.005), (0, s * (14 + 30 * (kuping - 1)), 0), k1, taper=1.2)
+        if bibir:                            # lashes
+            b.box((0.044, 0.005, 0.008), (s * 0.035, 0.034, 0.0925), (0, s * 14, s * 4), '#17131c', (1, 0, 0))
+        if anting:
+            b.blob(0.0085, (s * 0.086, -0.034, 0.002), 0, anting, jit=0)
         if tua:
             b.poly(m([(s * 0.024, -0.03, 0.0935), (s * 0.03, -0.032, 0.091), (s * 0.047, -0.072, 0.068), (s * 0.043, -0.074, 0.071)]), shade(k2, 0.7), UP)
         if kumis:
@@ -186,7 +228,10 @@ def kepala(b, no=1, lebar=1.0, panjang=1.0, hidung=1.0, rambut='pendek', warna=H
     b.poly([(0.011, 0.03, 0.095), (0, 0.028, 0.104), (0, -0.02, 0.098 + 0.024 * h), (0.018 * h, -0.022, 0.098)], shade(k1, 1.1), UP)
     b.poly([(-0.018 * h, -0.022, 0.098), (0.018 * h, -0.022, 0.098), (0, -0.02, 0.098 + 0.024 * h)], k2)
     lm = 0.024 + 0.008 * senyum
-    b.poly([(-lm, -0.064 + 0.006 * senyum, 0.0945 - 0.004 * senyum), (0, -0.069 - 0.004 * senyum, 0.1), (lm, -0.064 + 0.006 * senyum, 0.0945 - 0.004 * senyum), (0, -0.06, 0.1005)], shade(k2, 0.5) if senyum < 0.8 else 'paint_white', (1, 0, 0))
+    if bibir:
+        b.poly([(-lm, -0.063 + 0.006 * senyum, 0.0955 - 0.004 * senyum), (0, -0.073 - 0.004 * senyum, 0.1005), (lm, -0.063 + 0.006 * senyum, 0.0955 - 0.004 * senyum), (0, -0.0585, 0.1012)], bibir)
+    else:
+        b.poly([(-lm, -0.064 + 0.006 * senyum, 0.0945 - 0.004 * senyum), (0, -0.069 - 0.004 * senyum, 0.1), (lm, -0.064 + 0.006 * senyum, 0.0945 - 0.004 * senyum), (0, -0.06, 0.1005)], shade(k2, 0.5) if senyum < 0.8 else 'paint_white', (1, 0, 0))
     if jenggot:
         b.tube([(0, -0.092, 0.092), (0, -0.13, 0.08)], [0.026, 0.006], 6, warna if not tua else mix(warna, 'paint_white', 0.5))
     # hair
@@ -235,8 +280,35 @@ def kepala(b, no=1, lebar=1.0, panjang=1.0, hidung=1.0, rambut='pendek', warna=H
         for s in (-1, 1):
             b.box((0.02, 0.14, 0.06), (s * 0.085, -0.02, -0.035), (0, s * -10, s * 4), gelap, (0, 1, 0), (1.0, 0.8))
     elif rambut == 'sanggul':
-        tempurung(0.05, 0.005, 0.1, 0.138)
-        b.blob(0.05, (0, 0.03, -0.13), 1, gelap, (1.1, 1.0, 0.8), 0.05)
+        # combed back from a parting over the ears, with the bun high enough to show from the front
+        tempurung(0.066, 0.005, 0.085, 0.138)
+        b.blob(0.052, (0, 0.088, -0.112), 1, gelap, (1.15, 1.0, 0.85), 0.05)
+        for s in (-1, 1):
+            b.tube([(s * 0.006, 0.128, 0.06), (s * 0.05, 0.097, 0.08), (s * 0.082, 0.05, 0.05), (s * 0.094, 0.018, 0.0), (s * 0.082, 0.02, -0.055)],
+                   [0.012, 0.02, 0.02, 0.019, 0.012], 5, lambda i, k: warna if (i + k) % 2 else gelap)
+    elif rambut in ('kuncir', 'kuncir2', 'panjang', 'bob'):
+        # drawn back from a parting, with a strand on both sides of the face
+        tempurung(0.066, 0.006, 0.12 if rambut in ('panjang', 'bob') else 0.075, 0.141)
+        bawah = {'kuncir': -0.028, 'kuncir2': 0.0, 'panjang': -0.17, 'bob': -0.085}[rambut]
+        if not helai:                        # a short fringe, the ears stay free
+            for i in range(6):
+                b.box((0.028, 0.034, 0.016), (-0.055 + 0.022 * i, 0.081 - 0.004 * (i % 2), 0.092 - 0.012 * abs(i - 2.5)), (-14, (i - 2.5) * 12, (i - 2.5) * 3), warna if i % 2 else gelap)
+        for s in (-1, 1) if helai else ():
+            b.tube([(s * 0.008, 0.128, 0.062), (s * 0.05, 0.094, 0.083), (s * 0.081, 0.04, 0.062), (s * 0.09, lerp(0.04, bawah, 0.55), 0.045), (s * 0.088, bawah, 0.044)],
+                   [0.012, 0.021, 0.021, 0.018, 0.006], 5, lambda i, k: warna if (i + k) % 2 else gelap)
+        if rambut in ('panjang', 'bob'):
+            for i in range(7):
+                a = math.radians(-105 + 35 * i)
+                x, z = math.sin(a) * 0.09, -math.cos(a) * 0.1
+                b.tube([(x, 0.05, z - 0.004), (x * 1.08, lerp(0.05, bawah, 0.5), z * 1.1 - 0.006), (x * (1.0 if rambut == 'panjang' else 0.92), bawah - 0.02 * (i % 2), z * (1.02 if rambut == 'panjang' else 0.94))],
+                       [0.026, 0.03, 0.012], 5, lambda j, k: warna if (i + k) % 2 else gelap)
+        elif rambut == 'kuncir':
+            b.blob(0.02, (0, 0.062, -0.122), 0, ikat, (1.2, 1.0, 0.9), 0.05)
+            b.tube([(0, 0.066, -0.115), (0, 0.075, -0.162), (0.004, 0.0, -0.198), (0.0, -0.1, -0.186), (0.006, -0.185, -0.158)], [0.02, 0.034, 0.036, 0.028, 0.008], 6, lambda i, k: warna if (i + k) % 2 else gelap)
+        else:
+            for s in (-1, 1):
+                b.blob(0.015, (s * 0.094, 0.045, -0.034), 0, ikat, jit=0.05)
+                b.tube([(s * 0.09, 0.046, -0.034), (s * 0.122, 0.04, -0.032), (s * 0.137, -0.03, -0.022), (s * 0.128, -0.11, -0.012)], [0.012, 0.024, 0.025, 0.007], 6, lambda i, k: warna if (i + k) % 2 else gelap)
     elif rambut == 'kepang':
         tempurung(0.05, 0.006, 0.12, 0.138)
         b.tube([(0, 0.02, -0.105), (0.01, -0.09, -0.12), (0.0, -0.2, -0.1), (0.012, -0.27, -0.09)], [0.03, 0.026, 0.02, 0.008], 6, lambda i, k: warna if (i + k) % 2 else gelap)
@@ -302,7 +374,26 @@ KEPALA = {
     'Rendi': dict(no=3, rambut='cepak', alis=1.2),
     'Ibu': dict(no=1, lebar=0.93, panjang=0.96, rambut='sanggul', alis=0.5, hidung=0.8, senyum=0.4),
     'Ibu_Tua': dict(no=1, lebar=0.95, panjang=0.96, rambut='tidak', alis=0.4, hidung=0.8, tua=True, topi='jilbab', warna_topi='#5f7d78'),
-    'Ratna': dict(no=3, lebar=0.94, panjang=0.96, rambut='kepang', alis=0.7, hidung=0.85, senyum=0.5),
+    'Ratna': dict(no=3, lebar=0.94, panjang=0.96, rambut='kuncir', alis=0.6, hidung=0.85, senyum=0.5, bibir='#a8574a', anting='kuningan', ikat='#c8a03c'),
+    # 17 August 2009: the families
+    'Sri': dict(no=2, lebar=1.04, panjang=0.96, rambut='sanggul', warna='#6a6068', alis=0.6, hidung=0.95, tua=True, senyum=0.3, bibir='#7c4238', anting='kuningan'),
+    'Rohim': dict(no=2, lebar=1.05, rambut='cepak', kumis=1, alis=1.5),
+    'Rahmat': dict(no=2, lebar=0.98, panjang=0.97, rambut='belah', alis=0.9, senyum=0.5),
+    'Opung': dict(no=1, lebar=0.95, panjang=0.92, rambut='sanggul', warna='#cfc8c4', alis=0.8, tua=True, bibir='#7a3a34', anting='kuningan'),
+    'Aisyah': dict(no=1, lebar=0.93, panjang=0.97, rambut='tidak', alis=0.6, hidung=0.85, senyum=0.4, topi='jilbab', warna_topi='#cf9c94', bibir='#a35a50'),
+    'Agus': dict(no=2, lebar=0.92, panjang=1.04, rambut='pendek', alis=0.8, kacamata=True),
+    'Halimah': dict(no=2, lebar=0.98, panjang=0.97, rambut='tidak', alis=0.5, tua=True, senyum=0.4, topi='jilbab', warna_topi='#d8cba8', bibir='#84483e'),
+    'Giarto': dict(no=2, lebar=1.0, panjang=0.98, rambut='gondrong', alis=1.0, senyum=0.6),
+    'Bapak_Marsan': dict(no=3, lebar=1.05, rambut='botak', warna='#8a8088', tua=True, kumis=2, senyum=1.0, topi='topi', warna_topi='#4d6a58'),
+    'Lastri': dict(no=1, lebar=0.98, panjang=0.96, rambut='bob', warna='#6e6166', alis=0.5, hidung=0.9, tua=True, kacamata=True, bibir='#8a4a40'),
+    'Nur': dict(no=2, lebar=0.95, panjang=0.96, rambut='tidak', alis=0.6, hidung=0.9, topi='jilbab', warna_topi='#44567a', bibir='#8f4c40'),
+    'Kembar': dict(no=2, lebar=1.13, panjang=1.08, rambut='cepak', alis=0.6, hidung=0.75, senyum=0.8, kuping=1.15),
+    'Sari': dict(no=3, lebar=1.06, panjang=1.04, rambut='kuncir2', alis=0.5, hidung=0.75, senyum=0.4, bibir='#a8604e', ikat='#c8a03c'),
+    'Tio': dict(no=1, lebar=0.95, panjang=0.98, rambut='panjang', alis=0.9, hidung=0.9, senyum=0.7, bibir='#9a3f3a', anting='paint_red'),
+    'Mak_Ijah': dict(no=3, lebar=0.94, panjang=0.93, rambut='tidak', alis=0.4, tua=True, senyum=0.7, topi='jilbab', warna_topi='#cfc4b4', bibir='#8a5048'),
+    'Bagus': dict(no=1, lebar=1.14, panjang=1.08, rambut='pendek', alis=0.6, hidung=0.75, senyum=1.0),
+    'Endang': dict(no=1, lebar=0.95, panjang=0.98, rambut='bob', alis=0.6, hidung=0.9, bibir='#93483e', anting='kuningan', kuping=1.35),
+    'Dewi': dict(no=1, lebar=1.12, panjang=1.06, rambut='kuncir', alis=0.5, hidung=0.7, senyum=0.5, bibir='#a8604e', kuping=1.8, ikat='paint_red', helai=False),
 }
 
 
@@ -441,6 +532,21 @@ def orang(out):
     baru('Atas_Safari', 29, atas, '#6f7466', '#5b6054', perut=1.0, saku=True)
     baru('Atas_Jaket', 30, atas, '#3a3f4e', '#2e3240', panjang=True)
     baru('Atas_Supir', 31, atas, '#5f7486', '#4c5f70', perut=0.4, saku=True)
+    baru('Atas_Blus', 34, atas, '#c26a4e', '#a95940', kerah=False, kancing=False, ramping=1.0)
+    baru('Atas_Blus2', 35, atas, '#c09a48', '#a8853c', kerah=False, kancing=False, ramping=1.0)
+    baru('Atas_Blus3', 36, atas, '#8fa3b0', '#7a8e9b', saku=False, ramping=0.9)
+    baru('Atas_Blus4', 37, atas, '#a8483c', '#8d3a33', kerah=False, kancing=False, ramping=1.0, motif='#d8b06a')
+    baru('Atas_Kotak', 38, atas, '#8c4438', '#5a3436', saku=True, motif='#2e2a3a', panjang=True)
+    baru('Atas_Lurik', 39, atas, '#5b5148', '#4b423c', garis='#83745f')
+    baru('Badan_Kebaya', 71, daster, '#5a6f4a', '#4b5e3e', '#5a6f4a', polos=True, panjang=True, bawah=0.13, kain=('#6e4a34', '#573a2a', '#c9a679'))
+    baru('Badan_Kebaya2', 72, daster, '#7a6480', '#67546c', '#7a6480', polos=True, panjang=True, bawah=0.13, kain=('#4e4656', '#3f3947', '#b59a78'))
+    baru('Badan_Kebaya3', 73, daster, '#3a3440', '#2e2934', '#3a3440', polos=True, panjang=True, bawah=0.13, kain=('#4a2f33', '#3b262a', '#a88a5e'), ulos=('#8c3434', '#742b2e', '#e2d8c4'))
+    baru('Badan_Gamis', 74, daster, '#3f6a6d', '#35595c', '#3f6a6d', polos=True, panjang=True, bawah=0.13)
+    baru('Badan_Gamis2', 75, daster, '#a86a72', '#935b63', '#a86a72', polos=True, panjang=True, bawah=0.13)
+    baru('Badan_Daster3', 76, daster, '#a8603f', '#935336', '#e0c08a', panjang=True)
+    baru('Bawah_Jin', 45, celana, '#4a5f80')
+    baru('Bawah_Rok', 46, rok, '#4c3f4c', '#40353f', '#4c3f4c', bawah=0.44)
+    baru('Bawah_Rok2', 47, rok, '#6d5a45', '#5d4c3a', '#c9a679', bawah=0.27, garis=True)
     baru('Badan_Daster', 32, daster, '#7d5a72', '#6b4c62', '#c9a679')
     baru('Badan_Daster2', 33, daster, '#54706c', '#465e5b', '#c8b487')
     baru('Bawah_Celana', 41, celana, '#3b3f4f')

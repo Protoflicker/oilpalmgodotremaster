@@ -53,21 +53,15 @@ func _process(delta: float) -> void:
 	_cek = 0.2
 	if sedang == "":
 		_cek_temu()
+		_cek_sms()
 
 
 # ===================== TURUN DARI BUS =====================
-## Bus berhenti di halte dengan pintu terbuka. Sesudah percakapannya ia pergi, dan di kejauhan jendela
-## barak mulai menyala satu per satu.
-func _turun_dari_bus() -> void:
-	sedang = "bus"
-	var tempat := Medan.di(HALTE.x - 1.2, 24.3)
+## Bus dengan sopir, lampu dalam, dan mesin yang hidup, menghadap ke timur. {bus, pintu, supir, mesin}
+static func buat_bus(induk: Node3D) -> Dictionary:
 	var bus := Aset.buat("Bus")
-	j.add_child(bus)
-	bus.position = tempat
+	induk.add_child(bus)
 	bus.rotation.y = PI * 0.5
-	var pintu := Aset.bagian(bus, "Pintu")
-	if pintu:
-		pintu.rotation.y = deg_to_rad(-82.0)
 	var supir := Tokoh.buat("supir")
 	bus.add_child(supir)
 	supir.position = Vector3(-0.58, 0.62, 1.72)
@@ -87,6 +81,22 @@ func _turun_dari_bus() -> void:
 	mesin.finished.connect(mesin.play)
 	bus.add_child(mesin)
 	mesin.play()
+	return {"bus": bus, "pintu": Aset.bagian(bus, "Pintu"), "supir": supir, "mesin": mesin}
+
+
+## Bus berhenti di halte dengan pintu terbuka. Sesudah percakapannya ia pergi, dan di kejauhan jendela
+## barak mulai menyala satu per satu.
+func _turun_dari_bus() -> void:
+	sedang = "bus"
+	var tempat := Medan.di(HALTE.x - 1.2, 24.3)
+	var b := buat_bus(j)
+	var bus: Node3D = b["bus"]
+	var pintu: Node3D = b["pintu"]
+	var supir: Tokoh = b["supir"]
+	var mesin: AudioStreamPlayer3D = b["mesin"]
+	bus.position = tempat
+	if pintu:
+		pintu.rotation.y = deg_to_rad(-82.0)
 	var depan_pintu := tempat + Vector3(2.5, 0, -2.35)
 	j.badan.global_position = Medan.di(depan_pintu.x, depan_pintu.z, 0.05)
 	j.badan.rotation.y = PI + 0.12
@@ -123,6 +133,16 @@ func _sampai_layar_bersih() -> void:
 	await get_tree().process_frame
 	while is_inside_tree() and j.hud.menutupi():
 		await get_tree().process_frame
+
+
+# ===================== SMS =====================
+func _cek_sms() -> void:
+	if j.hud.cakap.berjalan or j.mandor.mencari() or (j.akhir != null and not j.akhir.tahap() in ["cari", "lampu"]) or Hp.masuk() == "":
+		return
+	j.data["hp_baru"] = true
+	Bunyi.ui("sms", -7.0)
+	j.hud.kabar(Cerita.t("k_sms") % Settings.nama_tombol("task_list"), 5.0)
+	j._nanti_simpan()
 
 
 # ===================== BERTEMU MANDOR =====================
@@ -229,7 +249,7 @@ func _jalankan_gumam(delta: float) -> void:
 				_sudah[_g["kunci"]][i] = true
 		else:
 			teks = _samarkan(teks)
-			if not _g["samar"]:
+			if not _g["samar"] and j.akhir == null:
 				_g["samar"] = true
 				j.hud.kabar(Cerita.t("k_samar"), 3.4)
 		j.hud.gumam(teks, float(_g["sisa"]))
@@ -419,7 +439,3 @@ func kenang(k: String) -> void:
 	if is_inside_tree():
 		Transisi.ganti(Jelajah.ADEGAN)
 
-
-# ===================== MALAM TERAKHIR =====================
-func tujuan_akhir() -> String:
-	return ""

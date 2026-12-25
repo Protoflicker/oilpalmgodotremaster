@@ -2,18 +2,20 @@ class_name Kenangan
 extends Node
 ## Sebuah kenangan yang dijalani pemain, sebelas atau dua belas tahun sebelum ceritanya: layangan di
 ## jalan kampung (k97), pesta di lapangan (k98), giliran malam di pabrik (kg), dan surat yang pertama
-## (ks). Pemain tidak bisa gagal di sini, dan tidak bisa mencegah apa pun. Yang ada di kelas ini sama
-## untuk keempatnya; adegannya masing-masing di KenanganLayang, KenanganPesta, KenanganGiliran, dan
-## KenanganSurat, yang semuanya punya siapkan() dan jalankan().
+## (ks). Pemain tidak bisa gagal di sini, dan tidak bisa mencegah apa pun. Yang kelima (k09) bukan
+## kenangan: 17 Agustus 2009, hari semua keluarga datang, dijalani sesudah pilihan "undang". Yang ada
+## di kelas ini sama untuk semuanya; adegannya masing-masing di KenanganLayang, KenanganPesta,
+## KenanganGiliran, KenanganSurat, dan KenanganAgustus, yang semuanya punya siapkan() dan jalankan().
 
-const TAHUN := {"k97": 1997, "k98": 1998, "kg": 1998, "ks": 1998}
-const LANGIT := {"k97": "pagi", "k98": "pesta", "kg": "giliran", "ks": "hujan"}
+const TAHUN := {"k97": 1997, "k98": 1998, "kg": 1998, "ks": 1998, "k09": 2009}
+const LANGIT := {"k97": "pagi", "k98": "pesta", "kg": "giliran", "ks": "hujan", "k09": "pagi"}
 ## Kartu pembuka: kapan, lalu di mana dan pemain jadi siapa.
 const KARTU := {
 	"k97": [["July 1997", "Juli 1997"], ["In front of our house. You are seven.", "Di depan rumah. Umurmu tujuh tahun."]],
 	"k98": [["17 August 1998", "17 Agustus 1998"], ["The field by the barracks. You are Sarman.", "Lapangan barak. Kamu Sarman."]],
 	"kg": [["18 August 1998, 1:40 a.m.", "18 Agustus 1998, pukul 01.40"], ["The mill, night shift. You are Sarman.", "Pabrik, regu malam. Kamu Sarman."]],
 	"ks": [["October 1998", "Oktober 1998"], ["The foreman's study. You are Kardi.", "Ruang kerja mandor. Kamu Kardi."]],
+	"k09": [["17 August 2009", "17 Agustus 2009"], ["The bus stop. Yanto's bus is an hour late.", "Halte. Busnya Yanto telat satu jam."]],
 }
 const TUJUAN := {
 	"lari": ["Run behind the bus. Let the string out when it pulls.", "Lari di belakang bus. Kalau talinya kencang, ulur."],
@@ -27,6 +29,18 @@ const TUJUAN := {
 	"balik": ["Bakri's waving at you. Go back to the boiler.", "Bakri melambai. Balik ke ketel."],
 	"roda": ["Help them turn the wheel.", "Bantu mereka memutar rodanya."],
 	"ketik": ["Type the letter.", "Ketik suratnya."],
+	"antar": ["Take them through the gate.", "Antar mereka lewat gerbang."],
+	"makam": ["Go up to Father's palm. Ibu's there.", "Ke sawitnya Bapak. Ibu di sana."],
+	"jemput": ["Look round as long as you like, then fetch Pak Kardi from the bottom of the hill.", "Keliling dulu tidak apa-apa. Habis itu panggil Pak Kardi, dia di bawah."],
+	"atas": ["Go back up with him.", "Naik lagi sama dia."],
+	"lapangan": ["Talk to the families. Mbok Sri's cooking, and Lastri's got the radio open.", "Ngobrol sama mereka. Mbok Sri sedang masak, Lastri sedang membongkar radio."],
+	"piring": ["Take the plate to Mak Ijah. She's on the bench.", "Antar piringnya ke Mak Ijah. Dia di bangku."],
+	"karet": ["Find something stretchy for the radio. Ratna's hair is tied up.", "Cari yang melar buat radionya. Rambut Ratna diikat."],
+	"radio": ["Take the hair tie to Lastri.", "Bawa ikat rambutnya ke Lastri."],
+	"cat": ["Paint your father's name on the board.", "Cat nama Bapak di papannya."],
+	"daftar": ["Pak Kardi's waiting by the stage. Go over when you're ready.", "Pak Kardi menunggu di panggung. Ke sana kalau sudah siap."],
+	"lampu_bapak": ["Light Father's lamp. Room five.", "Nyalakan lampu Bapak. Kamar lima."],
+	"lampu_akhir": ["One window's still dark, round the back.", "Masih ada satu jendela yang gelap, di sebelah belakang."],
 }
 ## Gerak yang diteruskan lagi sesudah orangnya selesai diajak bicara.
 const KERJA := ["Joget", "Skop", "Kiper", "Cari", "Nyanyi", "Lambai", "Tepuk", "Dorong"]
@@ -55,6 +69,8 @@ func mulai() -> void:
 			_adegan = KenanganPesta.new()
 		"kg":
 			_adegan = KenanganGiliran.new()
+		"k09":
+			_adegan = KenanganAgustus.new()
 		_:
 			_adegan = KenanganSurat.new()
 	_adegan.name = "Adegan"
@@ -63,7 +79,10 @@ func mulai() -> void:
 	add_child(_adegan)
 	_adegan.call("siapkan")
 	var l := 1 if Loc.lang == "id" else 0
-	await j.hud.awal_kenangan(KARTU[mana][0][l], KARTU[mana][1][l])
+	var isi: String = KARTU[mana][1][l]
+	if mana == "k09":
+		isi = _adegan.call("kartu", isi)
+	await j.hud.awal_kenangan(KARTU[mana][0][l], isi)
 	if is_inside_tree() and not berakhir:
 		_adegan.call("jalankan")
 
@@ -91,6 +110,14 @@ func tutup(lama: float = 1.6, warna_: Color = Color.TRANSPARENT) -> void:
 
 func pulang() -> void:
 	berakhir = true
+	if mana == "k09":                      # sesudah hari ini tinggal penutupnya
+		Jelajah.kenangan = ""
+		j.data["akhir"] = {}
+		j.selesai = true
+		j.tulis_simpanan()
+		_adegan.call("bungkam")
+		j.hud.epilog("undang", [])
+		return
 	Alur.catat(mana)
 	Jelajah.kenangan = ""
 	Jelajah.dari_kenangan = mana
@@ -98,13 +125,12 @@ func pulang() -> void:
 		j.data["lanjut"] = {}
 		j.data["malam"] = int(j.data["malam"]) + 1
 		j.data["jejak"] = {}
-		Jelajah.mulai = "terakhir"
 	j.selesai = true
 	j.tulis_simpanan()
 	Transisi.ganti(Jelajah.ADEGAN)
 
 
-# ===================== DIPAKAI KEEMPAT ADEGANNYA =====================
+# ===================== DIPAKAI SEMUA ADEGANNYA =====================
 func tunggu(detik: float) -> void:
 	await get_tree().create_timer(detik, false).timeout
 

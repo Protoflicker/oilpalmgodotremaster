@@ -93,7 +93,7 @@ func _ready() -> void:
 	_taruh(_hint, _main, Control.PRESET_CENTER_BOTTOM, Rect2(-520, -118, 1040, 66))
 	_tujuan = Tujuan.new()
 	_taruh(_tujuan, _main, Control.PRESET_TOP_LEFT, Rect2(44, 34, 1100, 110))
-	_kabar = _label(Papan.Jenis.TINTA, 30, Control.PRESET_TOP_LEFT, Rect2(70, 132, 0, 0))
+	_kabar = _label(Papan.Jenis.TINTA, 30, Control.PRESET_TOP_LEFT, Rect2(70, 146, 0, 0))
 	_ucapan = _label(Papan.Jenis.KERTAS, 34, Control.PRESET_CENTER_BOTTOM, Rect2(0, -226, 0, 0))
 	for n: Control in [_ajakan, _ajakan2, _hint, _kabar, _ucapan]:
 		n.visible = false
@@ -110,9 +110,9 @@ func _ready() -> void:
 	_buku.minta_baca.connect(func(isi: String) -> void:
 		_kembali_ke_buku = true
 		_lembar.buka(LembarBaca.Gaya.KERTAS, Cerita.t("j_" + isi), Cerita.isi(isi)))
-	_buku.minta_milik.connect(func(isi: String) -> void:
+	_buku.minta_surat.connect(func(siapa: String) -> void:
 		_kembali_ke_buku = true
-		_lembar.buka(LembarBaca.Gaya.BARANG, Cerita.t("n_" + isi), Cerita.isi("m_" + isi), Cerita.t("b_" + isi)))
+		_lembar.buka(LembarBaca.Gaya.KERTAS, Cerita.t("n_" + siapa), Cerita.isi("r_" + siapa)))
 	_buat_kartu()
 	_buat_jeda()
 	Loc.language_changed.connect(func(_l: String) -> void: _tulis_jeda())
@@ -182,10 +182,11 @@ func _sudut_ke(titik: Vector3) -> float:
 
 
 func _perbarui_ancaman(j: Jelajah, _p: PemainJelajah) -> void:
-	var m := j.mandor
-	_indera.visible = m.tahap != Mandor.Tahap.ADEGAN
-	var tingkat := m.get_detection_level()
-	var keadaan := m.get_alert_state()
+	var tamu: Tamu = j.akhir.yang_melihat() if j.akhir != null else null
+	var m: Node3D = tamu if tamu != null else j.mandor
+	_indera.visible = tamu != null or j.mandor.tahap != Mandor.Tahap.ADEGAN
+	var tingkat: float = m.call("get_detection_level")
+	var keadaan: String = m.call("get_alert_state")
 	_indera.atur(tingkat, keadaan, true)
 	if tingkat > 0.06 or keadaan != "calm":
 		_ancaman.atur([[_sudut_ke(m.global_position), maxf(tingkat, 0.35 if keadaan == "suspicious" else 0.0), keadaan == "alerted"]])
@@ -336,7 +337,7 @@ func _atur_petunjuk(delta: float) -> void:
 		_beri_petunjuk("p_panjat", ["jump"])
 	if ke_rumah < 19.0:
 		_beri_petunjuk("p_batu", ["throw_stone"])
-	if j.mandor.is_chasing():
+	if j.penjaga().call("is_chasing"):
 		_beri_petunjuk("p_sembunyi", [])
 	var r := j.ruang_di(p)
 	if not r.is_empty() and j.pemain.terang < 0.05:
@@ -422,7 +423,10 @@ func _lembar_ditutup() -> void:
 func _buka_tas() -> void:
 	_hentikan()
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	_buku.buka()
+	if Jelajah.ini.data["hp_baru"]:
+		_buku.buka(BukuJelajah.Hal.HP)
+	else:
+		_buku.buka()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -467,7 +471,7 @@ func _buat_jeda() -> void:
 	_taruh(kotak, _jeda, Control.PRESET_TOP_LEFT, Rect2(70, 330, 520, 400))
 	var isi: Array = [["terus", _lepas_jeda], ["pengaturan", _buka_opsi], ["ke_menu", _ke_menu]]
 	if Jelajah.kenangan != "":
-		isi.insert(1, ["lewati", _lewati])
+		isi.insert(1, ["lewati_hari" if Jelajah.ini.kisah.mana == "k09" else "lewati", _lewati])
 	for d: Array in isi:
 		var b := TombolCukil.new()
 		b.name = d[0]
@@ -653,6 +657,29 @@ func tutup_kartu(judul: String = "", isi: String = "", lama: float = 0.8, warna:
 	_main.visible = false
 	_kartu_judul.text = judul
 	_kartu_isi.text = isi
+
+
+## Layarnya menutup, atur() menyusun ulang dunianya di balik kartu, lalu layarnya terbuka lagi.
+func sela(judul: String, isi: String, atur: Callable, lama: float = 3.6) -> void:
+	await tutup_kartu(judul, isi, 0.8)
+	if not is_inside_tree():
+		return
+	atur.call()
+	await _tunggu(lama)
+	if not is_inside_tree():
+		return
+	await buka_kartu(0.9)
+	if is_inside_tree():
+		_main.visible = not _bicara
+
+
+## Penutup ceritanya, di atas layar yang sudah gelap. akhir: "bilang", "tulis", atau "undang".
+func epilog(akhir: String, hangus: Array) -> void:
+	_tertangkap = true
+	_main.visible = false
+	var e := Epilog.new()
+	_taruh(e, _akar, Control.PRESET_FULL_RECT)
+	e.buka(akhir, hangus)
 
 
 ## Menunggu, tetapi tombol apa pun mempercepatnya.

@@ -202,10 +202,12 @@ static func tujuan() -> String:
 					return "t_besi_kunci"
 				return "t_besi_buka"
 			return "t_bicara" if tahu("ibu") and tahu("perusahaan") else "t_bawah"
-	return j.babak.tujuan_akhir()
+	return j.akhir.tujuan() if j.akhir != null else ""
 
 
 static func kalimat(k: String) -> String:
+	if k.begins_with("a_"):
+		return Jelajah.ini.akhir.kalimat_tujuan(k)
 	return _l(TUJUAN[k]) if TUJUAN.has(k) else ""
 
 

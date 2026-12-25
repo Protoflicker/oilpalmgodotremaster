@@ -265,7 +265,7 @@ func _memanas() -> void:
 	s.berhenti()
 	s.taruh(_p(1.0, 14.0), PI)
 	_rantang = Aset.buat("Rantang", true)
-	s.pegang(_rantang, Vector3(0, -0.24, 0))
+	s.pegang(_rantang, Vector3(0, 0.35, 0), Vector3(180, 0, 0))
 	s.susuri([_p(1.3, 5.6), _p(-0.6, 3.6), _p(-5.4, 3.9), _p(-6.4, 3.3)], 3.6)
 
 

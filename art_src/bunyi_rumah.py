@@ -1,6 +1,6 @@
 """Sounds of the foreman's house: doors, tools, floor boards, machines, and four pieces of music.
 
-    python art_src/bunyi_rumah.py [output folder] [satuan|mesin|musik|kebun ...]        (default: soundeffect/, everything)
+    python art_src/bunyi_rumah.py [output folder] [satuan|mesin|musik|kebun|cerita|tik|agustus ...]        (default: soundeffect/, everything)
 
 Everything is computed, nothing is recorded. Loops are written as Ogg Vorbis and need ffmpeg."""
 import os
@@ -421,7 +421,46 @@ def tik():
     save('tik_geser', gema(place(0.62, [(0, metal(2093, 0.6, 0.7) * 0.5)] + [(0.1 + a, x) for a, x in gigi] + [(0.42, buk(200, 0.18, 0.02))])), 0.55)
 
 
+# ================================================================ 17 August 2009: Hotman's lullaby, Tumino's dove
+def agustus():
+    # guitar in three; the second time round somebody hums along
+    b = 0.66
+    C, G, Am, Em, F, Dm = (-9, 3, 7, 10), (-14, -2, 2, 5), (-12, 0, 3, 7), (-17, -5, -2, 2), (-16, -4, 0, 3), (-7, -7, -4, 0)
+    kunci = [C, G, Am, Em, F, C, Dm, G, C, G, Am, Em, F, G, C, C]
+    lagu = [(0, 2, 7), (2, 1, 10), (3, 2, 5), (5, 1, 2), (6, 2, 3), (8, 1, 7), (9, 3, 2), (12, 2, 0), (14, 1, 3), (15, 2, 7), (17, 1, 5), (18, 2, 5), (20, 1, 8), (21, 3, 5),
+            (24, 2, 7), (26, 1, 10), (27, 2, 10), (29, 1, 5), (30, 2, 12), (32, 1, 10), (33, 3, 7), (36, 1, 8), (37, 1, 7), (38, 1, 3), (39, 2, 5), (41, 1, 2), (42, 6, 3)]
+
+    def gumam(f, sec):
+        """A closed mouth: a soft buzz without the top, with a little waver once the note stands."""
+        x = t(sec)
+        ph = PI2 * np.cumsum(f * (1 + 0.006 * np.sin(PI2 * 5.1 * x) * np.clip((x - 0.25) / 0.5, 0, 1))) / SR
+        v = band(sum(np.sin(ph * h) / h ** 1.5 for h in range(1, 9)), 90, 1100)
+        return v * np.clip(x / 0.09, 0, 1) * np.clip((sec - x) / 0.14, 0, 1)
+
+    parts = []
+    for kali in (0, 48):
+        for bar, ch in enumerate(kunci):
+            o = (bar * 3 + kali) * b
+            parts.append((o, petik(nada(ch[0]), 2.0, 0.15) * 0.95))
+            for q, c, a in ((1, ch[1], 0.36), (1.5, ch[2], 0.3), (2, ch[3], 0.36), (2.5, ch[2], 0.26)):
+                parts.append((o + q * b, petik(nada(c), 1.4, 0.35) * a))
+        for at, l, n in lagu:
+            parts.append(((at + kali) * b + 0.02, petik(nada(n), max(l * b, 1.1), 0.5) * 0.75))
+            if kali:
+                parts.append(((at + kali) * b + 0.03, gumam(nada(n - 12), l * b * 0.97) * 0.42))
+    ulang('nina_bobo', gema(lingkar(96 * b, parts), 0.7, 0.2), 0.5)
+    # one chord across the strings
+    save('petikan', gema(place(1.6, [(0.035 * i, petik(nada(n), 1.4, 0.5) * 0.6) for i, n in enumerate((-21, -14, -9, -5, -2, 3))]), 0.5, 0.2), 0.5)
+    # a zebra dove: one long note that rolls, then a run of short ones, each a little lower
+    guling = t(0.42)
+    panjang = np.sin(PI2 * np.cumsum(900 + 26 * np.sin(PI2 * 27 * guling)) / SR) * np.clip(guling / 0.05, 0, 1) * np.clip((0.42 - guling) / 0.08, 0, 1)
+    parts = [(0.0, panjang * 0.8)]
+    for i in range(7):
+        parts.append((0.5 + 0.125 * i, sapu(905 - 13 * i, 850 - 13 * i, 0.09) * env(int(SR * 0.09), 0.012, 0.035) * (1 - 0.07 * i)))
+    save('perkutut', gema(place(1.6, parts), 0.4, 0.15), 0.4)
+
+
 if __name__ == '__main__':
-    pilih = sys.argv[2:] if len(sys.argv) > 2 else ['satuan', 'mesin', 'musik', 'kebun', 'cerita', 'tik']
+    pilih = sys.argv[2:] if len(sys.argv) > 2 else ['satuan', 'mesin', 'musik', 'kebun', 'cerita', 'tik', 'agustus']
     for nama in pilih:
         globals()[nama]()
