@@ -1,14 +1,51 @@
-"""The estate itself: hiding ferns, ground cover, frond stacks, signs, fence, bridge, the hut and what lies about.
+"""The estate itself: hiding ferns, ground cover, frond stacks, signs and fences.
 
-Sizes and positions follow the collision shapes already in the game (see Pondok.gd, RiverBridge.gd, HidingBush.tscn).
+Sizes and positions follow the collision shapes already in the game (see HidingBush.tscn).
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *  # noqa: E402,F403
-from makhluk import mask  # noqa: E402
 from palm import fern_tuft, frond_far  # noqa: E402
+
+
+def mask(b, col='wood_grey'):
+    """A frond base sawn off and hollowed: broad at the brow, narrow at the chin, two burned holes for eyes."""
+    W = [(-0.05, -0.2), (0.05, -0.2), (0.105, -0.06), (0.15, 0.1), (0.175, 0.2), (0.06, 0.235), (-0.05, 0.225), (-0.18, 0.21), (-0.15, 0.09), (-0.1, -0.07)]
+    depth = lambda x, y: 0.115 - 1.9 * x * x - 0.35 * max(0, y - 0.05) ** 1.2 * 0.6
+    F = [V(x, y, depth(x, y)) for x, y in W]
+    brow, nose, chin = V(0.0, 0.09, 0.155), V(0.004, -0.05, 0.172), V(0, -0.16, 0.135)
+    eyeL = [(-0.112, 0.06), (-0.03, 0.03), (-0.032, 0.062), (-0.098, 0.1)]
+    eyeR = [(0.112, 0.05), (0.098, 0.092), (0.034, 0.066), (0.03, 0.034)]
+    pale, mid, dk = mix('bone', col, 0.35), col, mix(col, 'wood_dark', 0.6)
+    # facets of the face
+    def f(p, c, al=(0, 1, 0)):
+        b.poly(p, c, al)
+    f([F[0], F[1], chin], mid)
+    f([F[1], F[2], nose, chin], pale)
+    f([chin, nose, F[9], F[0]], mid)
+    f([F[2], F[3], brow, nose], mid)
+    f([nose, brow, F[8], F[9]], pale)
+    f([F[3], F[4], F[5], brow], pale)
+    f([brow, F[5], F[6]], mid)
+    f([brow, F[6], F[7], F[8]], pale)
+    # sides, so it stands off the head
+    for i in range(len(F)):
+        j = (i + 1) % len(F)
+        a, c = F[i], F[j]
+        b.poly([a, V(a.x * 0.96, a.y, a.z - 0.05), V(c.x * 0.96, c.y, c.z - 0.05), c], dk, (0, 0, 1))
+    for e, s in ((eyeL, -1), (eyeR, 1)):
+        q = [V(x, y, 0.152 - 1.15 * abs(x) * 0.55 + 0.012) for x, y in e]
+        b.poly(q, 'black', (1, 0, 0))
+    # mouth: a saw cut; scorched knife lines on the cheeks
+    m = lambda x, y: V(x, y, 0.158 + 0.012 - 0.9 * abs(x) * 0.6 - max(0, -0.05 - y) * 0.28)
+    b.poly([m(-0.052, -0.118), m(0.0, -0.13), m(0.05, -0.112), m(0.002, -0.106)], 'black', (1, 0, 0))
+    for s in (-1, 1):
+        for k in range(2):
+            x, y = s * (0.062 + 0.02 * k), -0.005 - 0.032 * k
+            p = [m(x - 0.018 * s, y - 0.006), m(x + 0.03 * s, y + 0.012), m(x + 0.006 * s, y + 0.007)]
+            b.poly(p if s > 0 else list(reversed(p)), 'soil_dark', (1, 0, 0), both=True)
 
 
 def fern_frond(b, pos, yaw, length, lift, droop, width, col, dark, phase=0.0, teeth=7, sway=0.12):
@@ -198,7 +235,7 @@ def papan_larangan():
         b.pop()
     b.pop()
     b.push((0.7, 1.32, 0.17), (0, 0, 14), 0.62)              # and someone nailed one of his faces to it
-    mask(b, eyes=False)
+    mask(b)
     b.pop()
     return b
 
@@ -272,155 +309,6 @@ def batu():
     return b
 
 
-def tebing():
-    """Ten metres of river bank along X; the water is on the +Z side. The ends meet the next piece.
-    It wears the ground's own material, so only the shape matters here."""
-    b = Block('Tebing', 78)
-    r = b.rng
-    n = 13
-    prof = [(-2.4, -0.05), (-1.5, 0.16), (-0.75, 0.3), (-0.2, 0.3), (0.12, 0.1), (0.42, -0.02), (0.8, -0.1)]
-    rows = []
-    for i in range(n + 1):
-        x = -5 + 10.0 * i / n
-        k = 0.0 if i in (0, n) else 1.0
-        cut = k * r.uniform(-0.22, 0.2)
-        rows.append([V(x + k * r.uniform(-0.16, 0.16), y * (1 + k * r.uniform(-0.4, 0.35)), z + cut * (1 if j > 2 else 0.4)) for j, (z, y) in enumerate(prof)])
-    for i in range(n):
-        for j in range(len(prof) - 1):
-            b.poly([rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]], 'soil', (1, 0, 0.1))
-    return b
-
-
-def jembatan():
-    """Palm trunks laid across the river and two worn plank tracks. 9 m wide, 20 m long (Z), top at 0.22."""
-    b = Block('Jembatan', 75)
-    r = b.rng
-    for i in range(17):
-        x = -4.25 + 8.5 * i / 16
-        c = r.random()
-        b.tube([(x + r.uniform(-0.05, 0.05), 0.0, -10.0 + r.uniform(-0.5, 0.3)), (x, 0.02, 0), (x + r.uniform(-0.05, 0.05), 0.0, 10.0 + r.uniform(-0.3, 0.5))], [0.255, 0.245, 0.235], 8,
-               lambda i2, k: mix('trunk', 'trunk_dark', (0.2, 0.9)[k % 2] * 0.6 + 0.3 * c), cap_col='trunk_cut', along='ring', jit=0.05)
-    for x in (-1.5, 1.5):
-        for k in range(3):
-            for j in range(5):
-                b.box((0.3, 0.05, 4.0), (x + 0.33 * (k - 1), 0.255, -8.1 + 4.05 * j + r.uniform(-0.1, 0.1)), (0, r.uniform(-1, 1), 0), mix('wood', 'wood_grey', r.random()), (0, 0, 1), jit=0.006)
-    for s in (-1, 1):
-        for j in range(6):
-            z = -9.0 + 3.6 * j
-            post(b, 4.45 * s, 1.0 + r.uniform(-0.06, 0.06), 0.06, 'wood', z)
-        b.tube([(4.45 * s, 0.86, -9.6), (4.47 * s, 0.8, -3), (4.43 * s, 0.84, 4), (4.45 * s, 0.85, 9.6)], 0.045, 6, lambda i, k: mix('wood', 'wood_dark', 0.7 * (k % 2)), cap_col='trunk_cut')
-        for j in range(5):
-            z = -7.2 + 3.6 * j
-            b.tube([(4.45 * s, 0.82, z - 1.7), (4.45 * s, 0.6, z), (4.45 * s, 0.82, z + 1.7)], 0.012, 4, 'rope')
-    return b
-
-
-def pondok():
-    """The hut. Same footprint and doorway as the collision boxes in Pondok.gd; the planks do not meet, so the lamp leaks out."""
-    b = Block('Pondok', 76)
-    r = b.rng
-    W, H, T = 7.0, 3.2, 0.25
-
-    def wall(length, yaw, z, skip=None, top=H):
-        b.push((0, 0, 0), (0, yaw, 0)).push((0, 0, z))
-        x = -length / 2
-        while x < length / 2 - 0.02:
-            w = min(r.uniform(0.2, 0.31), length / 2 - x)
-            g = r.uniform(0.012, 0.04)
-            y0, y1 = r.uniform(-0.02, 0.05), top - r.uniform(0.0, 0.06)
-            if skip and x + w > skip[0] and x < skip[1]:
-                y0 = 2.3
-            if r.random() < 0.045 and not skip:
-                y1 = 0.9 + r.random()                         # a board broken off half way
-            c = mix(mix('wood', 'wood_grey', r.random()), 'wood_dark', r.random() * 0.5)
-            b.box((w - g, y1 - y0, 0.045), (x + w / 2, (y0 + y1) / 2, r.uniform(-0.012, 0.012)), (0, 0, r.uniform(-0.6, 0.6)), c, (0, 1, 0), jit=0.004)
-            x += w
-        runs = [(-length / 2, skip[0]), (skip[1], length / 2)] if skip else [(-length / 2, length / 2)]
-        for y in (0.55, 1.75):                                # rails the boards are nailed to
-            for a, c in runs:
-                b.box((c - a, 0.09, 0.05), ((a + c) / 2, y, -0.05), col='wood_dark', along=(1, 0, 0))
-        b.pop().pop()
-    wall(W, 0, W / 2, (-0.85, 0.85))
-    wall(W, 180, W / 2)
-    wall(W, 90, W / 2)
-    wall(W, -90, W / 2)
-    for x in (-3.5, 3.5):
-        for z in (-3.5, 3.5):
-            b.box((0.17, H + 0.1, 0.17), (x, H / 2, z), (0, r.uniform(-4, 4), 0), 'wood_dark', (0, 1, 0), jit=0.01)
-    for x in (-0.92, 0.92):
-        b.box((0.13, 2.4, 0.16), (x, 1.2, 3.5), col='wood_dark', along=(0, 1, 0), jit=0.008)
-    b.box((2.1, 0.14, 0.18), (0, 2.36, 3.5), (0, 0, 1.2), 'wood_dark', (1, 0, 0), jit=0.008)
-    # floor boards
-    for k in range(18):
-        b.box((0.36, 0.06, 7.0), (-3.3 + 0.388 * k, 0.22, 0), col=mix('wood_dark', 'wood', r.random() * 0.5), along=(0, 0, 1), faces='Y')
-    b.box((1.9, 0.12, 0.6), (0, 0.1, 3.95), (0, 2, 0), 'wood_grey', (1, 0, 0), jit=0.01)
-    # zinc roof: ridges in the sheet, one sheet slipped, rust along the laps
-    ry, ey, ex, L = 4.75, 3.1, 4.25, 4.3
-    for s in (-1, 1):
-        n = 22
-        for i in range(n):
-            z0, z1 = lerp(-L, L, i / n), lerp(-L, L, (i + 1) / n)
-            slip = 0.16 if (i // 4 == 2 and s > 0) else 0.0
-            up = 0.035 if i % 2 else 0.0
-            e0, e1 = V(ex * s + slip * s, ey - slip * 0.4 + up, z0), V(ex * s + slip * s, ey - slip * 0.4 + 0.035 - up, z1)
-            t0, t1 = V(0.05 * s + slip * s, ry - slip * 0.4 + up, z0), V(0.05 * s + slip * s, ry - slip * 0.4 + 0.035 - up, z1)
-            m0, m1 = t0.lerp(e0, 0.52), t1.lerp(e1, 0.52)
-            c = mix('zinc', 'steel_dark', 0.55 * (i % 2))
-            rust = mix(c, 'rust', 0.75 if r.random() < 0.4 else 0.12)
-            for q, cc in (((t0, t1, m1, m0), c), ((m0, m1, e1, e0), rust)):
-                q = list(q) if s > 0 else list(reversed(q))
-                b.poly(q, cc, (s, -0.4, 0))
-                b.poly([p - V(0, 0.02, 0) for p in reversed(q)], shade(cc, 0.5), (s, -0.4, 0))
-    b.box((0.4, 0.05, 8.6), (0, ry + 0.03, 0), col='rust', along=(0, 0, 1))
-    for z in (-3.5, 3.5):                                     # gables
-        for k in range(12):
-            x0 = -3.5 + 7.0 * k / 12
-            x1 = x0 + 7.0 / 12 - 0.03
-            h0, h1 = (ry - 0.12) - (ry - ey) * abs(x0) / ex, (ry - 0.12) - (ry - ey) * abs(x1) / ex
-            q = [(x0, H - 0.02, z), (x1, H - 0.02, z), (x1, max(h1, H), z), (x0, max(h0, H), z)]
-            b.poly(q, mix('wood', 'wood_dark', r.random()), (0, 1, 0), both=True)
-    for z in (-3.5, 0, 3.5):
-        b.box((7.3, 0.13, 0.13), (0, H, z), col='wood_dark', along=(1, 0, 0))
-    # his faces, drying on the front wall
-    for x, y, a, k in ((-2.9, 1.95, 6, 1.0), (-2.25, 1.6, -9, 0.85), (-1.55, 2.0, 4, 1.1), (1.5, 1.75, -5, 0.95), (2.15, 2.1, 11, 1.05), (2.85, 1.65, -4, 0.8)):
-        b.push((x, y, 3.6), (0, 0, a), k)
-        mask(b, eyes=False, seed_col='wood_grey' if k > 0.9 else 'wood')
-        b.pop()
-    # inside: bench with half-cut masks and chisels, a mat, a stool, sacks
-    b.box((3.0, 0.09, 0.85), (-1.7, 1.02, -2.95), col='wood', along=(1, 0, 0), jit=0.01)
-    for x in (-3.0, -0.4):
-        for z in (-3.25, -2.65):
-            b.box((0.1, 0.8, 0.1), (x, 0.62, z), col='wood_dark', along=(0, 1, 0))
-    for x, a in ((-2.6, 20), (-1.9, -30), (-1.1, 75)):
-        b.push((x, 1.13, -2.9), (-78, a, 0), 0.9)
-        mask(b, eyes=False, seed_col='wood')
-        b.pop()
-    for k in range(5):
-        x = -0.75 + 0.07 * k
-        b.tube([(x, 1.08, -2.8), (x + 0.02, 1.08, -2.62)], [0.012, 0.014], 5, 'wood')
-        b.box((0.016, 0.006, 0.12), (x - 0.005, 1.08, -2.87), col='steel', along=(0, 0, 1))
-    b.box((1.0, 0.03, 2.1), (2.6, 0.27, -1.9), (0, 3, 0), 'sack_dark', (0, 0, 1))
-    b.box((0.36, 0.07, 0.36), (-0.9, 0.72, -2.0), (0, 15, 0), 'wood', (1, 0, 0))
-    for sx, sz in ((-0.13, -0.13), (0.13, -0.13), (-0.13, 0.13), (0.13, 0.13)):
-        b.box((0.05, 0.46, 0.05), (-0.9 + sx, 0.47, -2.0 + sz), col='wood_dark', along=(0, 1, 0))
-    for x, z, k in ((2.9, 2.6, 1.0), (2.35, 2.9, 0.9), (2.75, 2.75, 0.8)):
-        b.blob(0.42 * k, (x, 0.5 + (0.5 if k < 0.85 else 0), z), 2, lambda: mix('sack', 'sack_dark', r.random()), (1, 0.75, 0.8), 0.06, (0, 1, 0))
-    # lamp on its hook (the light itself is made in Pondok.gd)
-    b.tube([(0, 3.2, 0), (0, 2.72, 0)], 0.008, 3, 'steel_dark')
-    b.lathe([(0.0, 2.74), (0.17, 2.66), (0.18, 2.63)], 9, 'steel_dark', 'ring', caps=(False, False))
-    b.lathe([(0.0, 2.73), (0.165, 2.655)], 9, 'steel', 'ring', caps=(False, True))
-    lamp = Block('Bohlam', 2)
-    lamp.blob(0.065, (0, 2.58, 0), 2, 'lamp', (1, 1.25, 1), 0.0)
-    # a second bulb on a bent pipe over the door: the light people see from the road
-    b.tube([(1.28, 2.62, 3.5), (1.28, 2.86, 3.72), (1.28, 2.84, 4.02), (1.28, 2.74, 4.06)], 0.017, 5, 'steel_dark')
-    b.push((1.28, 0.0, 4.06))
-    b.lathe([(0.02, 2.76), (0.15, 2.69), (0.17, 2.65)], 9, 'steel_dark', 'ring', caps=(False, False))
-    b.lathe([(0.02, 2.75), (0.155, 2.67)], 9, 'steel', 'ring', caps=(False, True))
-    b.pop()
-    lamp.blob(0.07, (1.28, 2.6, 4.06), 2, 'lamp', (1, 1.25, 1), 0.0)
-    return b, lamp
-
-
 def save(out, name, block, mats=('Cukil',), extra=(), keep=True):
     report(name, block)
     obs = [block.to_object(mats)] + [e.to_object(m) for e, m in extra]
@@ -431,8 +319,7 @@ if __name__ == '__main__':
     o = out_dir()
     L = ('CukilDaun',)
     jobs = [('Semak', semak, L), ('Pakis', pakis, L), ('Rumput', rumput, L), ('Ilalang', ilalang, L), ('Tumpukan_Pelepah', shifted_stack, L), ('Sawit_Tumbang', tumbang, L),
-            ('Papan_Larangan', papan_larangan, ('Cukil', 'CukilCat')), ('Portal', portal, ('Cukil', 'CukilCat')), ('Pagar', pagar, ('Cukil',)), ('Rumah_Burung_Hantu', rumah_burung, ('Cukil', 'CukilMata')), ('Batu', batu, ('Cukil',)),
-            ('Jembatan', jembatan, ('Cukil',)), ('Tebing', tebing, ('Cukil',))]
+            ('Papan_Larangan', papan_larangan, ('Cukil', 'CukilCat')), ('Portal', portal, ('Cukil', 'CukilCat')), ('Pagar', pagar, ('Cukil',)), ('Rumah_Burung_Hantu', rumah_burung, ('Cukil', 'CukilMata')), ('Batu', batu, ('Cukil',))]
     for code in ('A1', 'A2', 'B1', 'B2'):
         jobs.append(('Papan_Blok_' + code, lambda c=code: papan_blok(c), ('Cukil', 'CukilCat')))
     only = [a[7:].split(',') for a in sys.argv if a.startswith('--only=')]
@@ -441,7 +328,3 @@ if __name__ == '__main__':
             continue
         reset()
         save(o, nm, fn(), m)
-    if not only or 'Pondok' in only[0]:
-        reset()
-        hut, bulb = pondok()
-        save(o, 'Pondok', hut, ('Cukil',), ((bulb, ('CukilNyala',)),))

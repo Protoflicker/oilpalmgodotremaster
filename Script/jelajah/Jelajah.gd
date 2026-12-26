@@ -210,7 +210,7 @@ func _hangatkan() -> void:
 	var n := Node3D.new()
 	pemain.camera_node.add_child(n)
 	n.position = Vector3(0, 0, -1.0)
-	var bahan := ["cukil", "cukil_dalam", "cukil_cat", "cukil_nyala", "cukil_daun", "cukil_tanah", "cukil_mentah"]
+	var bahan := ["cukil", "cukil_dalam", "cukil_cat", "cukil_nyala", "cukil_daun", "cukil_tanah"]
 	for i in bahan.size():
 		var q := MeshInstance3D.new()
 		q.mesh = QuadMesh.new()

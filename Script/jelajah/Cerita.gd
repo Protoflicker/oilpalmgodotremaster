@@ -184,7 +184,6 @@ const T := {
 	"tas_catatan": ["Places", "Tempat"],
 	"tas_kertas": ["Papers", "Kertas"],
 	"tas_orang": ["The night shift", "Regu malam"],
-	"tas_peta": ["Map", "Peta"],
 	"tas_hp": ["Phone", "HP"],
 	"tas_sekarang": ["Now", "Sekarang"],
 	"tas_kosong": ["You haven't written anything down yet.", "Belum ada catatan."],

@@ -194,9 +194,7 @@ def build(name, **k):
 
 
 MODELS = {
-    # file name -> build settings. The first two keep the names the scenes already use.
-    'Pohon_Sawit': dict(top=4.62, stubs=96, ring=True, ferns=5, count=34, lmin=2.6, lmax=5.6, lift=(82, 6), droop=(34, 84), pairs=15, seed=4),
-    'Pohon_Sawit_LowMesh': dict(top=4.62, ring=True, count=24, lmin=2.6, lmax=5.6, lift=(82, 6), droop=(34, 84), far=True, seed=4),
+    # file name -> build settings
     'Sawit_Baris': dict(top=5.7, stubs=84, ferns=11, moss=0.45, count=30, lmin=2.8, lmax=6.2, lift=(82, 2), droop=(36, 92), pairs=14, dead=4,
                         r0=0.47, r1=0.33, seed=11),
     'Sawit_Baris_Jauh': dict(top=5.7, count=22, lmin=2.8, lmax=6.2, lift=(82, 2), droop=(36, 92), dead=3, r0=0.47, r1=0.33, far=True, seed=11),

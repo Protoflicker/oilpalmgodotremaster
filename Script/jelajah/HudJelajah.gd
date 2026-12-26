@@ -320,10 +320,10 @@ func _atur_petunjuk(delta: float) -> void:
 		_tulis_petunjuk()
 		_hint.visible = true
 	_waktu_cek -= delta
-	if _waktu_cek > 0.0 or _kartu_naik:
+	var j := Jelajah.ini
+	if _waktu_cek > 0.0 or _kartu_naik or j.akhir:
 		return
 	_waktu_cek = 0.3
-	var j := Jelajah.ini
 	var p := j.badan.global_position
 	if _awal == Vector3.ZERO:
 		_awal = p
@@ -550,6 +550,7 @@ func _buat_kartu() -> void:
 	_taruh(_kartu, _akar, Control.PRESET_FULL_RECT)
 	_kartu_judul = Label.new()
 	_kartu_judul.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_kartu_judul.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_kartu_judul.add_theme_font_override("font", Cetak.TEBAL)
 	_kartu_judul.add_theme_font_size_override("font_size", 128)
 	_kartu_judul.add_theme_color_override("font_color", Cetak.terang())
@@ -571,9 +572,16 @@ func _buat_kartu() -> void:
 	_kartu.visible = false
 
 
+## Judul yang panjang mengecil sampai muat di layar.
+func _judul_kartu(judul: String) -> void:
+	var lebar := maxf(Cetak.lebar_teks(Cetak.TEBAL, judul, 128), 1.0)
+	_kartu_judul.add_theme_font_size_override("font_size", mini(128, int(128.0 * 1560.0 / lebar)))
+	_kartu_judul.text = judul
+
+
 func _isi_kartu(judul: String, isi: String, ringkas: String = "") -> void:
 	_kartu.color = Cetak.tinta()
-	_kartu_judul.text = judul
+	_judul_kartu(judul)
 	_kartu_isi.text = isi
 	_kartu_ringkas.text = ringkas
 	_kartu.visible = true
@@ -655,7 +663,7 @@ func tutup_kartu(judul: String = "", isi: String = "", lama: float = 0.8, warna:
 	tw.tween_property(_kartu, "modulate:a", 1.0, lama)
 	await tw.finished
 	_main.visible = false
-	_kartu_judul.text = judul
+	_judul_kartu(judul)
 	_kartu_isi.text = isi
 
 

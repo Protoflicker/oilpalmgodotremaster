@@ -15,8 +15,8 @@ import sys
 
 root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 BAHAN = {
-    'Cukil': 'cukil.tres', 'CukilDaun': 'cukil_daun.tres', 'CukilNyala': 'cukil_nyala.tres', 'CukilBuah': 'cukil_buah.tres',
-    'CukilMentah': 'cukil_mentah.tres', 'CukilTangan': 'cukil_tangan.tres', 'CukilMata': 'cukil_mata.tres',
+    'Cukil': 'cukil.tres', 'CukilDaun': 'cukil_daun.tres', 'CukilNyala': 'cukil_nyala.tres',
+    'CukilTangan': 'cukil_tangan.tres', 'CukilMata': 'cukil_mata.tres',
     'CukilCat': 'cukil_cat.tres',
 }
 LINGKAR = ('Jalan', 'Lari', 'Diam', 'Idle', 'Chase', 'RunAway', 'Celingak', 'Duduk', 'Mengetik', 'Makan', 'Memasak', 'Tidur', 'Mandi', 'Panen',

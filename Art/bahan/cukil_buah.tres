@@ -1,8 +1,0 @@
-[gd_resource type="ShaderMaterial" format=3]
-
-[ext_resource type="Shader" path="res://Art/cukil.gdshader" id="1"]
-
-[resource]
-render_priority = 0
-shader = ExtResource("1")
-shader_parameter/glow = 0.10
