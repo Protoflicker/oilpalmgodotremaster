@@ -38,5 +38,5 @@ void light() {
 	vec3 hue = LIGHT_COLOR / max(power * PI, 1e-4);
 	float d = dot(NORMAL, LIGHT);
 	float e = max(clamp(d, 0.0, 1.0), clamp(-d, 0.0, 1.0) * through) * ATTENUATION * power;
-	DIFFUSE_LIGHT += hue * ck_tone(v_cut, e);
+	DIFFUSE_LIGHT += hue * ck_tone(ck_rata(v_cut, LIGHT_IS_DIRECTIONAL, ATTENUATION), e);
 }

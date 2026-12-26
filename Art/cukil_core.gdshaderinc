@@ -41,6 +41,12 @@ float ck_tone(vec3 c, float e) {
 	return mix(papan, 1.0 - exp(-1.9 * e), 0.35);
 }
 
+// Matahari dan bulan menerangi satu bidang sama rata, dan di cukil warna bidang seperti itu dicetak polos.
+// Sayatannya tinggal di tepi bayangan. Lampu tetap menyayat penuh, sebab cahayanya melemah menurut jarak.
+vec3 ck_rata(vec3 c, bool searah, float sampai) {
+	return vec3(c.xy, searah ? c.z * mix(0.3, 1.0, 4.0 * sampai * (1.0 - sampai)) : c.z);
+}
+
 // Warna di tempat teduh: rata, sedikit lebih terang di bidang yang menghadap langit.
 vec3 ck_sky_part(vec3 albedo, vec3 world_normal) {
 	float up = world_normal.y * 0.5 + 0.5;

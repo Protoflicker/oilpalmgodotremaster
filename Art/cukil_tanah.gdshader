@@ -85,6 +85,6 @@ void light() {
 		DIFFUSE_LIGHT += hue * ck_plate(v_cut, s, 0.45, 0.7) * 0.8;
 	} else {
 		float e = clamp(dot(NORMAL, LIGHT) * 0.92 + 0.08, 0.0, 1.0) * ATTENUATION * power;
-		DIFFUSE_LIGHT += hue * ck_tone(v_cut, e);
+		DIFFUSE_LIGHT += hue * ck_tone(ck_rata(v_cut, LIGHT_IS_DIRECTIONAL, ATTENUATION), e);
 	}
 }

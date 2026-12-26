@@ -7,7 +7,7 @@ Dokumen ini untuk siapa pun yang mau menambah model atau layar tanpa merusak gay
 ## Aturan gambar
 
 1. **Enak dilihat lama-lama.** Tidak ada hitam pekat; bagian yang paling gelap adalah biru tua. Yang boleh terang cuma lampu, jendela, dan bulan.
-2. **Bidang dulu, garis belakangan.** Tiap permukaan punya tiga atau empat warna rata. Sayatan cuma ada di peralihan terang ke gelap, terlihat penuh sampai tujuh meter dan hilang sesudah dua puluh enam meter. Di kedua ujung peralihan sayatannya memudar, supaya dinding yang redup tetap rata.
+2. **Bidang dulu, garis belakangan.** Tiap permukaan punya tiga atau empat warna rata. Sayatan cuma ada di peralihan terang ke gelap, terlihat penuh sampai tujuh meter dan hilang sesudah dua puluh enam meter. Di kedua ujung peralihan sayatannya memudar, supaya dinding yang redup tetap rata. Bidang yang diterangi matahari atau bulan sama rata dicetak polos, sayatannya tinggal di tepi bayangan.
 3. **Garis mengikuti bentuk.** Tiap muka model menyimpan arah sayatannya di UV1. Batang disayat melingkar, pelepah searah daun, papan searah seratnya.
 4. **Satu jam, satu cetakan.** Semua warna ada di `Script/Cukil.gd`, di kamus `WAKTU`. Jangan menentukan warna langit, kabut, atau tinta di tempat lain.
 5. **Bentuk bersudut.** Model dibuat dari bidang datar yang kelihatan dipotong tangan. Jangan memakai tekstur foto, gradasi, atau kilau.
