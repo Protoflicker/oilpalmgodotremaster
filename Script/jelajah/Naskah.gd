@@ -62,7 +62,6 @@ const CAKAP := {
 		["mandor", "The last bus is gone. Sleep in the guard hut by the gate, there's a bench in it. Go home in the morning.", "Bus terakhir sudah lewat. Tidur di gardu depan saja, ada dipannya. Besok pagi pulang."],
 		["mandor", "And stay out of these buildings. The floors are rotten, and the mill is worse. Enough people have been hurt here.", "Jangan masuk-masuk ke sini, ya. Lantainya banyak yang lapuk, pabrik itu lebih parah. Sudah cukup orang celaka di sini."],
 		["mandor", "I've got to get on, the rice isn't on yet. They'll be waiting.", "Saya terus dulu, nasinya belum dimasak. Nanti pada nunggu."],
-		["pikir", "They? He said he was here alone.", "Pada? Katanya tinggal dia sendiri yang jaga."],
 	],
 	"temu_cap": [
 		["mandor", "He sends them here first. Then I post them on.", "Dititip. Suratnya dititip ke sini dulu, baru saya kirim."],
@@ -81,6 +80,7 @@ const CAKAP := {
 		["mandor", "Otherwise you get thieves.", "Nanti banyak maling."],
 	],
 	"temu_selesai": [
+		["pikir", "They? He said he was here alone.", "Pada? Katanya tinggal dia sendiri yang jaga."],
 		["pikir", "He never asked which Sarman. And I hadn't said anything about kites.", "Ia tidak tanya Sarman yang mana. Dan aku tidak bilang apa-apa soal layangan."],
 	],
 	# --- ruang bawah tanah ---

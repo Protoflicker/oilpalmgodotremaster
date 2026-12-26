@@ -93,6 +93,8 @@ Awal malam ia menyalakan lampu keempat belas kamar barak, duduk sebentar di kama
 
 Ia meninggalkan urutan itu kalau mendengar, melihat, atau menemukan sesuatu: pintu yang tadi ia tutup, lampu yang mati, kunci yang hilang. Angka pandangan dan larinya ada di awal `Mandor.gd`.
 
+Selama percakapan atau pikiran pemain ada di layar, ia tidak melihat, mendengar, atau menangkap siapa pun. Sesudah percakapan pertama ia membiarkan pemain pergi, paling sedikit 8 detik dan paling lama 26 detik. Pemain yang masih berdiri di depannya sesudah itu ia tegur sekali, lalu ia kejar. Kalau pemain menghalangi jalannya, ia menyamping.
+
 **Yang bisa memanggilnya pergi.** Bedug di surau, telepon engkol, keran menara, genset, ayam, lampu barak yang ditiup, dan kerikil. Lori di atas rel cuma bisa dilepas sekali.
 
 **Yang ia pelajari.** Sesudah malam pertama ia menambah satu hal, lalu paling banyak dua tiap malam, di jalan yang paling sering dipakai pemain:

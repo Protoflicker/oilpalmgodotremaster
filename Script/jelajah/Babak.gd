@@ -178,12 +178,14 @@ func _temu() -> void:
 		cara = "temu_pintu"
 	elif ruang != "" and ruang != "beranda":
 		cara = "temu_dalam"
-	await j.hud.cakap.mainkan(Naskah.CAKAP[cara] + Naskah.CAKAP["temu"], {"mandor": m})
+	await j.hud.cakap.mainkan(Naskah.CAKAP[cara] + Naskah.CAKAP["temu"], {"mandor": m}, {"kunci": false})
 	if not is_inside_tree():
 		return
+	# ia berbalik dan pergi; selama pemain berpikir ia sudah berjalan
+	j.hud.bicara(true)
 	Alur.catat("pintu")
-	m.diajak_bicara(false)
-	await get_tree().create_timer(2.6, false).timeout
+	m.lepas_tamu()
+	await get_tree().create_timer(1.2, false).timeout
 	if not is_inside_tree():
 		return
 	await j.hud.cakap.mainkan(Naskah.CAKAP["temu_selesai"], {}, {"bebas": true})

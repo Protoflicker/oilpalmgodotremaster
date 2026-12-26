@@ -281,6 +281,7 @@ const T := {
 const KATA := {
 	"m_siapa": [["Who's there?", "Siapa itu?"], ["Child? Is that you?", "Nak? Kamu, ya?"], ["I heard that, you know.", "Kedengaran, lho."], ["That's no cat. I don't have a cat.", "Bukan kucing itu. Aku tidak punya kucing."]],
 	"m_kejar": [["Hey! Stop right there!", "Hei! Berhenti dulu!"], ["There you are! Come here!", "Nah, itu dia! Sini kamu!"], ["I told you to go to sleep!", "Kan sudah kusuruh tidur!"], ["Wait! Mind the floor!", "Tunggu! Awas lantainya!"]],
+	"m_tegur": [["The hut's by the gate, child. Off you go.", "Gardunya di dekat gerbang, Nak. Sana."], ["Still here? Go and lie down. It's late.", "Kok masih di sini? Tidur sana, sudah malam."]],
 	"m_hilang": [["Where's that child got to now?", "Ke mana lagi anak ini."], ["Don't hide in the dark, there are snakes.", "Jangan sembunyi di tempat gelap, banyak ular."], ["Come out. I won't shout at you.", "Keluar, Nak. Tidak kumarahi."], ["I used to be quicker than this.", "Dulu lariku tidak begini."]],
 	"m_angin": [["Rats, probably.", "Tikus, paling."], ["Must have been a palm frond.", "Pelepah jatuh, kali."], ["My ears are getting old.", "Kupingku sudah tua."]],
 	"m_genset": [["The generator again. It was fine this morning.", "Gensetnya lagi. Padahal tadi pagi sehat."], ["Out of diesel already?", "Masa solarnya sudah habis?"]],

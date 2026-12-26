@@ -643,6 +643,12 @@ func kena_sandal(arah: Vector3) -> void:
 		jatuhkan()
 
 
+## Mandor lewat di tempat yang sempit: pemain bergeser ke samping.
+func sisihkan(arah: Vector3) -> void:
+	if _dorong.length() < 1.0:
+		_dorong = Vector3(arah.x, 0.0, arah.z).normalized() * 1.7
+
+
 func lock_input(locked: bool) -> void:
 	super(locked)
 	if locked:
