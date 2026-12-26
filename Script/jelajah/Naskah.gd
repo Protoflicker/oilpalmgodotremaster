@@ -1151,7 +1151,6 @@ const TAMU := {
 
 
 # ===================== PESAN DI HP =====================
-# ===================== PESAN DI HP =====================
 ## tahap -> baris: ["r", Inggris, Indonesia] dari Ratna, ["i", ...] dari Ibu, ["a", ...] dari pemain, atau pilihan
 ## ["?", [[Inggris, Indonesia, cabang], ...]]. Cabangnya di PESAN_CABANG.
 const PESAN := {

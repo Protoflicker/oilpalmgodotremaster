@@ -243,7 +243,7 @@ func _input(event: InputEvent) -> void:
 			_buka_halaman(_halaman.size())
 		else:
 			_ke_menu()
-	elif event.is_action_pressed("harvest") or event.is_action_pressed("ui_accept") or event.is_action_pressed("shoot") or event.is_action_pressed("jump"):
+	elif event.is_action_pressed("harvest") or event.is_action_pressed("ui_accept") or Settings.baru_ditekan(event, "shoot") or event.is_action_pressed("jump"):
 		get_viewport().set_input_as_handled()
 		lanjutkan()
 

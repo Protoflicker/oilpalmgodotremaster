@@ -74,7 +74,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_tunda_lompat = TUNGGU_LOMPAT
 	elif event.is_action_pressed("crouch") and Settings.crouch_toggle:
 		_jongkok_tetap = not _jongkok_tetap
-	elif event.is_action_pressed("sprint") and Settings.sprint_toggle:
+	elif Settings.sprint_toggle and Settings.baru_ditekan(event, "sprint"):
 		_lari_tetap = not _lari_tetap
 	elif event.is_action_pressed("tool_1") or event.is_action_pressed("tool_2") or event.is_action_pressed("tool_3") \
 			or event.is_action_pressed("tool_next") or event.is_action_pressed("tool_prev"):

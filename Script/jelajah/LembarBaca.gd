@@ -141,7 +141,7 @@ func _input(event: InputEvent) -> void:
 	if not visible or _umur < 0.22:
 		return
 	if event.is_action_pressed("harvest") or event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel") \
-			or event.is_action_pressed("pause") or event.is_action_pressed("shoot") or event.is_action_pressed("task_list"):
+			or event.is_action_pressed("pause") or Settings.baru_ditekan(event, "shoot") or event.is_action_pressed("task_list"):
 		get_viewport().set_input_as_handled()
 		visible = false
 		Bunyi.ui("kertas", -9.0, 1.2)

@@ -21,6 +21,7 @@ const OCEHAN := [
 var k: Kenangan
 var j: Jelajah
 var kiper := "marsan"
+var gesit := 1.3               # meter per detik: tendangan ke tengah selalu tertangkap, ke pojok masuk
 var _fase := ""                        # "", "pesta", "pidato", "yanto", "malam"
 var _waktu := 0.0
 var _sejak := 0.0                      # detik sejak obrolan terakhir
@@ -148,9 +149,10 @@ func _penendang() -> void:
 
 
 func _tendang() -> void:
+	# matanya menunduk ke bola, jadi yang dipakai hanya arah hadapnya; lambungnya cukup untuk sampai ke gawang
 	var arah := -j.pemain.camera_node.global_basis.z
-	arah.y = clampf(arah.y + 0.34, 0.06, 0.62)
-	_laju_bola = arah.normalized() * 15.5
+	arah.y = 0.0
+	_laju_bola = arah.normalized() * 12.5 + Vector3.UP * 5.4
 	_bola_jalan = true
 	_bola_pulang = 3.2
 	Bunyi.di(_bola.global_position, "bola", 0.0, 40.0)
@@ -165,14 +167,18 @@ func _jalankan_bola(delta: float) -> void:
 	var tanah := Medan.tinggi(p.x, p.z)
 	if p.y < tanah:
 		p.y = tanah
-		_laju_bola = Vector3(_laju_bola.x * 0.72, absf(_laju_bola.y) * 0.45, _laju_bola.z * 0.72)
+		if _laju_bola.y < -1.0:
+			_laju_bola = Vector3(_laju_bola.x * 0.8, -_laju_bola.y * 0.45, _laju_bola.z * 0.8)
+		else:
+			var gelinding := Vector2(_laju_bola.x, _laju_bola.z).move_toward(Vector2.ZERO, delta * 4.0)
+			_laju_bola = Vector3(gelinding.x, 0.0, gelinding.y)
 	_bola.rotate_x(_laju_bola.length() * delta * 2.0)
 	var m := k.orang[kiper] as Tokoh
 	var garis := GAWANG_X - 1.1
 	if _laju_bola.x > 1.0 and p.x < garis:
 		# kipernya bergeser ke arah bolanya, tapi tidak secepat bolanya
 		var tuju := clampf(p.z + _laju_bola.z * (garis - p.x) / _laju_bola.x, 3.1, 6.9)
-		m.position.z = move_toward(m.position.z, tuju, delta * 1.9)
+		m.position.z = move_toward(m.position.z, tuju, delta * gesit)
 	if _bola.global_position.x < garis and p.x >= garis and _gol >= 0:
 		if absf(p.z - m.position.z) < 0.5 and p.y - tanah < 1.9:
 			_laju_bola = Vector3(-_laju_bola.x * 0.35, 2.0, _laju_bola.z + signf(p.z - m.position.z + 0.01) * 3.0)

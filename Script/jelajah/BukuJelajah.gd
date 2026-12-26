@@ -29,6 +29,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	Settings.alat_masukan_berganti.connect(queue_redraw)
 
 
 func buka(halaman: Hal = hal) -> void:
@@ -120,17 +121,18 @@ func _input(event: InputEvent) -> void:
 	var pakai := true
 	if event.is_action_pressed("task_list") or event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		tutup()
-	elif event.is_action_pressed("tool_prev") and event is InputEventKey or event.is_action_pressed("move_left") or event.is_action_pressed("ui_left") and hal != Hal.ORANG:
+	elif event.is_action_pressed("tool_prev") and event is InputEventKey or Settings.baru_ditekan(event, "move_left") or _bahu(event, JOY_BUTTON_LEFT_SHOULDER) \
+			or Settings.baru_ditekan(event, "ui_left") and hal != Hal.ORANG:
 		_ganti(-1)
-	elif event.is_action_pressed("move_right") or event.is_action_pressed("ui_right") and hal != Hal.ORANG:
+	elif Settings.baru_ditekan(event, "move_right") or _bahu(event, JOY_BUTTON_RIGHT_SHOULDER) or Settings.baru_ditekan(event, "ui_right") and hal != Hal.ORANG:
 		_ganti(1)
-	elif event.is_action_pressed("ui_left"):
+	elif Settings.baru_ditekan(event, "ui_left"):
 		_geser(-1)
-	elif event.is_action_pressed("ui_right"):
+	elif Settings.baru_ditekan(event, "ui_right"):
 		_geser(1)
-	elif event.is_action_pressed("move_forward") or event.is_action_pressed("ui_up"):
+	elif Settings.baru_ditekan(event, "move_forward") or Settings.baru_ditekan(event, "ui_up"):
 		_geser(-7 if hal == Hal.ORANG else -1)
-	elif event.is_action_pressed("move_back") or event.is_action_pressed("ui_down"):
+	elif Settings.baru_ditekan(event, "move_back") or Settings.baru_ditekan(event, "ui_down"):
 		_geser(7 if hal == Hal.ORANG else 1)
 	elif event.is_action_pressed("harvest") or event.is_action_pressed("ui_accept"):
 		_pilih_ini()
@@ -147,6 +149,10 @@ func _input(event: InputEvent) -> void:
 		pakai = false
 	if pakai:
 		get_viewport().set_input_as_handled()
+
+
+static func _bahu(event: InputEvent, tombol: JoyButton) -> bool:
+	return event is InputEventJoypadButton and event.is_pressed() and (event as InputEventJoypadButton).button_index == tombol
 
 
 func _ke_lokal(p: Vector2) -> Vector2:
@@ -224,7 +230,8 @@ func _draw() -> void:
 			_gambar_tempat()
 	_gambar_alat()
 	_tombol(Vector2(1730, 126), Settings.nama_tombol("task_list"), Cerita.t("tas_tutup"), true)
-	_tombol(Vector2(1730, 1024), "%s / %s" % [Settings.nama_tombol("move_left"), Settings.nama_tombol("move_right")], Cerita.t("tas_pindah"), true)
+	var pindah := "LB / RB" if Settings.pakai_gamepad else "%s / %s" % [Settings.nama_tombol("move_left"), Settings.nama_tombol("move_right")]
+	_tombol(Vector2(1730, 1024), pindah, Cerita.t("tas_pindah"), true)
 	draw_set_transform(Vector2.ZERO)
 
 

@@ -225,12 +225,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if memilih():
 		var arah := 0
-		if event.is_action_pressed("move_forward"):
+		if Settings.baru_ditekan(event, "move_forward") or Settings.baru_ditekan(event, "ui_up"):
 			arah = -1
-		elif event.is_action_pressed("move_back"):
+		elif Settings.baru_ditekan(event, "move_back") or Settings.baru_ditekan(event, "ui_down"):
 			arah = 1
-		if arah != 0:
+		if arah != 0 or event is InputEventJoypadMotion:       # fokus bawaan Godot jangan ikut berpindah
 			get_viewport().set_input_as_handled()
+		if arah != 0:
 			_geser_pilihan(arah)
 		elif event.is_action_pressed("harvest"):
 			get_viewport().set_input_as_handled()
@@ -241,7 +242,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if not _menunggu:
 		return
-	if event.is_action_pressed("harvest") or event.is_action_pressed("ui_accept") or event.is_action_pressed("shoot") or event.is_action_pressed("jump"):
+	if event.is_action_pressed("harvest") or event.is_action_pressed("ui_accept") or Settings.baru_ditekan(event, "shoot") or event.is_action_pressed("jump"):
 		get_viewport().set_input_as_handled()
 		lanjutkan()
 

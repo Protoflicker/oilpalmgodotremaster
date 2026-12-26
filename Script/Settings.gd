@@ -99,6 +99,14 @@ func key_name_for(action: String) -> String:
 func minta_jeda(event: InputEvent) -> bool:
 	return event.is_action_pressed("pause") or event is InputEventKey and event.is_action_pressed("ui_cancel")
 
+## Tombolnya baru saja ditekan. Stik dan pelatuk mengirim banyak kejadian selama didorong; yang dihitung hanya
+## saat melewati batasnya: satu dorongan, satu langkah. Untuk stik hanya ui_* yang berlaku, sebab move_* sudah
+## menyala di 0,2 dan dorongan yang agak miring akan terhitung dua arah.
+func baru_ditekan(event: InputEvent, action: String) -> bool:
+	if event is InputEventJoypadMotion:
+		return not action.begins_with("move_") and Input.is_action_just_pressed_by_event(action, event)
+	return event.is_action_pressed(action)
+
 func nama_tombol(action: String) -> String:
 	if not pakai_gamepad:
 		for ev in InputMap.action_get_events(action):

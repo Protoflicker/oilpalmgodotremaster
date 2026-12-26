@@ -140,6 +140,7 @@ func _dengar(kunci: String) -> void:
 # ===================== DARI BAGIAN KE BAGIAN =====================
 func siapkan() -> void:
 	kiper = "bapak_marsan"
+	gesit = 0.9
 	_ada_rendi = bool(j.data["akhir"].get("ampun", false))
 	_sudah = (j.data["akhir"].get("sudah", {}) as Dictionary).duplicate()
 	_bagian = str(j.data["akhir"].get("bagian", "halte"))
