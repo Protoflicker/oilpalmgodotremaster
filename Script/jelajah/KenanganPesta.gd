@@ -6,7 +6,6 @@ extends Node
 const CUKUP := 6                       # sesudah sebanyak ini obrolan, pidatonya boleh dimulai
 const SEMUA := 13
 const SABAR := 40.0                    # detik tanpa mengobrol sebelum pidatonya dimulai
-const PANGGUNG := Vector2(-47.5, -3.0)
 const BOLA := Vector2(-31.5, 5.0)
 const GAWANG_X := -23.8
 ## Regu malam: semua kecuali Rusli, yang jaga gerbang. Yang ke-13 pemainnya sendiri.

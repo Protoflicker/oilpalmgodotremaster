@@ -1,64 +1,44 @@
-![GLTF2MeshLib](addons/gltf2meshlib/gltf2meshlib.svg)
+# Plantation
 
-# GLTF2MeshLib
+![A foreman's house on a hill at night, with light on the lower veranda](gambar/rumah.jpg)
 
-This plugin allows you to import gltf/glb models as MeshLibrary, which saves a lot of time compared to manual importing.
+You are nineteen. Since 1998 your father has sent home a letter and some money on the first of each month, from an oil palm estate in Sumatra. This month's letter is written to somebody called Ratna. You take the evening bus to Sei Ranggas to ask him about it.
 
-![showcase](addons/gltf2meshlib/examples/imgs/showcase.png)
+The estate closed years ago. An old foreman still lives there. At dusk he lights fourteen lamps in the empty barracks, then he cooks for fifteen. If he catches you he walks you back to the guard hut at the gate.
 
-## Usage
+Plantation is a first-person game about getting into that house and finding out who writes the letters. It has six chapters, five days from other years that you play yourself, and three endings. All of it is in English and Indonesian.
 
-you can simply drag and drop gltf/glb files into the editor, select "`GLTF To MeshLibrary`" in the import settings, and it will automatically import your gltf/glb as a MeshLibrary. This allows you to see instant changes after any modification of the gltf file.
+| ![A long table with fourteen plates, seen through a window](gambar/makan.jpg) | ![Workers at a stage with a guitarist in the evening sun](gambar/pesta.jpg) |
+|---|---|
 
-In my case, I used models made with Blockbench, exported as gltf, and imported into Godot with this plugin, and it seems to work fine as I expected. I am using `Godot 4.3`.
+## Play it
 
-If you encounter any problems, or if you have any suggestions, please let me know in the Issues.
+1. Get [Godot 4.6.3](https://godotengine.org/download/archive/4.6.3-stable/), the standard build.
+2. Clone this repository and open `project.godot`. The first import takes a few minutes.
+3. Press F5.
 
-## Requirements
+| Key | What it does |
+|---|---|
+| W A S D, mouse | Walk, look around |
+| Shift, Ctrl, Space | Run, crouch, jump or climb |
+| E | Use, take, open, hide |
+| Q | Throw a pebble |
+| 1 | Take out the slingshot, once you've found it |
+| F | Torch |
+| G | Put down what you're carrying |
+| Tab | Bag: what you know, phone, papers, people, map |
+| Esc | Pause |
 
-Different from godot's default behavior, you need to make sure models you want to import are in the first level. things in sublevels would be imported as a part of the parent object.
+You can change the keys in Settings. Gamepads have buttons assigned too, but nobody has tried the game with a real one yet.
 
-here's an example:
-![example](addons/gltf2meshlib/examples/imgs/structure_example.png)
+## Work on it
 
-## Options
+- [RUMAH_MANDOR.md](RUMAH_MANDOR.md) has the whole story, the map, the foreman's evening, and where to find things in the code. It is in Indonesian and spoils everything.
+- [ARAH_SENI.md](ARAH_SENI.md) has the rules for the art and explains how to make models. It is in Indonesian too.
+- `art_src/` holds the Python scripts that make the models, fonts and sounds.
 
-| Option                           | Description                                                             | Default      |
-| -------------------------------- | ----------------------------------------------------------------------- | ------------ |
-| generate_collision_shape_by_mesh | generate collision shape by its model, rather than "-col" tagged meshs. | false        |
-| generate_preview                 | whether to generate preview for MeshLibrary.                            | true         |
-| model_offset                     | You can adjust model offset via this parameter.                         | Vector3.ZERO |
-| sort_by_name                     | Sort Items in MeshLibrary. Preventing unexpected order.                 | true         |
+In an earlier version you harvested fruit against a clock in four levels. That version is in the git history, up to commit `bb26532`.
 
-### Flags
+## Licences
 
-Now you can import Items with flags. Currently there're 2 kinds of flags available:
-
-| Flag                    | Description                                                                |
-| ----------------------- | -------------------------------------------------------------------------- |
-| `--collision` or `-col` | whether to import this object as collision shape or not. false by default. |
-| `--noimp`               | whether to import this object or not. false by default.                    |
-
-Here's an example:
-
-![example_edit_label](addons/gltf2meshlib/examples/imgs/label_example.png)
-
-You can configure collision by adding meshes that indicates the collision shape of the item, and add `--collision` flag to the item.
-
-## Known Issues
-
-- re-importing GLTF with opened scene in Editor with GridMap node which binds the imported gltf, would raise `"servers/rendering/renderer_rd/storage_rd/mesh_storage.cpp:632 - Parameter "mesh" is null."`.
-
-- for some reason, the editor might raise annoying "Attempted to call reimport_files() recursively, this is not allowed." error while importing mesh as MeshLibrary.
-
-Thankfully this issue seems not influencing the game, but it's still annoying.Do you got any solutions? I need you help on this :(
-
-let me know more problems you encountered in issues.
-
-## Contributors
-
-please view the "contributors" page on the right side(if you are reading this via github).
-
-## License
-
-License under MIT License.
+The project includes two add-ons, both under the MIT licence: SimpleGrassTextured by IcterusGames and GLTF2MeshLib by Zincles. The `LICENSE` file in this folder is the one for GLTF2MeshLib. The Colorfiction fonts in `FONT/` have their own licence file.

@@ -5,4 +5,5 @@
 [resource]
 resource_name = "CukilDalam"
 shader = ExtResource("1")
+shader_parameter/clean = 0.25
 shader_parameter/langit = 0.62

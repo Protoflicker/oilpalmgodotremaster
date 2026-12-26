@@ -2,7 +2,7 @@
 class_name Cetak
 extends RefCounted
 ## Alat gambar untuk semua layar 2D, supaya HUD dan menu berasal dari bengkel cukil yang sama
-## dengan dunianya: papan tinta bertepi sayatan, kertas nota timbang, serpihan kayu yang tidak
+## dengan dunianya: papan tinta bertepi sayatan, kertas, serpihan kayu yang tidak
 ## ikut terbuang, dan ikon dari bentuk-bentuk sederhana. Warnanya mengikuti cetakan yang sedang
 ## dipakai (Cukil.aktif).
 
@@ -28,7 +28,7 @@ static func terang(a: float = 1.0) -> Color:
 	var c: Color = (cetakan()["kertas"] as Color).lerp(Color.WHITE, 0.30)
 	return Color(c.r, c.g, c.b, a)
 
-## Kertas nota rangkap; tiap level memakai lembar dengan warna berbeda.
+## Kertas: warnanya ikut jam dan babaknya.
 static func kertas(a: float = 1.0) -> Color:
 	var c: Color = cetakan()["kertas"]
 	return Color(c.r, c.g, c.b, a)
@@ -166,23 +166,6 @@ static func angka(ci: CanvasItem, pos: Vector2, teks: String, ukuran: int, warna
 		x += w + ukuran * 0.03
 	return x - pos.x
 
-static func lebar_angka(teks: String, ukuran: int) -> float:
-	var sel := lebar_teks(TEBAL, "0", ukuran)
-	var x := 0.0
-	for h in teks:
-		x += (sel if h.is_valid_int() else lebar_teks(TEBAL, h, ukuran)) + ukuran * 0.03
-	return x
-
-## 252000 -> "252.000"
-static func ribuan(jumlah: int) -> String:
-	var s := str(absi(jumlah))
-	var hasil := ""
-	for i in s.length():
-		if i > 0 and (s.length() - i) % 3 == 0:
-			hasil += "."
-		hasil += s[i]
-	return ("-" if jumlah < 0 else "") + hasil
-
 
 # ===================== IKON =====================
 static func _geser(titik: Array, pos: Vector2, skala: float, putar: float = 0.0) -> PackedVector2Array:
@@ -191,22 +174,7 @@ static func _geser(titik: Array, pos: Vector2, skala: float, putar: float = 0.0)
 		hasil.append(pos + (t as Vector2).rotated(putar) * skala)
 	return hasil
 
-## Tandan buah sawit: lonjong berduri dengan tangkai. t = tinggi dalam piksel.
-static func tandan(ci: CanvasItem, pusat: Vector2, t: float, warna: Color, sayatan: Color) -> void:
-	var luar := PackedVector2Array()
-	for i in 22:
-		var a := TAU * i / 22.0
-		var k := 1.0 if i % 2 == 0 else 0.84
-		luar.append(pusat + Vector2(sin(a) * 0.40 * k, -cos(a) * 0.46 * k + 0.05) * t)
-	isi(ci, luar, warna)
-	isi(ci, _geser([Vector2(-0.05, -0.36), Vector2(0.05, -0.36), Vector2(0.075, -0.56), Vector2(-0.035, -0.54)], pusat, t), warna)
-	if t >= 20.0:
-		for b in [[-0.17, 2], [0.0, 3], [0.18, 2]]:
-			for k in int(b[1]):
-				var c := pusat + Vector2((k - (int(b[1]) - 1) * 0.5) * 0.21, float(b[0]) + 0.05) * t
-				gores(ci, c + Vector2(-0.045, -0.055) * t, c + Vector2(0.045, 0.055) * t, t * 0.055, sayatan)
-
-## Topeng penghuni kebun. buka: 0 mata terpejam .. 1 terbuka lebar.
+## Topeng kayu penunjuk seberapa jelas pemain terlihat. buka: 0 mata terpejam .. 1 terbuka lebar.
 static func topeng(ci: CanvasItem, pusat: Vector2, t: float, kayu: Color, lubang: Color, mata: Color, buka: float) -> void:
 	var muka := [Vector2(-0.05, 0.2), Vector2(0.05, 0.2), Vector2(0.105, 0.06), Vector2(0.15, -0.1), Vector2(0.175, -0.2), Vector2(0.06, -0.235),
 		Vector2(-0.05, -0.225), Vector2(-0.18, -0.21), Vector2(-0.15, -0.09), Vector2(-0.1, 0.07)]

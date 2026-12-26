@@ -1,13 +1,13 @@
 @tool
 class_name Indera
 extends Control
-## Dua hal yang menentukan hidup mati di kebun: seberapa berisik pemain, dan seberapa jelas ia
+## Dua hal yang menentukan ketahuan atau tidaknya pemain: seberapa berisik, dan seberapa jelas ia
 ## terlihat. Suara digambar sebagai sayatan yang berjalan ke kiri seperti rekaman gempa. Mata
 ## topeng membuka mengikuti tingkat deteksi, dan topengnya memerah saat pemain ketahuan.
 
 const N := 40
 const LANGKAH := 1.0 / 14.0
-const KERAS := 0.62                # di atas ini penghuni kebun yang jauh pun mendengar
+const KERAS := 0.62                # di atas ini yang jauh pun mendengar
 
 var _catatan := PackedFloat32Array()
 var _waktu := 0.0

@@ -9,7 +9,6 @@ var pecah: bool = false
 var dipalang: bool = false             # papan dipaku di luar
 var teralis: bool = false
 var oleh_pemain: bool = false
-var tinggi_ambang: float = 0.0         # ambangnya di atas lantai luar
 
 var _model: Node3D
 var _papan: Node3D = null

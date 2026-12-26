@@ -1,4 +1,4 @@
-"""Wheels and the cab of a small lorry without a maker's badge, shared by the vehicles in tempat.py.
+"""Wheels, cab and bed of a small lorry without a maker's badge, shared by the vehicles in tempat.py.
 
 Faces +X; the ground is 1.25 m below the origin.
 """
@@ -144,3 +144,71 @@ def cab(b):
     b.tube(ring, 0.013, 4, 'rubber', (False, False))
     # floor and arches
     quad(b, [(0.46, -0.7, zw), (0.46, -0.7, -zw), (2.02, -0.7, -zw), (2.02, -0.7, zw)], 'black', (0, 0, 1))
+
+
+def bed(b):
+    y, x0, x1, z = -0.42, -2.86, 0.34, 0.95
+    b.box((x1 - x0, 0.07, z * 2), ((x0 + x1) / 2, y, 0), col='wood_dark', along=(1, 0, 0))
+    for k in range(9):                                          # floor boards
+        zz = -z + 0.105 + k * 0.211
+        quad(b, [(x0, y + 0.037, zz + 0.098), (x1, y + 0.037, zz + 0.098), (x1, y + 0.037, zz - 0.098), (x0, y + 0.037, zz - 0.098)], mix('wood', 'wood_dark', b.rng.random() * 0.8))
+    for zz in (-0.42, 0.42):                                    # chassis
+        b.box((4.7, 0.15, 0.1), (-0.5, -0.6, zz), col='steel_dark', along=(1, 0, 0))
+    for x in (-2.5, -1.7, -0.9, -0.1):
+        b.box((0.08, 0.1, 1.86), (x, -0.5, 0), col='steel_dark', along=(0, 0, 1))
+    b.box((0.5, 0.3, 0.3), (-0.55, -0.72, -0.62), col='steel', along=(1, 0, 0), chamfer=0.04)      # fuel tank
+    # slatted sides on steel posts
+    posts = [x0 + 0.05 + (x1 - x0 - 0.1) * i / 4 for i in range(5)]
+    for s in (-1, 1):
+        for x in posts:
+            b.box((0.05, 0.82, 0.05), (x, y + 0.4, (z - 0.02) * s), col='paint_yellow', along=(0, 1, 0))
+        for k in range(4):
+            yy = y + 0.12 + k * 0.19
+            b.box((x1 - x0, 0.145, 0.03), ((x0 + x1) / 2, yy, (z + 0.02) * s), (0, 0, b.rng.uniform(-0.5, 0.5)), mix('wood', 'wood_grey', b.rng.random() * 0.8), (1, 0, 0), jit=0.004)
+    for x in (x1 - 0.02,):                                      # headboard with a rail
+        for k in range(5):
+            b.box((0.03, 0.145, 1.86), (x, y + 0.12 + k * 0.19, 0), col=mix('wood', 'wood_grey', b.rng.random() * 0.8), along=(0, 0, 1), jit=0.004)
+        for zz in (-0.9, 0, 0.9):
+            b.box((0.05, 1.05, 0.05), (x + 0.04, y + 0.5, zz), col='paint_yellow', along=(0, 1, 0))
+    tailgate(b, x0 - 0.03, y)
+    for s in (-1, 1):                                           # tail lamps, mudflaps
+        b.box((0.05, 0.12, 0.2), (x0 - 0.03, -0.58, 0.74 * s), col='steel_dark', along=(0, 0, 1))
+        quad(b, [(x0 - 0.058, -0.625, 0.74 * s - 0.08), (x0 - 0.058, -0.625, 0.74 * s + 0.08), (x0 - 0.058, -0.535, 0.74 * s + 0.08), (x0 - 0.058, -0.535, 0.74 * s - 0.08)], '#c2341d', (0, 0, 1), GLOW)
+        b.box((0.02, 0.42, 0.3), (-2.32, -0.86, 0.79 * s), (0, 0, -5), 'rubber', (0, 1, 0))
+
+
+def tailgate(b, x, y):
+    """Hand-painted boards are the pride of any Indonesian truck: a sun going down behind the palms and a prayer."""
+    h, z = 0.76, 0.93
+    b.box((0.04, h, z * 2), (x, y + 0.42, 0), col='paint_blue_dark', along=(0, 0, 1))
+    b.push((x - 0.021, y + 0.42, 0), (0, -90, 0))               # now +Z looks backwards out of the truck, X runs along the board
+    F = 0.004
+
+    def flat(p, c, al=(1, 0, 0), lift=0):
+        b.poly([(q[0], q[1], F + lift) for q in p], c, al, mat=2)
+    flat([(-0.88, -0.33), (0.88, -0.33), (0.88, 0.33), (-0.88, 0.33)], 'paint_red')
+    flat([(-0.84, -0.3), (0.84, -0.3), (0.84, 0.3), (-0.84, 0.3)], '#d9772c', lift=0.002)
+    flat([(-0.84, 0.02), (0.84, 0.02), (0.84, 0.14), (-0.84, 0.14)], 'paint_yellow', lift=0.003)
+    sun = [(0.42 + 0.19 * math.cos(math.pi * k / 9), -0.02 + 0.19 * math.sin(math.pi * k / 9)) for k in range(10)]
+    flat(sun, 'paint_white', lift=0.004)
+    for k in range(1, 9):
+        a = math.pi * k / 9
+        c, s = math.cos(a), math.sin(a)
+        flat([(0.42 + c * 0.215 + s * 0.012, -0.02 + s * 0.215 - c * 0.012), (0.42 + c * 0.3, -0.02 + s * 0.3), (0.42 + c * 0.215 - s * 0.012, -0.02 + s * 0.215 + c * 0.012)], 'paint_white', (c, s, 0), 0.004)
+    flat([(-0.84, -0.06), (-0.5, 0.17), (-0.22, -0.02), (0.05, 0.1), (0.34, -0.06)][::-1], 'paint_blue', lift=0.005)
+    flat([(-0.84, -0.3), (0.84, -0.3), (0.84, -0.04), (-0.84, -0.04)], 'frond_dark', lift=0.006)
+    for px, py, q in ((-0.72, -0.05, 1.0), (-0.42, -0.05, 0.75), (0.7, -0.05, 0.95)):       # three palms
+        flat([(px - 0.014 * q, py - 0.01), (px + 0.014 * q, py - 0.01), (px + 0.01 * q, py + 0.17 * q), (px - 0.01 * q, py + 0.17 * q)], 'black', (0, 1, 0), 0.007)
+        for a in (-160, -125, -90, -55, -20, 10, 190):
+            r = math.radians(a + 90)
+            c, s = math.cos(r), math.sin(r)
+            o = V(px, py + 0.17 * q, 0)
+            tip = o + V(c, s * 0.8 - 0.25, 0) * 0.13 * q
+            md = o + V(c, s, 0) * 0.075 * q
+            n = V(-s, c, 0) * 0.016 * q
+            p = [tuple(o)[:2], tuple(md - n)[:2], tuple(tip)[:2], tuple(md + n)[:2]]
+            flat(p, 'black', (c, s, 0), 0.008)
+    b.push((0, -0.175, F + 0.009))
+    b.text('DOA IBU', 0.18, 'paint_yellow', track=60, mat=2)
+    b.pop()
+    b.pop()

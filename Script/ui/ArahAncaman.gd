@@ -1,6 +1,6 @@
 class_name ArahAncaman
 extends Control
-## Baji di sekeliling bidikan yang menunjuk ke penjaga atau satwa. Kuning dan terisi perlahan selama
+## Baji di sekeliling bidikan yang menunjuk ke arah mandor. Kuning dan terisi perlahan selama
 ## ia baru curiga, merah kalau ia sudah mengejar. Atas = di depan pemain, bawah = di belakang.
 
 const JARI := 172.0

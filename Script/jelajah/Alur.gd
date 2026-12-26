@@ -46,7 +46,7 @@ const TUJUAN := {
 ## Yang dibacakan di kartu malam: sejauh ini ceritanya.
 const REKAP := {
 	"r_datang": ["Father's letter this month was written to somebody called Ratna. You've come to ask him about it.", "Surat Bapak bulan ini ditulis untuk orang bernama Ratna. Kamu datang untuk menanyakannya langsung."],
-	"r_pintu": ["The foreman says Father was moved to Kalimantan years ago. He was lying, and not very well.", "Kata mandornya, Bapak sudah lama dipindah ke Kalimantan. Ia bohong, dan tidak pintar bohong."],
+	"r_pintu": ["The foreman says Father was moved to Kalimantan years ago. He's a bad liar.", "Kata mandornya, Bapak sudah lama dipindah ke Kalimantan. Ia tidak pintar bohong."],
 	"r_piring": ["The foreman lays a plate for Father every evening and talks to it. He knows the letters went into the wrong envelopes.", "Tiap malam mandornya menyiapkan piring buat Bapak dan mengajaknya bicara. Ia tahu suratnya ketukar amplop."],
 	"r_surat": ["Pak Kardi types Father's letters, and thirteen others, every month. Father used to live in the barracks. Nobody has told you where he is now.", "Surat-surat Bapak diketik Pak Kardi, bersama tiga belas surat lain, tiap bulan. Dulu Bapak tinggal di barak. Sekarang di mana, belum ada yang bilang."],
 	"r_dengar": ["Father died eleven years ago. You heard Pak Kardi say so to the empty bed in room 5.", "Bapak sudah meninggal sebelas tahun yang lalu. Kamu dengar sendiri waktu Pak Kardi bicara ke ranjang kosong di kamar nomor 5."],
@@ -69,7 +69,7 @@ const TANYA := [
 	["Who is Ratna?", "Ratna itu siapa?", [
 		["", "The name in Father's letter this month. It isn't mine.", "Nama di surat Bapak bulan ini. Bukan namaku."],
 		["ratna", "Parlin's daughter. Parlin was on the same shift as Father. Her letter came to me and mine went to her.", "Anaknya Parlin, teman satu regu Bapak. Suratnya nyasar ke aku, suratku nyasar ke dia."],
-		["yanto", "Parlin's daughter. Yanto swapped our two letters so that somebody would finally ask.", "Anaknya Parlin. Yanto yang menukar surat kami berdua, supaya akhirnya ada yang bertanya."],
+		["yanto", "Parlin's daughter. Yanto swapped our two letters so that one of us would ask.", "Anaknya Parlin. Yanto yang menukar surat kami berdua, supaya ada yang bertanya."],
 	]],
 	["Who writes Father's letters?", "Siapa yang menulis surat Bapak?", [
 		["piring", "Probably the foreman. He told Father's plate that the letters had gone into the wrong envelopes.", "Kayaknya Pak Mandor. Ia bilang ke piring Bapak kalau suratnya ketukar amplop."],

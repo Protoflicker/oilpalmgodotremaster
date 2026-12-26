@@ -1,7 +1,7 @@
 class_name PenandaSasaran
 extends Control
-## Empat sayatan di sekeliling benda yang akan dikerjakan, supaya selalu jelas tandan mana yang
-## dipotong. Selama tombol ditahan, sayatan melingkar terisi sampai pekerjaannya selesai.
+## Empat sayatan di sekeliling benda yang akan dikerjakan, supaya jelas mana yang akan
+## terpakai. Selama tombol ditahan, sayatan melingkar terisi sampai pekerjaannya selesai.
 
 const N := 20
 

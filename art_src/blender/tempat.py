@@ -260,8 +260,11 @@ def halte():
     b.push((2.1, 2.63, 0.767))
     b.text('BUS', 0.2, 'paint_white', mat=CAT)
     b.pop()
-    b.push((2.1, 2.41, 0.767))
-    b.text('KE KOTA 18.00', 0.075, 'paint_white', mat=CAT)
+    b.push((2.1, 2.44, 0.767))
+    b.text('KE KOTA', 0.075, 'paint_white', mat=CAT)
+    b.pop()
+    b.push((2.1, 2.345, 0.767))
+    b.text('06.00  18.00', 0.07, 'paint_white', mat=CAT)
     b.pop()
     return m
 

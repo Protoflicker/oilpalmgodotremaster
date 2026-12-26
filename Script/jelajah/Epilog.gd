@@ -50,7 +50,7 @@ const BILANG := [
 		"Kopinya sudah siap sebelum busnya berhenti. Pak Kardi melepas topinya dan tanya Ibu apa kabar. \"Nah, kan,\" kata Ibu ke kamu. \"Dari situ Ibu tahunya.\""],
 	["", "In November fourteen families took PT Mitra Ranggas Sawit to court. Pak Kardi was the first witness. When the judge thanked him he stayed in his seat, because he hadn't got to his own part yet.",
 		"Bulan November empat belas keluarga menggugat PT Mitra Ranggas Sawit. Pak Kardi saksi pertama. Waktu hakim bilang terima kasih ia tetap duduk, soalnya bagiannya sendiri belum ia ceritakan."],
-	["", "The hill is still there. Rahmat made the name boards and Usman's Giarto painted the letters, with the belly of the G on the left.\n\nIn December, on the night bus somewhere past Jambi, Pak Kardi opened the envelope from Semarang. \"There's a room for you here,\" it said. \"You don't have to explain anything, just say when.\" He rang her from your stall, and you didn't charge him.",
+	["", "The hill is still there. Rahmat made the name boards and Usman's Giarto painted the letters, with the belly of the G on the left.\n\nIn December, on the night bus somewhere past Jambi, Pak Kardi opened the envelope from Semarang. \"There's a room for you here,\" it said. \"You don't have to explain anything. Tell me when.\" He rang her from your stall, and you didn't charge him.",
 		"Bukitnya masih ada. Papan namanya Rahmat yang buat, hurufnya Giarto yang cat, anaknya Usman, dengan perut huruf G di kiri.\n\nBulan Desember, di bus malam lewat Jambi, Pak Kardi membuka amplop dari Semarang. \"Di sini ada kamar buat Bapak,\" tulis Endang. \"Tidak usah menjelaskan apa-apa, bilang saja kapan.\" Ia menelepon dari kiosmu. Tidak kamu tarik bayaran."],
 ]
 

@@ -28,9 +28,11 @@ vec3 ck_prepare(vec2 uv, float aspect, float width_scale, float scatter, float d
 }
 
 // Tepi satu papan warna: 0 di sisi gelap, 1 di sisi terang, dan sayatan hanya di pita selebar `lebar`.
+// Di kedua ujung pita sayatannya memudar. Tanpa itu, dinding yang redup penuh garis terang yang jarang.
 float ck_plate(vec3 c, float light, float batas, float lebar) {
 	float x = (light - batas) / lebar + 0.5;
-	return mix(smoothstep(0.0, 1.0, x), smoothstep(c.x - c.y * 2.0, c.x + c.y * 2.0, x), c.z);
+	float kuat = c.z * smoothstep(0.0, 0.4, x) * (1.0 - smoothstep(0.6, 1.0, x));
+	return mix(smoothstep(0.0, 1.0, x), smoothstep(c.x - c.y * 2.0, c.x + c.y * 2.0, x), kuat);
 }
 
 // Berapa bagian cahaya yang tercetak: tiga papan, ditambah sedikit peralihan halus supaya tidak kaku.

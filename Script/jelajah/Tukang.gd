@@ -689,10 +689,3 @@ func selesai() -> void:
 			mi.layers |= LampuMinyak.LAPIS_BARAK
 		akar.add_child(mi, true)
 	_isi.clear()
-
-
-func jumlah_segitiga() -> int:
-	var n := 0
-	for k in _isi:
-		n += (_isi[k] as Potong).v.size() / 3
-	return n

@@ -1,7 +1,7 @@
 extends Node
 ## NoiseManager (Autoload)
-## Semua bunyi yang bisa didengar musuh lewat sini: langkah, tandan yang jatuh, batu, muatan.
-## Penghuni kebun, babi hutan, dan orang di pondok mendengarkan sinyalnya.
+## Semua bunyi yang bisa didengar orang lain lewat sini: langkah, air, batu, kaca, perabot yang jatuh.
+## Mandor mendengarkan sinyalnya, dan pada malam terakhir juga Rendi.
 
 ## position  : titik sumber suara di dunia
 ## loudness  : seberapa jauh terdengar, dalam meter
@@ -11,9 +11,6 @@ const LOUDNESS_CROUCH_STEP: float = 1.5
 const LOUDNESS_WALK_STEP: float = 6.0
 const LOUDNESS_RUN_STEP: float = 15.0
 const LOUDNESS_WADE: float = 14.0         # mengarungi sungai
-const LOUDNESS_HARVEST: float = 11.0      # egrek menyentak tangkai
-const LOUDNESS_FRUIT_LAND: float = 13.0   # tandan menghantam tanah
-const LOUDNESS_LOAD: float = 9.0          # tandan dilempar ke bak truk
 const LOUDNESS_STONE: float = 24.0        # batu dekoy mendarat
 
 ## Hujan deras meredam semuanya. 1 = malam biasa.

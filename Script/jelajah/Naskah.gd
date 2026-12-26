@@ -23,7 +23,7 @@ const CAKAP := {
 	# --- turun dari bus ---
 	"bus": [
 		["supir", "Sei Ranggas! Anyone for Sei Ranggas!", "Sei Ranggas! Yang Sei Ranggas!"],
-		["supir", "Just you, then. It's been a while since anybody got off here.", "Cuma kamu, ya. Lama juga tidak ada yang turun di sini."],
+		["supir", "Only you, then. It's been a while since anybody got off here.", "Cuma kamu, ya. Lama juga tidak ada yang turun di sini."],
 		["aku", "My father works here.", "Bapak saya kerja di sini."],
 		["supir", "Here? What's his name?", "Di sini? Siapa namanya?"],
 		["aku", "Sarman.", "Sarman."],
@@ -47,7 +47,7 @@ const CAKAP := {
 	],
 	"temu": [
 		["aku", "Sorry, sir. I'm looking for my father. He works on this estate.", "Maaf, Pak. Saya cari Bapak saya. Dia kerja di kebun ini."],
-		["mandor", "This estate closed years ago, child. I just look after it. What's your father's name?", "Kebun ini sudah lama tutup, Nak. Tinggal saya yang jaga. Siapa nama bapakmu?"],
+		["mandor", "This estate closed years ago, child. I look after it. What's your father's name?", "Kebun ini sudah lama tutup, Nak. Tinggal saya yang jaga. Siapa nama bapakmu?"],
 		["aku", "Sarman.", "Sarman."],
 		["mandor", "Sarman.", "Sarman.", {"bunyi": "batuk", "gerak": "Batuk", "jeda": 1.0}],
 		["mandor", "You're Sarman's kid. The one with the kites.", "Kamu anaknya Sarman. Yang suka layangan itu."],
@@ -62,7 +62,7 @@ const CAKAP := {
 		["mandor", "The last bus is gone. Sleep in the guard hut by the gate, there's a bench in it. Go home in the morning.", "Bus terakhir sudah lewat. Tidur di gardu depan saja, ada dipannya. Besok pagi pulang."],
 		["mandor", "And stay out of these buildings. The floors are rotten, and the mill is worse. Enough people have been hurt here.", "Jangan masuk-masuk ke sini, ya. Lantainya banyak yang lapuk, pabrik itu lebih parah. Sudah cukup orang celaka di sini."],
 		["mandor", "I've got to get on, the rice isn't on yet. They'll be waiting.", "Saya terus dulu, nasinya belum dimasak. Nanti pada nunggu."],
-		["pikir", "They? He just said he was here alone.", "Pada? Katanya tinggal dia sendiri yang jaga."],
+		["pikir", "They? He said he was here alone.", "Pada? Katanya tinggal dia sendiri yang jaga."],
 	],
 	"temu_cap": [
 		["mandor", "He sends them here first. Then I post them on.", "Dititip. Suratnya dititip ke sini dulu, baru saya kirim."],
@@ -188,7 +188,7 @@ const CAKAP := {
 	"k98_rusli": [
 		["rusli", "I'm guarding the gate.", "Aku lagi jaga gerbang."],
 		["aku", "The gate's over there.", "Gerbangnya di sana."],
-		["rusli", "And I can see it perfectly well from here.", "Dari sini juga kelihatan jelas."],
+		["rusli", "And I can see it from here.", "Dari sini juga kelihatan."],
 	],
 	"k98_jumadi": [
 		["jumadi", "Man, how's the shirt? Two weeks from now I'm going to ask her father.", "Man, bagaimana kemejaku? Dua minggu lagi aku mau melamar."],
@@ -294,7 +294,7 @@ const CAKAP := {
 	],
 	# --- kenangan: Oktober 1998 ---
 	"ks_awal": [
-		["gunadi", "Whenever you're ready, Pak Kardi. Just one to start with, as a sample.", "Silakan, Pak Kardi. Satu saja dulu, untuk contoh."],
+		["gunadi", "Whenever you're ready, Pak Kardi. One to start with, as a sample.", "Silakan, Pak Kardi. Satu saja dulu, untuk contoh."],
 		["gunadi", "Sarman. A wife and one child. The child is eight.", "Sarman. Istri satu, anak satu. Anaknya delapan tahun."],
 	],
 	"ks_saya": [
@@ -424,7 +424,7 @@ const CAKAP := {
 	"fajar_ratna_punya": [
 		["ratna", "Are you the one with the phone stall?", "Kamu yang punya kios pulsa?"],
 		["aku", "Ratna. These are yours. Size twenty-nine.", "Ratna. Ini punyamu. Nomor dua sembilan."],
-		["ratna", "He really bought them.", "Ternyata betulan dibelikan."],
+		["ratna", "So he did buy them.", "Ternyata betulan dibelikan."],
 		["ratna", "Which one is he? The one who writes.", "Yang mana orangnya? Yang nulis surat."],
 		["kardi", "That's me, child.", "Aku, Nak."],
 	],
@@ -615,7 +615,7 @@ const CAKAP := {
 	"k09_mak_ijah_dulu": [
 		["mak_ijah", "Have you eaten, child?", "Sudah makan, Nak?"],
 		["aku", "Not yet, Mak. Have you?", "Belum, Mak. Mak sudah?"],
-		["mak_ijah", "There's a woman cooking over there. She's got a very clean pan.", "Itu di sana ada yang masak. Wajannya bersih sekali."],
+		["mak_ijah", "There's a woman cooking over there. Her pan's too clean.", "Itu di sana ada yang masak. Wajannya kelewat bersih."],
 	],
 	"k09_mak_ijah": [
 		["mak_ijah", "Have you eaten, child?", "Sudah makan, Nak?"],
@@ -1032,7 +1032,7 @@ const GUMAM := {
 		["Tomorrow. I'll do it tomorrow.", "Besok saja. Besok."],
 	],
 	"kamar": [
-		["Don't get up, Man. I'll just sit a minute.", "Permisi, Man. Numpang duduk sebentar."],
+		["Don't get up, Man. I'll sit a minute.", "Permisi, Man. Numpang duduk sebentar."],
 		["I've swept in here. I didn't touch the kite.", "Kamarmu sudah kusapu. Layangannya tidak kusentuh."],
 		["That kid of yours is still around. I asked nicely, I brought a blanket, I made tea. No use.", "Anakmu belum pulang juga. Sudah kusuruh baik-baik, kuselimuti, kubuatkan teh. Percuma."],
 		["Stubborn. Well, we know where that comes from.", "Keras kepala. Ya, kita tahu turunan siapa."],

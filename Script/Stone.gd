@@ -1,6 +1,6 @@
 extends RigidBody3D
 class_name DecoyStone
-## Batu dekoy (Q). Saat mendarat ia berbunyi, dan penghuni kebun datang memeriksa titik itu.
+## Batu dekoy (Q). Saat mendarat ia berbunyi, dan mandor datang memeriksa titik itu.
 
 const MAX_LIFETIME: float = 8.0
 var has_landed: bool = false

@@ -26,7 +26,6 @@ const RUMAH := [
 	[34.0, 1, 5.0, "sirih", Color("#b59c7b"), Color("#5f7a74"), true],
 	[51.0, 1, 5.8, "papan", Color("#a9a48c"), Color("#86604c"), false],
 ]
-const PEMAIN := 1                      # nomor rumah pemain di RUMAH
 
 
 ## Tanah yang gundul: halaman tiap rumah dan jalan masuknya.

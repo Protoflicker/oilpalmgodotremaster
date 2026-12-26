@@ -3,7 +3,6 @@ extends CanvasLayer
 ## Semua yang digambar di atas permainan: bidikan dan ajakan, arah mandor, tujuan, kabar pendek, yang
 ## diucapkan orang, percakapan, kertas yang dibaca, tas, kartu malam, jeda, dan saat tertangkap.
 
-const LEBAR_AJAKAN := 800.0
 const DENGAR := 34.0                   # ucapan mandor terbaca sejauh ini
 
 static var jeda_otomatis := true       # jendela ditinggalkan: permainan berhenti sendiri
@@ -50,7 +49,6 @@ var _baca_tujuan := 0.0
 var _kunci_tujuan := ""
 var _teks_tujuan := ""
 var _awal := Vector3.ZERO
-var _mode_tikus := Input.MOUSE_MODE_CAPTURED
 
 
 func _init() -> void:
@@ -271,19 +269,6 @@ func bicara(ya: bool) -> void:
 		hapus_tanda()
 
 
-# dipanggil skrip lama lewat grup "ui_manager"
-func show_notification(teks: String, lama: float = 3.0) -> void:
-	kabar(teks, lama)
-
-
-func peringatkan(_kunci: String, _lama: float) -> void:
-	pass
-
-
-func peringatan_selesai(_kunci: String) -> void:
-	pass
-
-
 # ===================== PETUNJUK SEKALI SEUMUR SIMPANAN =====================
 func _beri_petunjuk(kunci: String, aksi: Array) -> void:
 	var sudah: Dictionary = Jelajah.ini.data["petunjuk"]
@@ -395,21 +380,6 @@ func baca_barang(judul: String, isi: String) -> void:
 func baca_surat(siapa: String) -> void:
 	_hentikan()
 	_lembar.buka(LembarBaca.Gaya.KERTAS, Cerita.t("n_" + siapa), Cerita.isi("r_" + siapa))
-
-
-## Selembar tulisan di tengah sebuah adegan. Ditunggu sampai ditutup.
-func baca_buku(teks: String) -> void:
-	_hentikan()
-	_lembar.buka(LembarBaca.Gaya.KERTAS, "", teks)
-	await _lembar.ditutup
-	await get_tree().process_frame
-	await get_tree().process_frame
-
-
-## Layar akhir memakai layarnya sendiri.
-func sembunyikan(ya: bool) -> void:
-	_tertangkap = ya
-	_main.visible = not ya
 
 
 func _lembar_ditutup() -> void:

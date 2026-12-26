@@ -11,7 +11,6 @@ uniform float kejar : hint_range(0.0, 1.0) = 0.0;       // 1: sedang dikejar
 uniform float detak : hint_range(0.0, 1.0) = 0.0;       // denyut jantung, 0..1
 uniform float cap : hint_range(0.0, 1.0) = 0.0;         // 1: tinggal tiga warna
 uniform float tutup : hint_range(0.0, 1.0) = 0.0;       // 1: seluruh layar sudah tertutup
-uniform float abu_abu : hint_range(0.0, 1.0) = 0.0;     // kenangan: warnanya setengah luntur dan hangat
 uniform vec4 merah = vec4(0.66, 0.24, 0.20, 1.0);
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 
@@ -28,12 +27,6 @@ void fragment() {
 	// saat tertangkap gambarnya mendekat sedikit
 	uv = 0.5 + (uv - 0.5) * (1.0 - 0.05 * cap);
 	vec3 c = texture(screen_tex, uv).rgb;
-
-	if (abu_abu > 0.0) {
-		float g = dot(c, vec3(0.299, 0.587, 0.114));
-		vec3 pudar = mix(vec3(g) * vec3(1.10, 0.98, 0.80), c, 0.45);
-		c = mix(c, pudar * 0.92 + vec3(0.055, 0.045, 0.030), abu_abu);
-	}
 
 	if (cap > 0.0) {
 		// cetakan tiga warna: tinta, merah bata, dan kertas untuk yang menyala

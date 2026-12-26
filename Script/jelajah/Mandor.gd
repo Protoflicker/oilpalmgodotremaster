@@ -1840,19 +1840,6 @@ func _di_tangga(delta: float) -> void:
 		_minggir = _datar(badan, global_position) < 1.9
 
 
-## Untuk layar akhir: ia sudah berdiri di sana sebelum pemain menoleh.
-func ke_kaki_tangga() -> void:
-	_cek_bawah()
-	if tahap != Tahap.TANGGA or _minggir:
-		return
-	if _tw and _tw.is_valid():
-		_tw.kill()
-	_tempel = false
-	taruh_di(Jelajah.RUMAH + KAKI_TANGGA, -PI * 0.5, "Diam")
-	_bawa_lentera(true)
-	_hitung_jalur(global_position)
-
-
 func taruh_di(t: Vector3, putar: float, gerak: String) -> void:
 	global_position = t
 	rotation.y = putar

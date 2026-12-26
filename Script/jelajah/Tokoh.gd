@@ -40,7 +40,6 @@ var _lihat_pemain := false             # menoleh ke pemain kalau ia dekat
 var _dasar := 0.0
 var _siklus := 0.0
 var _sunyi := false
-var _y_lantai := NAN
 signal sampai
 
 
