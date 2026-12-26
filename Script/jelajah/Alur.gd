@@ -49,6 +49,7 @@ const REKAP := {
 	"r_pintu": ["The foreman says Father was moved to Kalimantan years ago. He was lying, and not very well.", "Kata mandornya, Bapak sudah lama dipindah ke Kalimantan. Ia bohong, dan tidak pintar bohong."],
 	"r_piring": ["The foreman lays a plate for Father every evening and talks to it. He knows the letters went into the wrong envelopes.", "Tiap malam mandornya menyiapkan piring buat Bapak dan mengajaknya bicara. Ia tahu suratnya ketukar amplop."],
 	"r_surat": ["Pak Kardi types Father's letters, and thirteen others, every month. Father used to live in the barracks. Nobody has told you where he is now.", "Surat-surat Bapak diketik Pak Kardi, bersama tiga belas surat lain, tiap bulan. Dulu Bapak tinggal di barak. Sekarang di mana, belum ada yang bilang."],
+	"r_dengar": ["Father died eleven years ago. You heard Pak Kardi say so to the empty bed in room 5.", "Bapak sudah meninggal sebelas tahun yang lalu. Kamu dengar sendiri waktu Pak Kardi bicara ke ranjang kosong di kamar nomor 5."],
 	"r_kamar": ["Father died here eleven years ago, the night after the Independence Day party. It happened in the mill.", "Bapak meninggal di sini sebelas tahun yang lalu, malam sesudah pesta tujuh belasan. Kejadiannya di pabrik."],
 	"r_gerbang": ["The boiler blew up while Pak Kardi was on the phone, asking for permission to stop it. He told you that himself. About the iron door in his hall he won't say a word.", "Ketelnya meledak waktu Pak Kardi sedang menelepon minta izin mematikannya. Itu ia ceritakan sendiri. Soal pintu besi di aulanya, ia tidak mau bilang apa-apa."],
 	"r_akhir": ["Tomorrow the machines come in. The men from the office come tonight, to burn whatever has a name on it.", "Besok alat beratnya masuk. Malam ini orang kantor datang, mau membakar semua yang ada namanya."],
@@ -138,7 +139,7 @@ static func rekap() -> String:
 		1:
 			return _l(REKAP["r_piring"])
 		2:
-			return _l(REKAP["r_surat"])
+			return _l(REKAP["r_dengar" if tahu("kamar_dengar") else "r_surat"])
 		3:
 			return _l(REKAP["r_kamar"])
 		4:

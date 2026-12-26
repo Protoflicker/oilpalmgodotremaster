@@ -39,7 +39,7 @@ static func rumah() -> Dictionary:
 		for s: float in [-1.0, 1.0]:
 			makan.append(["Piring_Set", 4.9 + s * 0.31, z, 90.0 * s, {"jenis": H, "y": 0.76}])
 			makan.append(["Kursi", 4.9 + s * 0.78, z, -90.0 * s, {"jenis": "angkat"}])
-	makan.append_array([["Kursi", 4.9, 4.95, 180, {"jenis": H}], ["Piring_Set", 4.9, 4.33, 180, {"jenis": H, "y": 0.76}], ["Lemari", 7.12, 4.75, -90, {"jenis": "sembunyi"}],
+	makan.append_array([["Kursi", 4.9, 0.15, 0, {"jenis": H}], ["Piring_Set", 4.9, 0.77, 0, {"jenis": H, "y": 0.76}], ["Lemari", 7.12, 4.75, -90, {"jenis": "sembunyi"}],
 		["Papan_Nama", 7.38, 0.6, -90, {"jenis": H, "y": 1.6}]])
 	var aula := [
 		["Karpet", -0.5, 3.4, 90, {"jenis": H}], ["Meja_Timbang", -1.75, 1.3, 90], ["Foto_Anak", -2.09, 1.3, 90, {"jenis": "kertas", "isi": "foto_anak", "y": 1.6}],
@@ -186,7 +186,7 @@ static func pabrik() -> Dictionary:
 		["Drum", 8.3, -4.9, 0], ["Drum", 7.6, -5.3, 0], ["Peti", 5.2, -4.8, 0, {"jenis": "angkat"}], ["Rak_Helm", 5.2, -2.4, 0, {"jenis": H, "y": 1.6}],
 		["Helm", -5.9, 3.0, 40, {"jenis": "milik", "isi": "marsan", "y": 0.32, "th": 2009}], ["Karung", 3.4, -5.2, 0, {"jenis": H}],
 	], 3.0: [
-		["Panel_Kontrol", 5.0, -5.6, 0], ["Meja_Timbang", 8.4, -5.5, 0], ["Kursi", 6.6, -4.6, 200, {"jenis": "angkat"}], ["Jam_Dinding", 6.9, -5.9, 0, {"jenis": "jam_mati", "y": 1.9, "nama": "jam"}],
+		["Panel_Kontrol", 5.0, -5.6, 0, {"tinggi": 0.98}], ["Meja_Timbang", 8.4, -5.5, 0], ["Kursi", 6.6, -4.6, 200, {"jenis": "angkat"}], ["Jam_Dinding", 6.9, -5.9, 0, {"jenis": "jam_mati", "y": 1.9, "nama": "jam"}],
 		["Engkol_Lepas", 8.3, -5.45, 30, {"jenis": "alat", "isi": "engkol", "y": 0.77}], ["Buku_Terbuka", 5.0, -5.55, 0, {"jenis": "kertas", "isi": "log_ketel", "y": 1.0}],
 		["Rantang", 8.55, 0.3, 0, {"jenis": "milik", "isi": "ngatijo", "y": 0.0, "th": 2009}], ["Telepon_Engkol", 8.4, -5.42, 0, {"jenis": H, "y": 0.77, "th": 1998, "nama": "telepon"}],
 	], 0.0: [["Cerobong", -11.5, -3.0, 0], ["Rel", 1.2, 6.9, 0, {"jenis": H}], ["Rel", 1.2, 8.9, 0, {"jenis": H}], ["Rel", 1.2, 10.9, 0, {"jenis": H}], ["Drum", 10.2, 5.4, 0]]}

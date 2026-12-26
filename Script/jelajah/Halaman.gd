@@ -598,7 +598,7 @@ static func _isi_rumah(j: Jelajah) -> void:
 	r.add_child(lot)
 	# pabrik dan gudang: jalan lain selain pintunya
 	_papan_lepas(j, j.bangunan["gudang"], "papan_gudang", Vector3(4.6, 0.12, -4.12), 0.85, 1.15, 0.0)
-	_papan_lepas(j, j.bangunan["pabrik"], "corong", Vector3(9.12, 3.0, 3.2), 1.15, 1.5, PI * 0.5)
+	_papan_lepas(j, j.bangunan["pabrik"], "corong", Vector3(9.12, 3.0, 3.2), 1.15, 2.1, PI * 0.5)
 	# genset
 	j.genset = GensetRumah.new()
 	(j.bangunan["genset"] as Node3D).add_child(j.genset)

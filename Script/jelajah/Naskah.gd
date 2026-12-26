@@ -35,7 +35,6 @@ const CAKAP := {
 	],
 	# --- bertemu mandor ---
 	"temu_pintu": [
-		["mandor", "Yes, coming. I'm coming.", "Ya, sebentar. Sebentar."],
 		["mandor", "Who is it, at this hour?", "Siapa, ya? Malam-malam begini."],
 	],
 	"temu_luar": [

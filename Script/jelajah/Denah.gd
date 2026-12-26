@@ -379,7 +379,7 @@ static func pabrik(t: Tukang) -> Array[Dictionary]:
 	const YA := 3.0                       # lantai kendali dan jalan besi
 	t.lubang.append_array([
 		bukaan("pabrik", "pintu_gudang", true, 6.0, 1.2, Y, 1.0, {"kunci": "rantai"}),
-		bukaan("corong", "angin", false, 9.0, 3.2, YA, 1.0, {"lebar": 1.15, "bawah": 0.0, "atas": 1.5}),
+		bukaan("corong", "angin", false, 9.0, 3.2, YA, 1.0, {"lebar": 1.15, "bawah": 0.0, "atas": 2.1}),
 		bukaan("kendali", "pintu_papan", true, -2.5, 8.2, YA, 1.0),
 		bukaan("kaca_kendali", "angin", false, 4.0, -4.3, YA, -1.0, {"lebar": 2.2, "bawah": 0.95, "atas": 1.95}),
 	])
@@ -415,7 +415,7 @@ static func pabrik(t: Tukang) -> Array[Dictionary]:
 	t.langkan("jalan_besi", Vector3(3.4, Y + 0.05, 3.36), Vector3(7.5, YA, 3.36), besi, 0.9, false)
 	# ban berjalan di luar: miring dari tanah ke mulut corong
 	var q2 := t.potong("ban", "luar")
-	var a := Vector3(17.2, 0.25, 3.2)
+	var a := Vector3(15.6, -0.48, 3.2)     # tanahnya turun ke arah kali
 	var b := Vector3(9.1, YA, 3.2)
 	t.tangga("ban", a, b, 0.95, Color("#4b5357"), "luar")
 	for s: float in [-0.52, 0.52]:
@@ -423,7 +423,7 @@ static func pabrik(t: Tukang) -> Array[Dictionary]:
 	for f: float in [0.25, 0.55, 0.85]:
 		var c := a.lerp(b, f)
 		for s: float in [-0.45, 0.45]:
-			t.kotak(q2, Vector3(0.1, c.y, 0.1), Vector3(c.x, c.y * 0.5, c.z + s), Tukang.KARAT, Vector3.UP)
+			t.kotak(q2, Vector3(0.1, c.y + 0.6, 0.1), Vector3(c.x, c.y * 0.5 - 0.3, c.z + s), Tukang.KARAT, Vector3.UP)
 	return r
 
 

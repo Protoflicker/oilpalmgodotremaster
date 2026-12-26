@@ -316,6 +316,10 @@ static func _mesh_rumah(nama: String) -> Mesh:
 	return _mesh[nama]
 
 
+## Di sini tidak boleh tumbuh bambu: ban berjalan pabrik, dan jalan dari titian ke kakinya.
+const TANPA_BAMBU := Rect2(-34.0, -71.4, 9.6, 8.4)
+
+
 ## Bambu sepanjang kali, pisang di belakang rumah-rumah, eceng di air yang diam, hutan di bukit luar.
 static func tumbuhan(k: Kebun) -> void:
 	var acak := RandomNumberGenerator.new()
@@ -335,7 +339,9 @@ static func tumbuhan(k: Kebun) -> void:
 			sisi = -sisi
 			var q := p + samping * sisi * acak.randf_range(4.7, 6.2)
 			if k.batas.grow(-1.0).has_point(q) and k.jarak_setapak(q) > 1.6 and absf(q.x + 40.8) > 3.0 and Medan.jarak_kali(q.x, q.y) > 4.0:
-				bambu.append(acak_putar.call(Medan.di(q.x, q.y, -0.1), 0.8, 1.12))
+				var t: Transform3D = acak_putar.call(Medan.di(q.x, q.y, -0.1), 0.8, 1.12)
+				if not TANPA_BAMBU.has_point(q):
+					bambu.append(t)
 			if acak.randf() < 0.75:
 				var e := p + samping * acak.randf_range(-1.1, 1.1)
 				eceng.append(acak_putar.call(Vector3(e.x, Medan.AIR_KALI + 0.01, e.y), 0.7, 1.2))

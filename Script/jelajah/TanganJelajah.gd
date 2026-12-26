@@ -174,7 +174,7 @@ func _pakai(j: Jelajah, p: PemainJelajah, delta: float) -> void:
 		return
 	var lama: float = benda.call("tahan", p)
 	var kata: String = benda.call("ajakan", p)
-	if kata == "":
+	if kata == "" or (lama < 0.0 and j.babak.bergumam()):
 		_kosongkan(j)
 		return
 	j.hud.ajak(kata, _tombol(), lama > 0.0, lama < 0.0)

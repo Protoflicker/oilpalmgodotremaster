@@ -277,7 +277,7 @@ func _susun_acara() -> void:
 	_acara = [
 		{"id": "duduk", "rute": [r + Vector3(-4.6, Denah.L1, 6.6)], "putar": deg_to_rad(20.0), "anim": "Duduk", "lama": 50.0, "lampu": ["beranda", "aula"], "telinga": 0.75, "mata": 0.9, "suara": "radio"},
 		{"id": "masak", "rute": [r + Vector3(6.35, Denah.L1, -4.42)], "putar": PI, "anim": "Memasak", "lama": 30.0, "lampu": ["dapur"], "telinga": 0.85, "mata": 0.8},
-		{"id": "makan", "rute": [r + Vector3(4.9, Denah.L1, 4.95)], "putar": PI, "anim": "Makan", "lama": 26.0, "lampu": ["makan"], "telinga": 0.9, "mata": 0.75},
+		{"id": "makan", "rute": [r + Vector3(4.9, Denah.L1, 0.15)], "putar": 0.0, "anim": "Makan", "lama": 26.0, "lampu": ["makan"], "telinga": 0.9, "mata": 0.75},
 		{"id": "ronde", "rute": [Medan.di(-1.4, -29.6), Medan.di(-14.0, -33.4), Medan.di(-14.6, -46.4), Medan.di(-3.6, -52.4), Medan.di(7.6, -52.0), Medan.di(13.4, -45.0), Medan.di(10.6, -32.6)],
 			"anim": "Celingak", "lama": 3.0, "lampu": ["aula"], "telinga": 1.0, "mata": 1.0, "lentera": true},
 		_acara_tulis(),
@@ -325,7 +325,7 @@ func is_chasing() -> bool:
 
 
 func mencari() -> bool:
-	return tahap in [Tahap.KEJAR, Tahap.CARI, Tahap.TANGKAP] or _melihat
+	return tahap in [Tahap.KEJAR, Tahap.CARI, Tahap.TANGKAP] or (_melihat and not _damai)
 
 
 func get_detection_level() -> float:
@@ -375,6 +375,14 @@ func tugaskan(t: Dictionary) -> void:
 	_tujuan = Vector3.INF
 	if t.has("potong"):
 		_potong_jalan(t["rute"][0], float(t["potong"]))
+
+
+## Sesudah bicara di kamar nomor lima ia pulang sambil melamun. Pemain yang baru mendengar semuanya dari
+## jendela tidak langsung ketahuan.
+func melamun() -> void:
+	for t: Dictionary in _tugas:
+		t["tenang"] = true
+		t["telinga"] = 0.3
 
 
 ## Kalau tempatnya terlalu jauh, sebagian jalannya dilompati, asal pemain tidak melihatnya.
@@ -949,10 +957,23 @@ func _mata(dt: float) -> void:
 
 
 func _jauh_pandang(p: PemainJelajah) -> float:
+	if tahap != Tahap.KEJAR and not p.flashlight_on and _silau(p):
+		if not Alur.tahu("piring"):
+			return 0.0
+		return 0.9 if p.is_crouching() else 1.7
 	var v := p.get_visibility()
 	if _lentera.visible and _datar(global_position, p.player_body.global_position) < 6.0 and v > 0.0:
 		v = maxf(v, 0.55)
 	return lerpf(4.5, 24.0, v) if tahap != Tahap.KEJAR else maxf(lerpf(4.5, 24.0, v), 15.0)
+
+
+## Dari ruangan yang lampunya menyala, kaca jendela cuma memantulkan ruangannya sendiri. Pemain yang
+## berdiri di luar dalam gelap baru ia lihat kalau hampir menempel.
+func _silau(p: PemainJelajah) -> bool:
+	var j := Jelajah.ini
+	if _ruang in ["", "beranda"] or not j.ruang_rumah(p.player_body.global_position) in ["", "beranda"]:
+		return false
+	return (j.lampu.get(_ruang, []) as Array).any(func(l: LampuRumah) -> bool: return l.terang())
 
 
 func _kelihatan(p: PemainJelajah) -> bool:
@@ -995,18 +1016,22 @@ func _jauh_dengar(t: Vector3) -> float:
 func _on_bunyi(t: Vector3, keras: float) -> void:
 	if _bunyi_sendiri or _buta > 0.0 or _damai or _pingsan > 0.0 or tahap in [Tahap.TANGKAP, Tahap.TANGGA, Tahap.BICARA, Tahap.ADEGAN] or not is_inside_tree():
 		return
+	var jenis := NoiseManager.last_noise_kind
 	var telinga := 1.0
 	if tahap == Tahap.RUTIN and (_di_acara or acara().get("tenang", false)):
 		telinga = acara()["telinga"]
+	if not Alur.tahu("piring") and keras < 9.0:
+		telinga *= 0.4                     # malam pertama ia belum curiga sama sekali
 	var sisa := keras * telinga - _jauh_dengar(t)
 	if sisa <= 0.0:
 		return
+	if jenis == "ketuk" and not Alur.tahu("pintu") and Jelajah.ini.ruang_rumah(global_position) != "":
+		return                             # tamu yang mengetuk: ia datang membukakan, lihat bukakan()
 	if tahap == Tahap.KEJAR:
 		if not _melihat:
 			_terakhir = t
 			_hilang = minf(_hilang, LUPA * 0.5)
 		return
-	var jenis := NoiseManager.last_noise_kind
 	if jenis in ["langkah", "taruh", "lemari", "panjat", "tangga", "pintu"] and keras < 9.0:
 		# suara kecil: baru dipedulikan kalau berulang atau sangat dekat
 		deteksi = minf(deteksi + clampf(0.09 + sisa * 0.03, 0.09, 0.26), 0.8)

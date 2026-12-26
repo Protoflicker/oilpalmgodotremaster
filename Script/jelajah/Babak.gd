@@ -96,10 +96,11 @@ func _turun_dari_bus() -> void:
 	var mesin: AudioStreamPlayer3D = b["mesin"]
 	bus.position = tempat
 	if pintu:
-		pintu.rotation.y = deg_to_rad(-82.0)
-	var depan_pintu := tempat + Vector3(2.5, 0, -2.35)
+		pintu.rotation.y = deg_to_rad(-168.0)
+	supir.perhatikan()
+	var depan_pintu := tempat + Vector3(1.55, 0, -2.6)
 	j.badan.global_position = Medan.di(depan_pintu.x, depan_pintu.z, 0.05)
-	j.badan.rotation.y = PI + 0.12
+	j.badan.rotation.y = PI
 	j.pemain.setelah_dipindah()
 	await _sampai_layar_bersih()
 	if not is_inside_tree():
@@ -320,6 +321,7 @@ func bicara_di_kamar() -> void:
 func _baru_tahu_meninggal() -> void:
 	Alur.catat("nomor")
 	Alur.catat("kamar_dengar")
+	j.mandor.melamun()
 	# ia keluar dulu, baru pemain sempat berpikir
 	await get_tree().create_timer(7.0, false).timeout
 	while is_inside_tree() and (j.mandor.mencari() or j.hud.menutupi()):

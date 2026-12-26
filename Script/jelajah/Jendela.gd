@@ -15,8 +15,8 @@ var _model: Node3D
 var _papan: Node3D = null
 var _utuh: MeshInstance3D              # jendela tertutup: sepuluh bagiannya cukup satu mesh
 static var _mesh_utuh: Dictionary = {}
-var _gorden_luar: MeshInstance3D = null
-static var _mesh_gorden: Array = []    # [sisi dalam, sisi luar]
+var _gorden_luar: Array[MeshInstance3D] = []
+static var _mesh_gorden: Dictionary = {}      # celahnya -> [sisi dalam, sisi luar]
 var _kaca: Benda.Kena
 
 static func dari_bukaan(d: Dictionary, dalam: bool) -> Jendela:
@@ -57,20 +57,28 @@ func _ruang() -> String:
 	return "kamar_" + id.get_slice("_", 1) if id.begins_with("jendela_") else id.get_slice("_", 0)
 
 ## Gorden tipis dengan celah di tengah. Dari luar ia menyala selama lampu kamarnya menyala: begitulah
-## pemain tahu di mana Mandor berada, dan lewat celahnya ia bisa mengintip.
+## pemain tahu di mana Mandor berada, dan lewat celahnya ia bisa mengintip. Di ruang makan dan di
+## kamar barak gordennya disingkap; dari jauh yang terlihat tetap gorden lebar yang menyala.
 func _pasang_gorden() -> void:
-	if _mesh_gorden.is_empty():
-		_mesh_gorden = [buat_gorden(false), buat_gorden(true)]
+	for celah: float in [0.150, 0.375]:
+		if not _mesh_gorden.has(celah):
+			_mesh_gorden[celah] = [buat_gorden(false, celah), buat_gorden(true, celah)]
+	var ruangnya := _ruang()
+	var ganti := 30.0 if ruangnya == "makan" else (12.0 if ruangnya.begins_with("kamar_") else 0.0)
 	var isi := MeshInstance3D.new()
-	isi.mesh = _mesh_gorden[0]
+	isi.mesh = _mesh_gorden[0.375 if ganti > 0.0 else 0.150][0]
 	isi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	isi.visibility_range_end = 24.0
 	add_child(isi)
-	_gorden_luar = MeshInstance3D.new()
-	_gorden_luar.mesh = _mesh_gorden[1]
-	_gorden_luar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_gorden_luar)
-	for l: LampuRumah in Jelajah.ini.lampu[_ruang()]:
+	for d: Array in ([[0.375, 0.0, ganti], [0.150, ganti, 0.0]] if ganti > 0.0 else [[0.150, 0.0, 0.0]]):
+		var g := MeshInstance3D.new()
+		g.mesh = _mesh_gorden[d[0]][1]
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.visibility_range_begin = d[1]
+		g.visibility_range_end = d[2]
+		add_child(g)
+		_gorden_luar.append(g)
+	for l: LampuRumah in Jelajah.ini.lampu[ruangnya]:
 		l.berubah.connect(_terangi)
 	_terangi()
 
@@ -78,16 +86,17 @@ func _terangi() -> void:
 	var ya := false
 	for l: LampuRumah in Jelajah.ini.lampu[_ruang()]:
 		ya = ya or l.terang()
-	_gorden_luar.material_override = Rakit.bahan("cukil_nyala", Color(1.0, 0.80, 0.42)) if ya else load("res://Art/bahan/cukil_dalam.tres")
+	for g in _gorden_luar:
+		g.material_override = Rakit.bahan("cukil_nyala", Color(1.0, 0.80, 0.42)) if ya else load("res://Art/bahan/cukil_dalam.tres")
 
-static func buat_gorden(luar: bool) -> ArrayMesh:
+static func buat_gorden(luar: bool, celah: float = 0.150) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var acak := RandomNumberGenerator.new()
 	acak.seed = 41
 	var arah := 1.0 if luar else -1.0
 	# dua helai di samping dan satu lambrekin di atas, masing-masing berlipat-lipat
-	for d: Array in [[-0.475, -0.150, 0.045, 1.115, 7], [0.150, 0.475, 0.045, 1.115, 7], [-0.475, 0.475, 0.855, 1.118, 17]]:
+	for d: Array in [[-0.475, -celah, 0.045, 1.115, 7], [celah, 0.475, 0.045, 1.115, 7], [-0.475, 0.475, 0.855, 1.118, 17]]:
 		var n: int = d[4]
 		var lebar := (float(d[1]) - float(d[0])) / n
 		for i in n:

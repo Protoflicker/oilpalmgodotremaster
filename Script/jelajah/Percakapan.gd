@@ -46,7 +46,7 @@ func _ready() -> void:
 	_pilihan.add_theme_constant_override("separation", 6)
 	_pilihan.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_pilihan.alignment = BoxContainer.ALIGNMENT_END
-	HudJelajah._taruh(_pilihan, self, Control.PRESET_CENTER_BOTTOM, Rect2(-600, -560, 1200, 276))
+	HudJelajah._taruh(_pilihan, self, Control.PRESET_CENTER_BOTTOM, Rect2(-600, -390, 1200, 276))
 
 
 # ===================== MEMAINKAN NASKAH =====================
@@ -163,6 +163,8 @@ func _isi_pilihan(sisa: Array) -> void:
 			pertama = k
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	pertama.grab_focus()
+	_naik = 0.0
+	queue_redraw()
 
 
 func _kosongkan_pilihan() -> void:
@@ -266,10 +268,14 @@ func _geser_pilihan(n: int) -> void:
 
 # ===================== GAMBAR =====================
 func _draw() -> void:
-	if not berjalan or _teks == "":
+	if not berjalan:
 		return
 	var geser := Vector2((size.x - 1920.0) * 0.5, size.y - 1080.0)
 	var f := 1.0 - pow(1.0 - _naik, 3.0)
+	if memilih():
+		_gambar_papan_pilihan(geser, f)
+	if _teks == "":
+		return
 	draw_set_transform(geser + Vector2(0, 26.0 * (1.0 - f)))
 	var potong := _teks.substr(0, int(_tampak))
 	var pikir := _siapa == "pikir"
@@ -295,4 +301,17 @@ func _draw() -> void:
 		Cetak.tulis(self, Cetak.TEBAL, Vector2(t.x, t.y + 23.0), kunci, 20, Cetak.tinta(f) if pikir else Cetak.terang(f), HORIZONTAL_ALIGNMENT_CENTER, wk)
 	elif _tampak >= _teks.length():
 		queue_redraw()
+	draw_set_transform(Vector2.ZERO)
+
+
+## Papan gelap di belakang jawaban, setinggi isinya, dengan nama pemain di sudutnya.
+func _gambar_papan_pilihan(geser: Vector2, f: float) -> void:
+	var tinggi := _pilihan.get_combined_minimum_size().y + 56.0
+	var r := Rect2(PITA.position.x, PITA.end.y - tinggi, PITA.size.x, tinggi)
+	draw_set_transform(geser)
+	Cetak.papan(self, r, Cetak.tinta(0.86 * f), 35, 2.0, 0.0)
+	var nama := Naskah.nama("aku")
+	var w := Cetak.lebar_teks(Cetak.TEBAL, nama, 34) + 44.0
+	Cetak.lembar(self, Rect2(r.position.x + 34.0, r.position.y - 36.0, w, 54.0), Cetak.kertas(f), 36, Vector2(3, 4))
+	Cetak.tulis(self, Cetak.TEBAL, Vector2(r.position.x + 56.0, r.position.y + 4.0), nama, 34, Cetak.tinta(f))
 	draw_set_transform(Vector2.ZERO)
